@@ -76,14 +76,14 @@ function LineNav({ active, internal }) {
       falloff="smooth"
       markerLength={14}
       markerGap={8}
-      tickScale={0.6}
+      tickScale={0.75}
       itemGap={22}
       fontSize={0.7}
       smoothing={140}
       vertical={false}
       active={index < 0 ? null : index}
       onItemClick={i => navigateTo(`#${NAV_ITEMS[i].id}`, internal)}
-      className="hidden font-mono uppercase tracking-[0.1em] md:flex"
+      className="hidden pl-[calc(var(--tick-length)+var(--marker-gap))] font-mono uppercase tracking-[0.1em] md:flex"
     />
   );
 }
@@ -98,23 +98,6 @@ function navigateTo(to, internal) {
   if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   else window.location.hash = to;
   history.replaceState(null, "", to);
-}
-
-function Logo({ internal }) {
-  return (
-    <a {...(internal ? linkProps("/") : { href: "#top" })} className="flex items-center gap-3">
-      <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true">
-        <defs>
-          <linearGradient id="irisi-mark" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#8052ff" />
-            <stop offset="100%" stopColor="#15846e" />
-          </linearGradient>
-        </defs>
-        <path d="M9 1.2 16.6 16H1.4z" fill="none" stroke="url(#irisi-mark)" strokeWidth="1.3" />
-      </svg>
-      <span className="font-pixel text-[13px] uppercase tracking-[0.14em]">IRISI</span>
-    </a>
-  );
 }
 
 export default function App() {
@@ -185,8 +168,7 @@ export default function App() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black from-55% to-transparent"
         />
-        <div className="relative mx-auto flex max-w-[1280px] items-center justify-between gap-8 px-6 pb-3 pt-6">
-          <Logo internal={!!slug} />
+        <div className="relative flex justify-center px-6 pb-3 pt-6">
           <LineNav active={slug ? -1 : active} internal={!!slug} />
         </div>
       </header>

@@ -120,16 +120,13 @@ const LineSidebar = ({
     []
   );
 
-  const tickClass = showMarker
-    ? vertical
-      ? `after:absolute after:left-[calc(-1*var(--marker-length)-var(--marker-gap))] after:top-[calc(100%+var(--item-gap)/2)] after:h-px after:opacity-50 after:content-[''] last:after:content-none after:[background-color:var(--marker-color)] after:[width:calc(var(--marker-length)*var(--tick-scale))] ${
-          scaleTick
-            ? "after:origin-left after:[transform:translateY(-50%)_scaleX(calc(0.7+var(--effect,0)*0.6))]"
-            : "after:-translate-y-1/2"
-        }`
-      : `after:absolute after:top-[calc(-1*var(--item-gap)/2)] after:left-0 after:w-px after:opacity-50 after:content-[''] last:after:content-none after:[background-color:var(--marker-color)] after:[height:calc(var(--marker-length)*var(--tick-scale))] after:origin-top after:[transform:translateX(-50%)_scaleY(calc(0.7+var(--effect,0)*0.6))]`
+  const tickClass = showMarker && vertical
+    ? `after:absolute after:left-[calc(-1*var(--marker-length)-var(--marker-gap))] after:top-[calc(100%+var(--item-gap)/2)] after:h-px after:opacity-50 after:content-[''] last:after:content-none after:[background-color:var(--marker-color)] after:[width:calc(var(--marker-length)*var(--tick-scale))] ${
+        scaleTick
+          ? "after:origin-left after:[transform:translateY(-50%)_scaleX(calc(0.7+var(--effect,0)*0.6))]"
+          : "after:-translate-y-1/2"
+      }`
     : "";
-
 
   return (
     <nav
@@ -141,6 +138,7 @@ const LineSidebar = ({
         "--marker-length": `${markerLength}px`,
         "--marker-gap": `${markerGap}px`,
         "--tick-scale": tickScale,
+        "--tick-length": `${markerLength * tickScale}px`,
         "--max-shift": `${maxShift}px`,
         "--item-gap": `${itemGap}px`,
         "--font-size": `${fontSize}rem`,
@@ -156,25 +154,28 @@ const LineSidebar = ({
         {items.map((label, index) => (
           <li
             key={`${label}-${index}`}
+            data-line-item={index}
             ref={el => {
               itemRefs.current[index] = el;
             }}
             aria-current={active === index ? "true" : undefined}
             onClick={() => handleClick(index, label)}
-            className={`relative cursor-pointer before:absolute before:content-[''] ${vertical ? "before:-inset-x-12 before:-inset-y-[6px]" : "before:-inset-x-2 before:-inset-y-3"} ${tickClass}`}
+            className={`relative cursor-pointer after:absolute after:content-[''] ${vertical ? "after:-inset-x-12 after:-inset-y-[6px]" : "after:-inset-x-2 after:-inset-y-3"} ${tickClass}`}
           >
             {showMarker &&
-              (vertical ? (
+              !vertical && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-[calc(var(--item-gap)/2)] left-0 w-px origin-top [height:var(--tick-length)] [background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))] [transform:translateX(-50%)_scaleY(calc(0.8+var(--effect,0)*0.6))]"
+                />
+              )}
+            {showMarker &&
+              vertical && (
                 <span
                   aria-hidden="true"
                   className="absolute left-[calc(-1*var(--marker-length)-var(--marker-gap))] top-1/2 h-px origin-left [width:var(--marker-length)] [background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))] [transform:translateY(-50%)_scaleX(calc(0.7+var(--effect,0)*0.5))]"
                 />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-[calc(var(--item-gap)/2)] left-0 h-px origin-left [width:100%] [background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))] [transform:translateX(0)_scaleX(calc(0.7+var(--effect,0)*0.5))]"
-                />
-              ))}
+              )}
             <span className="relative inline-flex items-baseline leading-[1.2] [color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--text-color))] [font-size:var(--font-size)] [transform:translateX(calc(var(--effect,0)*var(--max-shift)))]">
               {showIndex && (
                 <span className="mr-[0.6rem] font-mono text-[0.85em] [opacity:calc(0.55+var(--effect,0)*0.45)]">
