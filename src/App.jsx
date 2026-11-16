@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import GradientASCII from "./components/GradientASCII.jsx";
 import TechHeading from "./components/TechHeading.jsx";
-import OrientationQuiz from "./components/OrientationQuiz.jsx";
 import ModulesSection from "./components/ModulesSection.jsx";
 import SectionHeading from "./components/SectionHeading.jsx";
 import ModulePage from "./pages/ModulePage.jsx";
+import Folder from "./components/Folder.jsx";
 import { ADMISSIONS, CAREERS, FACTS, FAQ, PILLARS, SEMESTERS } from "./data/program.js";
 import { findModule } from "./data/modules.js";
 import { usePath, linkProps } from "./router.js";
@@ -14,7 +14,7 @@ const NAV_ITEMS = [
   { id: "formation", label: "Formation" },
   { id: "modules", label: "Modules" },
   { id: "metiers", label: "Métiers" },
-  { id: "orientation", label: "Orientation" },
+  { id: "faq", label: "FAQ" },
   { id: "admission", label: "Admission" },
 ];
 
@@ -328,42 +328,56 @@ export default function App() {
           </div>
         </section>
 
-        {/* ORIENTATION */}
-        <section id="orientation" className="mx-auto max-w-[1280px] px-6 py-20 md:py-28">
+        {/* FAQ */}
+        <section id="faq" className="mx-auto max-w-[1280px] px-6 py-20 md:py-28">
           <div className="grid gap-16 lg:grid-cols-2 lg:gap-24">
             <div>
-              <SectionHeading
-                label="Orientation"
-                title="Trouver mon parcours."
-              >
+              <SectionHeading label="FAQ" title={"Les questions\nqui reviennent."}>
                 <p className="body-light mt-6 max-w-[420px]">
-                  Cinq questions, deux minutes : obtenez le profil qui correspond à vos goûts et les
-                  modules à prioriser dans le programme.
+                  Cinq réponses tirées de la brochure. Ouvrez la pochette, chaque fiche répond à une
+                  question.
                 </p>
               </SectionHeading>
 
-              <ol className="mt-12 space-y-5">
-                {[
-                  ["01", "Répondez au questionnaire", "5 questions · 2 min"],
-                  ["02", "Obtenez votre profil dominant", "réseau · cloud · données · dev"],
-                  ["03", "Recevez les modules à prioriser", "enregistrés dans le navigateur"],
-                ].map(([n, title, detail]) => (
-                  <li key={n} className="flex gap-4">
-                    <span className="num pt-[2px] text-[11px] tracking-[0.14em] text-iris">{n}</span>
-                    <span>
-                      <span className="block text-[15px] font-normal text-white">{title}</span>
-                      <span className="block text-[12px] uppercase tracking-[0.1em] text-ash">
-                        {detail}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
+              <div className="mt-14">
+                <Folder
+                  label="FAQ IRISI"
+                  items={FAQ.map((item) => ({ title: item.q, description: item.a }))}
+                  mode="book"
+                  variant="solid"
+                  layout="spread"
+                  color="#8052ff"
+                  paperColor="#ffffff"
+                  tabPosition="right"
+                  openOn="click"
+                  size={1.2}
+                  tilt={0.5}
+                  speed={1}
+                  bounce={0.25}
+                  frost={0.25}
+                  peek
+                  intro
+                  draggable
+                  zoomOnClick
+                  theme="dark"
+                />
+                <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.08em] text-ash">
+                  ouvrir · cliquer une fiche · la glisser hors de la pochette
+                </p>
+              </div>
             </div>
 
-            <div className="lg:pt-1">
-              <OrientationQuiz />
-            </div>
+            <ol className="w-full self-start border-t border-white/10">
+              {FAQ.map((item, i) => (
+                <li key={item.q} className="border-b border-white/10 py-5">
+                  <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ash">
+                    {String(i + 1).padStart(2, "0")}
+                  </p>
+                  <h3 className="mt-2 text-[17px] font-normal leading-snug text-white">{item.q}</h3>
+                  <p className="body-light mt-2 text-[15px]">{item.a}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
@@ -383,25 +397,6 @@ export default function App() {
             ))}
           </div>
 
-          <div className="mt-20 max-w-[860px]">
-            <h3 className="eyebrow">Questions fréquentes</h3>
-            <div className="mt-6">
-              {FAQ.map((item) => (
-                <details key={item.q} name="faq" className="group border-t border-white/10 last:border-b">
-                  <summary className="flex items-center gap-4 py-5">
-                    <span className="flex-1 text-[16px] font-normal text-white">{item.q}</span>
-                    <span
-                      aria-hidden="true"
-                      className="text-[16px] leading-none text-iris transition-transform duration-300 group-open:rotate-45"
-                    >
-                      +
-                    </span>
-                  </summary>
-                  <p className="body-light max-w-[640px] pb-6 text-[16px]">{item.a}</p>
-                </details>
-              ))}
-            </div>
-          </div>
         </section>
 
         {/* CONTACT */}

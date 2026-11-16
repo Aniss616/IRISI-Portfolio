@@ -141,15 +141,23 @@ export const ADMISSIONS = [
 export const FAQ = [
   {
     q: "Quel est le rythme de la formation ?",
-    a: "Le cycle se déroule sur trois ans, six semestres, avec des modules techniques, des langues et des Power Skills à chaque semestre, complétés par deux stages et un projet de fin d’études.",
+    a: "Trois ans, six semestres, avec des modules techniques, des langues et des Power Skills à chaque semestre.",
   },
   {
     q: "Quels stages sont prévus ?",
-    a: "Un stage d’initiation de 30 jours à la fin du semestre 2, un stage technicien de 60 jours à la fin du semestre 4, puis le projet de fin d’études au semestre 6.",
+    a: "Un stage d’initiation de 30 jours fin S2, un stage technicien de 60 jours fin S4, puis le projet de fin d’études au S6.",
   },
   {
-    q: "Comment préparer le test écrit ?",
-    a: "Le test porte sur les fondamentaux attendus à l’entrée : programmation, bases de données, réseaux et logique mathématique. Contactez le département pour le calendrier des sessions.",
+    q: "Quels diplômes sont acceptés ?",
+    a: "Deux années préparatoires, un DEUG, un DEUST ou une licence en informatique. Des passerelles existent vers la deuxième année.",
+  },
+  {
+    q: "Comment se passe la sélection ?",
+    a: "Sur dossier, puis un test écrit (programmation, bases de données, réseaux, logique) et un entretien.",
+  },
+  {
+    q: "Quel métier à la sortie ?",
+    a: "Ingénieur réseaux, architecte cloud, développeur full-stack ou data engineer, selon les modules et les stages choisis.",
   },
 ];
 
