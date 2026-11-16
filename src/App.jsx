@@ -5,9 +5,10 @@ import ModulesSection from "./components/ModulesSection.jsx";
 import SectionHeading from "./components/SectionHeading.jsx";
 import ModulePage from "./pages/ModulePage.jsx";
 import Folder from "./components/Folder.jsx";
+import LineSidebar from "./components/LineSidebar.jsx";
 import { ADMISSIONS, CAREERS, FACTS, FAQ, PILLARS, SEMESTERS } from "./data/program.js";
 import { findModule } from "./data/modules.js";
-import { usePath, linkProps } from "./router.js";
+import { usePath, linkProps, navigate } from "./router.js";
 
 const NAV_ITEMS = [
   { id: "filiere", label: "La filière" },
@@ -16,6 +17,7 @@ const NAV_ITEMS = [
   { id: "metiers", label: "Métiers" },
   { id: "faq", label: "FAQ" },
   { id: "admission", label: "Admission" },
+  { id: "contact", label: "Contact" },
 ];
 
 // Un seul canvas WebGL plein écran : on réduit la résolution sur les appareils
@@ -23,22 +25,79 @@ const NAV_ITEMS = [
 const coarsePointer =
   typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)")?.matches;
 
+// La section active est la dernière dont le haut est passé sous la barre : plus
+// simple à lire au scroll qu'un IntersectionObserver à marge centrale, et ça
+// donne la bonne réponse dans les zones tampon entre deux sections.
 function useActiveSection() {
   const [active, setActive] = useState("");
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
-      },
-      { rootMargin: "-45% 0px -50% 0px" }
-    );
-    for (const { id } of NAV_ITEMS) {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      let current = "";
+      for (const { id } of NAV_ITEMS) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top;
+        // Une section au-delà du pli compte comme atteinte en fin de page.
+        const reached = top <= 160 || window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+        if (reached) current = id;
+      }
+      setActive(current);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
   }, []);
   return active;
+}
+
+function LineNav({ active, internal }) {
+  const labels = NAV_ITEMS.map(item => item.label);
+  const index = NAV_ITEMS.findIndex(item => item.id === active);
+  return (
+    <LineSidebar
+      items={labels}
+      accentColor="#ffffff"
+      textColor="#9a9a9a"
+      markerColor="#3a3a3a"
+      showIndex
+      showMarker
+      proximityRadius={70}
+      maxShift={0}
+      falloff="smooth"
+      markerLength={14}
+      markerGap={8}
+      tickScale={0.6}
+      itemGap={22}
+      fontSize={0.7}
+      smoothing={140}
+      vertical={false}
+      active={index < 0 ? null : index}
+      onItemClick={i => navigateTo(`#${NAV_ITEMS[i].id}`, internal)}
+      className="hidden font-mono uppercase tracking-[0.1em] md:flex"
+    />
+  );
+}
+
+// Depuis une page module, les ancres de l'accueil passent par le routeur.
+function navigateTo(to, internal) {
+  if (internal) {
+    navigate(to);
+    return;
+  }
+  const target = document.getElementById(to.slice(1));
+  if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  else window.location.hash = to;
+  history.replaceState(null, "", to);
 }
 
 function Logo({ internal }) {
@@ -121,41 +180,14 @@ export default function App() {
         />
       </div>
 
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-30 h-28 bg-gradient-to-b from-black from-45% to-transparent"
-      />
-
       <header className="fixed inset-x-0 top-0 z-40">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:py-6">
-          <div className="flex items-center justify-between gap-4">
-            <Logo internal={!!slug} />
-          </div>
-          <nav
-            aria-label="Navigation principale"
-            className="-mx-1 flex items-center gap-5 overflow-x-auto px-1 pb-1 [mask-image:linear-gradient(to_right,black_calc(100%-28px),transparent)] sm:gap-7 sm:overflow-visible sm:pb-0 sm:[mask-image:none] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {NAV_ITEMS.map((item) => {
-              const to = `#${item.id}`;
-              return (
-                <a
-                  key={item.id}
-                  {...(slug ? linkProps(`/${to}`) : { href: to })}
-                  className="nav-link"
-                  aria-current={active === item.id ? "true" : undefined}
-                >
-                  {item.label}
-                </a>
-              );
-            })}
-            <a
-              href="#contact"
-              className="nav-link ml-1 hidden shrink-0 sm:inline-flex"
-              aria-current={active === "contact" ? "true" : undefined}
-            >
-              Contact
-            </a>
-          </nav>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black from-55% to-transparent"
+        />
+        <div className="relative mx-auto flex max-w-[1280px] items-center justify-between gap-8 px-6 pb-3 pt-6">
+          <Logo internal={!!slug} />
+          <LineNav active={slug ? -1 : active} internal={!!slug} />
         </div>
       </header>
 
