@@ -130,9 +130,6 @@ export default function App() {
         <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8 sm:py-6">
           <div className="flex items-center justify-between gap-4">
             <Logo internal={!!slug} />
-            <a href="#contact" className="pill sm:hidden">
-              Candidater
-            </a>
           </div>
           <nav
             aria-label="Navigation principale"
@@ -151,8 +148,12 @@ export default function App() {
                 </a>
               );
             })}
-            <a href="#contact" className="pill ml-1 hidden shrink-0 sm:inline-flex">
-              Candidater
+            <a
+              href="#contact"
+              className="nav-link ml-1 hidden shrink-0 sm:inline-flex"
+              aria-current={active === "contact" ? "true" : undefined}
+            >
+              Contact
             </a>
           </nav>
         </div>
@@ -181,9 +182,6 @@ export default function App() {
             <div className="mt-10 flex flex-wrap items-center gap-8">
               <a href="#formation" className="pill">
                 Découvrir la formation
-              </a>
-              <a href="#orientation" className="ghost-link">
-                Tester mon profil
               </a>
             </div>
           </div>
@@ -419,11 +417,11 @@ export default function App() {
                 FST Marrakech — Département informatique, Université Cadi Ayyad.
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-8">
-                <a className="pill" href="mailto:contact@fstg-marrakech.ac.ma">
-                  Candidater
+                <a className="pill" href="/brochure-irisi.pdf" target="_blank" rel="noreferrer">
+                  Télécharger la brochure
                 </a>
-                <a className="ghost-link" href="/brochure-irisi.pdf" target="_blank" rel="noreferrer">
-                  Brochure PDF
+                <a className="ghost-link" href="mailto:contact@fstg-marrakech.ac.ma">
+                  Écrire au département
                 </a>
               </div>
             </div>
