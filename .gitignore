@@ -5,3 +5,8 @@
 *.fdb_latexmk
 *.fls
 .prev/
+node_modules/
+dist/
+
+# matériel de référence (vidéo + design de départ), non versionné
+Inspo/
