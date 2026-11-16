@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maquette filaire — Portfolio de la filière IRISI</title>
+  <!--
+    MAQUETTE FILAIRE (basse fidélité) — Projet M236, FST Marrakech.
+    Règles volontaires :
+      - aucun CSS, aucune couleur : rendu par défaut du navigateur, noir et blanc ;
+      - structure HTML sémantique (header, nav, main, section, article, footer) ;
+      - les blocs sont matérialisés par des tableaux HTML à bordures et des crochets
+        [ ... ] pour les contenus non définitifs (visuels, boutons, données).
+    Objectif : valider la hiérarchie de l'information et le parcours utilisateur
+    AVANT toute décision graphique.
+    Les attributs link/vlink de <body> neutralisent le bleu par défaut des liens :
+    la maquette reste strictement noir et blanc, sans feuille de style.
+  -->
+</head>
+<body link="#000000" vlink="#000000" alink="#000000">
+
+<header>
+  <p><strong>IRISI</strong> — FST Marrakech · Université Cadi Ayyad</p>
+  <nav aria-label="Navigation principale">
+    <p>
+      <a href="#accueil">Accueil</a> ·
+      <a href="#filiere">La filière</a> ·
+      <a href="#formation">Formation</a> ·
+      <a href="#debouches">Débouchés</a> ·
+      <a href="#orientation">Orientation</a> ·
+      <a href="#admission">Admission</a> ·
+      <a href="#contact">Contact</a>
+      &nbsp;&nbsp;[ Candidater ]
+    </p>
+  </nav>
+  <hr>
+</header>
+
+<main>
+
+  <!-- ============ 1. HERO ============ -->
+  <section id="accueil">
+    <p><small>Filière du cycle ingénieur — Semestres 1 à 6</small></p>
+    <h1>Ingénierie en Réseaux Informatique et Systèmes d&rsquo;Information</h1>
+    <p>
+      Concevoir, déployer et sécuriser les infrastructures réseau, le cloud et les
+      systèmes d&rsquo;information de demain.
+    </p>
+    <p>
+      [ Découvrir la formation ]&nbsp;&nbsp;&nbsp;[ Tester mon profil ]
+    </p>
+
+    <figure>
+      <table border="1" width="100%">
+        <tr><td align="center"><br><br>[ Visuel principal — salle réseau / campus ]<br><br><br></td></tr>
+      </table>
+      <figcaption><small>Fig. A — visuel d&rsquo;accroche (photo ou illustration vectorielle).</small></figcaption>
+    </figure>
+
+    <table border="1" width="100%">
+      <tr align="center">
+        <td><strong>6</strong><br><small>semestres</small></td>
+        <td><strong>30+</strong><br><small>modules</small></td>
+        <td><strong>3</strong><br><small>stages &amp; PFE</small></td>
+        <td><strong>6</strong><br><small>métiers visés</small></td>
+      </tr>
+    </table>
+  </section>
+
+  <hr>
+
+  <!-- ============ 2. LA FILIÈRE EN BREF ============ -->
+  <section id="filiere">
+    <h2>La filière en bref</h2>
+    <p><small>Trois angles de lecture : ce que l&rsquo;on apprend, ce que l&rsquo;on sait faire, ce que l&rsquo;on devient.</small></p>
+
+    <table border="1" width="100%">
+      <tr valign="top">
+        <td width="33%">
+          <h3>Objectifs</h3>
+          <ul>
+            <li>Concevoir et administrer des infrastructures complexes</li>
+            <li>Maîtriser réseaux, cloud et systèmes d&rsquo;information</li>
+            <li>Développer des applications web et mobiles</li>
+            <li>Piloter des projets en mode agile et DevOps</li>
+          </ul>
+        </td>
+        <td width="33%">
+          <h3>Compétences</h3>
+          <ul>
+            <li>Administration systèmes et réseaux</li>
+            <li>Bases de données et cloud computing</li>
+            <li>Développement full-stack</li>
+            <li>Sécurité des applications et des services</li>
+          </ul>
+        </td>
+        <td width="33%">
+          <h3>Débouchés</h3>
+          <ul>
+            <li>Ingénieur réseaux</li>
+            <li>Architecte cloud</li>
+            <li>Consultant systèmes d&rsquo;information</li>
+            <li>Data / Big Data engineer</li>
+          </ul>
+        </td>
+      </tr>
+    </table>
+    <p>[ En savoir plus sur la filière ]</p>
+  </section>
+
+  <hr>
+
+  <!-- ============ 3. LE PARCOURS ============ -->
+  <section id="formation">
+    <h2>Le parcours en 6 semestres</h2>
+    <p><small>Sélectionnez un semestre pour afficher le détail des modules et les volumes horaires.</small></p>
+
+    <table border="1" width="100%">
+      <thead>
+        <tr>
+          <th>Semestre</th>
+          <th>Modules phares</th>
+          <th>Stage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>S1</td>
+          <td>POO Java · Systèmes d&rsquo;exploitation · Réseaux et standardisation · CMS</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>S2</td>
+          <td>Génie logiciel et UML · Développement web back-end · Bases de données · Administration systèmes et réseaux</td>
+          <td>Initiation · 30 j</td>
+        </tr>
+        <tr>
+          <td>S3</td>
+          <td>Développement web front-end · Programmation mobile · Machine learning · Vision par ordinateur</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>S4</td>
+          <td>Méthodes agiles · DevOps · Business intelligence · Virtualisation et cloud</td>
+          <td>Technicien · 60 j</td>
+        </tr>
+        <tr>
+          <td>S5</td>
+          <td>NLP et web analytics · Deep learning et IA générative · Gouvernance des données · Sécurité</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>S6</td>
+          <td>Projet de fin d&rsquo;études</td>
+          <td>PFE</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>[ Télécharger la brochure PDF ]</p>
+  </section>
+
+  <hr>
+
+  <!-- ============ 4. MÉTIERS ============ -->
+  <section id="debouches">
+    <h2>Métiers visés</h2>
+
+    <table border="1" width="100%">
+      <tr valign="top">
+        <td width="50%">
+          <h3>Ingénieur réseaux</h3>
+          <p><small>Conçoit, déploie et exploite les infrastructures.</small></p>
+        </td>
+        <td width="50%">
+          <h3>Architecte cloud</h3>
+          <p><small>Dimensionne des plateformes virtualisées et élastiques.</small></p>
+        </td>
+      </tr>
+      <tr valign="top">
+        <td>
+          <h3>Développeur full-stack</h3>
+          <p><small>Réalise des applications web complètes et sécurisées.</small></p>
+        </td>
+        <td>
+          <h3>Consultant SI</h3>
+          <p><small>Accompagne la transformation numérique des organisations.</small></p>
+        </td>
+      </tr>
+      <tr valign="top">
+        <td>
+          <h3>Administrateur systèmes et réseaux</h3>
+          <p><small>Garantit la disponibilité et la sécurité du SI.</small></p>
+        </td>
+        <td>
+          <h3>Data / Big Data engineer</h3>
+          <p><small>Industrialise la collecte et le traitement des données.</small></p>
+        </td>
+      </tr>
+    </table>
+  </section>
+
+  <hr>
+
+  <!-- ============ 5. ORIENTATION (fonctionnalité phare) ============ -->
+  <section id="orientation">
+    <h2>Trouver mon parcours</h2>
+    <p>
+      Cinq questions, deux minutes&nbsp;: obtenez le métier qui correspond à votre profil
+      et les modules à prioriser.
+    </p>
+
+    <table border="1" width="100%">
+      <tr valign="top" align="center">
+        <td width="33%"><strong>1.</strong><br>Répondez au questionnaire<br><small>5 questions · 2 min</small></td>
+        <td width="33%"><strong>2.</strong><br>Obtenez votre profil dominant<br><small>réseau · cloud · données · dev</small></td>
+        <td width="33%"><strong>3.</strong><br>Recevez votre parcours conseillé<br><small>métier + modules à prioriser</small></td>
+      </tr>
+    </table>
+
+    <p>[ Commencer le test ] &nbsp; <small>Résultat conservé localement dans le navigateur.</small></p>
+  </section>
+
+  <hr>
+
+  <!-- ============ 6. ADMISSION ============ -->
+  <section id="admission">
+    <h2>Admission</h2>
+
+    <table border="1" width="100%">
+      <tr valign="top">
+        <td width="50%">
+          <h3>Première année</h3>
+          <p>
+            Ouverte aux titulaires de deux années préparatoires, d&rsquo;un DEUG, d&rsquo;un DEUST
+            ou d&rsquo;une licence en informatique.
+          </p>
+          <p><small>Sélection&nbsp;: dossier, test écrit et entretien.</small></p>
+        </td>
+        <td width="50%">
+          <h3>Passerelles en deuxième année</h3>
+          <p>
+            Licence en sécurité, cybersécurité ou développement&nbsp;; ou validation de la
+            première année du cycle ingénieur SIT.
+          </p>
+          <p><small>Sélection&nbsp;: dossier, test et entretien.</small></p>
+        </td>
+      </tr>
+    </table>
+
+    <h3>Questions fréquentes</h3>
+    <details>
+      <summary>Quel est le rythme de la formation&nbsp;?</summary>
+      <p>[ Réponse à rédiger avec le département. ]</p>
+    </details>
+    <details>
+      <summary>La filière est-elle accessible en alternance&nbsp;?</summary>
+      <p>[ Réponse à rédiger avec le département. ]</p>
+    </details>
+    <details>
+      <summary>Comment préparer le test écrit&nbsp;?</summary>
+      <p>[ Réponse à rédiger avec le département. ]</p>
+    </details>
+  </section>
+
+  <hr>
+
+  <!-- ============ 7. CONTACT / PIED DE PAGE ============ -->
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>
+      FST Marrakech — Département informatique<br>
+      [ Adresse ] · [ Téléphone ] · [ Courriel ]<br>
+      [ Formulaire de contact ou lien mailto ]
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <hr>
+  <p>
+    <small>
+      <strong>IRISI</strong> — Faculté des Sciences et Techniques, Marrakech.
+      Université Cadi Ayyad.
+    </small>
+  </p>
+  <nav aria-label="Liens de pied de page">
+    <p>
+      <a href="#filiere">La filière</a> ·
+      <a href="#formation">Formation</a> ·
+      <a href="#debouches">Débouchés</a> ·
+      <a href="#admission">Admission</a> ·
+      [ Mentions légales ] · [ Accessibilité ]
+    </p>
+  </nav>
+  <p><small>Maquette filaire — projet étudiant, non officielle.</small></p>
+</footer>
+
+</body>
+</html>

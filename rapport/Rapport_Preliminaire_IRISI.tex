@@ -1,0 +1,256 @@
+% =====================================================================
+% En-tête et page de garde — Rapport préliminaire IRISI
+% Compiler le fichier main.tex avec pdfLaTeX (deux passes).
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% Informations du rapport
+\newcommand{\anneeUniv}{2026--2027}
+\newcommand{\dateRapport}{16 novembre 2026}
+\newcommand{\moduleNom}{M236 : Développement Front-End}
+\newcommand{\filiereNom}{Ingénierie en Réseaux Informatique et Systèmes d'Information (IRISI)}
+\newcommand{\etabNom}{Faculté des Sciences et Techniques, Marrakech}
+\newcommand{\univNom}{Université Cadi Ayyad}
+\newcommand{\titreRapport}{Portfolio digital\\ de la filière IRISI}
+\newcommand{\sousTitreRapport}{Rapport préliminaire \textperiodcentered{} Livrable 1}
+
+% Membres de l'équipe : remplacer les noms ci-dessous
+\newcommand{\membreA}{Walid IDRISSI LABKHATI}
+\newcommand{\membreB}{Rayane JAOUHARI}
+\newcommand{\membreC}{Mohamed Aniss HACH}
+\newcommand{\membreD}{Mafuleti LUWI}
+\newcommand{\membreE}{Outmane BELGASSIM}
+
+% Packages nécessaires au document
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{background}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{hyperref}
+
+% Couleurs sobres utilisées uniquement dans les schémas conservés
+\definecolor{iriNavy}{gray}{0.20}
+\definecolor{iriBlue}{gray}{0.35}
+\definecolor{iriBright}{gray}{0.45}
+\definecolor{iriSky}{gray}{0.94}
+\definecolor{iriGray}{gray}{0.40}
+\definecolor{iriLine}{gray}{0.70}
+
+% Colonnes utilisées dans les tableaux du rapport
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\hdr}{}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.28em}
+\setlist[itemize]{leftmargin=1.5em}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\hypersetup{hidelinks}
+
+% Fond de page conforme au modèle fourni.
+% IMPORTANT : le paquet background affiche un filigrane « Draft » par défaut ;
+% on appelle donc toujours \backgroundsetup, même sans image.
+\IfFileExists{images/background.png}{%
+  \backgroundsetup{
+    scale=1,
+    color=black,
+    opacity=1,
+    angle=0,
+    pages=some,
+    contents={%
+      \includegraphics[width=19cm,height=28.5cm]{images/background.png}%
+    }
+  }%
+}{%
+  \backgroundsetup{pages=some, contents={}}%
+}
+
+% =====================================================================
+% Compléments de mise en page (cohérents avec la page de garde)
+% =====================================================================
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+
+% Titres de sections : même filet que la page de garde
+\titleformat{\section}[block]{\normalfont\Large\bfseries}{\thesection}{0.8em}{}
+  [{\vspace{2pt}\rule{\linewidth}{0.5pt}}]
+\titlespacing*{\section}{0pt}{1.1ex plus .15ex}{0.8ex}
+
+\titleformat{\subsection}[block]{\normalfont\large\bfseries}{\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{0.8ex plus .1ex}{0.3ex}
+
+% Colonne d'en-tête de tableau
+\newcommand{\thd}[1]{\textbf{#1}}
+% Alternance discrète des lignes
+\newcommand{\alt}{\rowcolor{iriSky}}
+% Encadré gris, sans bordure
+\newtcolorbox{encadre}{
+  enhanced, breakable, colback=iriSky, colframe=iriSky,
+  boxrule=0pt, arc=0pt, outer arc=0pt,
+  left=8pt, right=8pt, top=5pt, bottom=5pt, fontupper=\small}
+
+\begin{document}
+
+% =====================================================================
+% Page de garde — basée sur votre modèle
+% =====================================================================
+\begin{titlepage}
+\IfFileExists{images/background.png}{\BgThispage}{}
+
+% Logos
+\IfFileExists{images/FST-MARRAKECH-logo.png}{%
+  \begin{textblock*}{3cm}(1.2cm,1.0cm)
+    \includegraphics[width=2.2cm]{images/Universite_Cadi_Ayyad-logo.png}
+  \end{textblock*}
+  \begin{textblock*}{5cm}(13.5cm,0.8cm)
+    \includegraphics[width=4.0cm]{images/FST-MARRAKECH-logo.png}
+  \end{textblock*}
+  \vspace*{2.5cm}%
+}{%
+  % Repli : logo institutionnel unique extrait de la brochure
+  \begin{center}
+    \includegraphics[width=7.4cm]{images/logo-fst.png}
+  \end{center}
+  \vspace*{1.4cm}%
+}
+
+\begin{center}
+  {\Large Université Cadi Ayyad}\\[0.3cm]
+  {\Large\bfseries Faculté des Sciences et Techniques}\\[0.3cm]
+  {\large Département d'Informatique}\\[1cm]
+
+  \rule{\linewidth}{0.5mm}\\[0.5cm]
+  {\Huge\bfseries \titreRapport}\\[0.3cm]
+  {\Large \sousTitreRapport}\\[0.4cm]
+  \rule{\linewidth}{0.5mm}\\[0.8cm]
+
+  \begin{tabular}{c}
+    \large\textbf{\membreA}\\
+    \large\textbf{\membreB}\\
+    \large\textbf{\membreC}\\
+    \large\textbf{\membreD}\\
+    \large\textbf{\membreE}\\[0.2cm]
+    \small IRISI2
+  \end{tabular}
+\end{center}
+
+\vspace{1cm}
+{\centering\emph{Date :} \textbf{\dateRapport}\par}
+
+\vfill
+\begin{center}
+  Année académique : \anneeUniv
+\end{center}
+\end{titlepage}
+
+\pagestyle{plain}
+
+% =====================================================================
+%  1. ÉTAT D'AVANCEMENT
+% =====================================================================
+\section{État d'avancement}
+
+Ce rapport clôt la phase de cadrage du projet mené dans le cadre du module \textbf{M236 : Développement Front-End}, au semestre 3 du cycle ingénieur IRISI. Le projet est le \textbf{site vitrine de la filière} : une plateforme entièrement front-end qui présente la formation, son programme, ses débouchés et ses conditions d'admission, à destination des lycéens, des étudiants et des recruteurs. Les décisions structurantes sont prises (thème, arborescence, maquette et pile technique) et l'équipe aborde la conception graphique.
+
+La phase de cadrage est achevée : la conception graphique, engagée cette semaine, précède l'ouverture du développement.
+
+Trois risques sont identifiés. La brochure officielle n'est pas à jour : les contenus seront validés avec le département et versionnés dans le dépôt. Le design system reste volontairement minimal (jetons et douze composants) et figé avant le développement. L'accessibilité (contrastes, navigation clavier, animations) est traitée dès le premier sprint, non en fin de projet.
+
+Les prochaines semaines couvrent la charte graphique, les composants de base, l'intégration de l'accueil et le déploiement automatique.
+
+% =====================================================================
+%  2. ÉTABLISSEMENT DE L'ÉQUIPE
+% =====================================================================
+\section{Établissement de l'équipe}
+
+L'équipe réunit cinq étudiants de la filière, inscrits dans le même groupe (IRISI2) : Walid IDRISSI LABKHATI, Rayane JAOUHARI, Mohamed Aniss HACH, Mafuleti LUWI et Outmane BELGASSIM. Aucune répartition figée n'a été adoptée : les tâches sont prises dans un backlog commun au fil des sprints et chaque membre intervient sur l'ensemble des vues, de la conception à la recette.
+
+Le travail est collectif et versionné sur GitHub : une branche par fonctionnalité, une demande de fusion et une relecture par un autre membre, une réunion hebdomadaire. Une fonctionnalité n'est déclarée terminée que si elle est \textbf{responsive}, \textbf{accessible au clavier}, \textbf{testée} et \textbf{documentée}.
+
+% =====================================================================
+%  3. BRAINSTORMING SUR LE THÈME
+% =====================================================================
+\section{Brainstorming sur le thème}
+
+Deux séances de deux heures ont été consacrées au thème : une phase de divergence (vingt idées), puis une phase de convergence (quatre finalistes). Les contraintes du module (cinq personnes, zéro backend) ont servi de filtre.
+
+Quatre idées sont retenues : la \textbf{découverte cinéma et séries} offre des interactions riches, mais dépend de visuels extérieurs ; le \textbf{guide urbain de Marrakech} possède une identité forte, mais exige une cartographie tributaire d'un service ; la \textbf{plateforme de révision} est utile aux étudiants, au prix de contenus lourds à produire. Le \textbf{portfolio de la filière} s'impose : contenu officiel disponible, valeur d'usage réelle et alignement direct avec le module. Sa faiblesse, la richesse des interactions, devient le principal défi de conception : le site devra faire vivre l'information, et non seulement l'afficher.
+
+\textbf{Problématique.} Comment donner à la filière IRISI une vitrine numérique claire, crédible et mémorable, qui aide un lycéen à se projeter et un recruteur à comprendre les compétences acquises, sans backend ?
+
+Trois publics structurent le contenu : le \textbf{lycéen} se demande si la formation est faite pour lui, l'\textbf{étudiant} veut savoir ce qu'il va apprendre, le \textbf{recruteur} cherche ce que les diplômés savent faire. Le parcours d'orientation répond au premier : cinq questions dégagent un profil dominant (réseau, cloud, développement ou données), puis proposent trois métiers compatibles et les modules à prioriser ; le résultat est conservé dans le navigateur et partageable par un lien.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={align=center}]
+  \node[fill=iriNavy,text=white,rounded corners=1pt,font=\bfseries\footnotesize,
+        inner sep=3.5pt,minimum width=2.4cm] (root) at (8.1,1.62) {Accueil};
+  \foreach \k/\x/\nom/\sous in {1/1.24/La filière/{objectifs,\\compétences},
+                                2/4.00/Formation/{semestres,\\modules},
+                                3/6.76/Débouchés/{métiers,\\projets},
+                                4/9.52/Orientation/{questionnaire,\\résultat},
+                                5/12.28/Admission/{conditions,\\FAQ},
+                                6/15.04/Contact/{formulaire,\\accès}}{
+    \node[draw=iriLine,fill=iriSky,rounded corners=1pt,inner sep=2pt,
+          minimum width=2.66cm,minimum height=1.5cm] (n\k) at (\x,0) {};
+    \node[font=\bfseries\scriptsize] at (\x,0.38) {\nom};
+    \node[font=\scriptsize,text=iriGray] at (\x,-0.18) {\sous};
+  }
+  \draw[iriLine,line width=0.5pt] (root.south) -- (8.1,1.05);
+  \draw[iriLine,line width=0.5pt] (1.24,1.05) -- (15.04,1.05);
+  \foreach \x in {1.24,4.00,6.76,9.52,12.28,15.04}{
+    \draw[iriLine,line width=0.5pt] (\x,1.05) -- (\x,0.75);
+  }
+\end{tikzpicture}
+\caption{Arborescence du site : sept vues, un point d'entrée unique et six parcours.}
+\label{fig:sitemap}
+\end{figure}
+
+Sept vues suffisent à couvrir le besoin : chacune répond à une question précise du visiteur, et la navigation principale reste identique d'une page à l'autre.
+
+% =====================================================================
+%  4. CHOIX DES TECHNOLOGIES
+% =====================================================================
+\section{Choix des technologies}
+
+Le projet est entièrement front-end : aucune logique serveur, aucune base de données distante. La pile retenue est volontairement standard et minimale (HTML, CSS, JavaScript et React) afin que chaque membre puisse intervenir sur n'importe quelle partie du code.
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}X@{}}
+\toprule
+\thd{Technologie} & \thd{Rôle dans le projet} \\
+\midrule
+HTML5 & Structure sémantique des sept vues et base de l'accessibilité (titres, landmarks, formulaires). \\
+\alt CSS3 & Mise en page (flexbox, grille), responsive, animations et variables de la charte. \\
+JavaScript (ES6+) & Interactions, filtres, questionnaire d'orientation et calculs exécutés dans le navigateur. \\
+\alt React & Découpage en composants réutilisables (cartes, frise de semestres, filtres) et état de l'interface. \\
+Git et GitHub & Versionnement, une branche par fonctionnalité et relecture collective avant fusion. \\
+\bottomrule
+\end{tabularx}
+\caption{Pile technique retenue : quatre technologies, aucune dépendance serveur.}
+\label{tab:stack}
+\end{table}
+
+HTML, CSS et JavaScript forment le socle natif du web : aucune abstraction inutile, un contrôle total sur le rendu et un code lisible par tous les membres. React apporte la réutilisation des composants (cartes de métiers, frise des six semestres, questionnaire) et une mise à jour fluide de l'interface sans rechargement. Sans backend, le contenu du programme vit dans des fichiers de données statiques, les interactions s'exécutent dans le navigateur et l'hébergement reste gratuit.
+
+Deux risques techniques sont anticipés : la performance, contenue par un budget par page et le chargement différé des images ; et la collaboration, assurée par des branches courtes, des fusions fréquentes et une relecture systématique.
+
+Le socle est posé : composants, données et mise en page sont cadrés. La prochaine étape (charte graphique et composants de base) conditionne l'ouverture du développement à toute l'équipe.
+
+\end{document}
