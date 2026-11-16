@@ -70,18 +70,25 @@ function LineNav({ active, progress, internal }) {
   return (
     <LineSidebar
       items={labels}
+      // Pas d'écart entre entrées : chaque écart de largeur fixe fait partie du
+      // groupe, donc les graduations se répartissent pareil entre toutes les
+      // grandes lignes (libellés longs ou courts).
+      itemWidth={84}
+      itemGap={34}
+      itemPadding={8}
       accentColor="#ffffff"
       textColor="#9a9a9a"
-      markerColor="#3a3a3a"
+      markerColor="#4a4a4a"
       showIndex
       showMarker
       proximityRadius={70}
       maxShift={0}
       falloff="smooth"
-      markerLength={14}
+      markerLength={18}
       markerGap={8}
-      tickScale={0.75}
-      itemGap={20}
+      tickScale={0.8}
+      minors={3}
+      minorInset={4}
       fontSize={0.66}
       smoothing={140}
       vertical={false}

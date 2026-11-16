@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 const FALLOFF_CURVES = {
   linear: p => p,
   smooth: p => p * p * (3 - 2 * p),
   sharp: p => p * p * p
 };
+
+const clamp01 = value => Math.min(1, Math.max(0, value));
 
 const LineSidebar = ({
   items = [],
@@ -21,6 +23,10 @@ const LineSidebar = ({
   tickScale = 0.5,
   scaleTick = true,
   itemGap = 20,
+  itemWidth = null,
+  itemPadding = 0,
+  minors = 3,
+  minorInset = 4,
   fontSize = 1.1,
   smoothing = 100,
   vertical = true,
@@ -80,15 +86,14 @@ const LineSidebar = ({
       const list = listRef.current;
       if (!list) return;
       const rect = list.getBoundingClientRect();
-      const horizontal = !vertical;
-      const position = horizontal ? e.clientX - rect.left : e.clientY - rect.top;
+      const position = vertical ? e.clientY - rect.top : e.clientX - rect.left;
       const ease = FALLOFF_CURVES[falloff] ?? FALLOFF_CURVES.linear;
       const els = itemRefs.current;
       for (let i = 0; i < els.length; i++) {
         const el = els[i];
         if (!el) continue;
-        const span = horizontal ? el.offsetWidth : el.offsetHeight;
-        const start = horizontal ? el.offsetLeft : el.offsetTop;
+        const span = vertical ? el.offsetHeight : el.offsetWidth;
+        const start = vertical ? el.offsetTop : el.offsetLeft;
         const distance = Math.abs(position - (start + span / 2));
         targetsRef.current[i] = ease(Math.max(0, 1 - distance / proximityRadius));
       }
@@ -101,13 +106,6 @@ const LineSidebar = ({
     targetsRef.current = targetsRef.current.map(() => 0);
     startLoop();
   }, [startLoop]);
-
-  const handleClick = useCallback(
-    (index, label) => {
-      onItemClick?.(index, label);
-    },
-    [onItemClick]
-  );
 
   useEffect(() => {
     startLoop();
@@ -129,6 +127,10 @@ const LineSidebar = ({
       }`
     : "";
 
+  // Position de lecture continue sur la barre : 0 avant la première section,
+  // `count - 1` à la dernière, valeurs intermédiaires entre deux.
+  const cursor = clamp01(progress) * Math.max(0, items.length - 1);
+
   return (
     <nav
       className={`relative flex justify-start${showMarker && vertical ? " [padding-left:calc(var(--marker-length)+var(--marker-gap))]" : ""}${className ? ` ${className}` : ""}`}
@@ -140,67 +142,100 @@ const LineSidebar = ({
         "--marker-gap": `${markerGap}px`,
         "--tick-scale": tickScale,
         "--tick-length": `${markerLength * tickScale}px`,
+        "--tick-space": vertical ? "0px" : "2px",
+        "--minor-inset": `${minorInset}px`,
+        "--item-width": itemWidth ? `${itemWidth}px` : "auto",
+        "--item-padding": `${itemPadding}px`,
         "--max-shift": `${maxShift}px`,
         "--item-gap": `${itemGap}px`,
         "--font-size": `${fontSize}rem`,
         "--smoothing": `${smoothing}ms`
       }}
     >
-      {showMarker && !vertical && (
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/12">
-          <span
-            className="block h-px origin-left bg-white/70"
-            style={{ transform: `scaleX(${Math.min(1, Math.max(0, progress))})` }}
-          />
-        </span>
-      )}
       <ul
         ref={listRef}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
-        className={`m-0 flex list-none ${vertical ? "flex-col py-4" : "flex-row items-center"} [gap:var(--item-gap)]`}
+        className={`m-0 flex list-none ${vertical ? "flex-col py-4" : "flex-row items-start"} [gap:var(--item-gap)]`}
       >
-        {items.map((label, index) => (
-          <li
-            key={`${label}-${index}`}
-            data-line-item={index}
-            ref={el => {
-              itemRefs.current[index] = el;
-            }}
-            aria-current={active === index ? "true" : undefined}
-            onClick={() => handleClick(index, label)}
-            className={`relative cursor-pointer after:absolute after:content-[''] ${vertical ? "after:-inset-x-12 after:-inset-y-[6px]" : "after:-inset-x-2 after:-inset-y-3"} ${tickClass}`}
-          >
-            {showMarker &&
-              !vertical && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-[calc(var(--item-gap)/2)] left-0 w-px origin-top [height:var(--tick-length)] [background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))] [transform:translateX(-50%)_scaleY(calc(0.8+var(--effect,0)*0.6))]"
-                />
-              )}
-            {showMarker &&
-              vertical && (
+        {items.map((label, index) => {
+          const reached = cursor - index;
+          const isActive = active === index;
+
+          return (
+            <li
+              key={`${label}-${index}`}
+              data-line-item={index}
+              ref={el => {
+                itemRefs.current[index] = el;
+              }}
+              aria-current={isActive ? "true" : undefined}
+              onClick={() => onItemClick?.(index, label)}
+              className={`relative cursor-pointer after:absolute after:content-[''] ${
+                vertical
+                  ? `after:-inset-x-12 after:-inset-y-[6px] ${tickClass}`
+                  : "flex flex-col items-center after:inset-y-0 after:inset-x-[var(--item-padding)]"
+              }`}
+              style={vertical ? undefined : { width: "var(--item-width)" }}
+            >
+              {showMarker && vertical && (
                 <span
                   aria-hidden="true"
                   className="absolute left-[calc(-1*var(--marker-length)-var(--marker-gap))] top-1/2 h-px origin-left [width:var(--marker-length)] [background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))] [transform:translateY(-50%)_scaleX(calc(0.7+var(--effect,0)*0.5))]"
                 />
               )}
-            <span
-              className={`relative flex [color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--text-color))] [font-size:var(--font-size)] [transform:translateX(calc(var(--effect,0)*var(--max-shift)))] ${
-                vertical ? "inline-flex items-baseline leading-[1.2]" : "flex-col items-center gap-1.5 leading-none"
-              }`}
-            >
-              {showIndex && (
+
+              {showMarker && !vertical && (
+                // Grand trait de l'entrée : ancrage de la section.
                 <span
-                  className={`font-mono text-[0.85em] [opacity:calc(0.55+var(--effect,0)*0.45)] ${vertical ? "mr-[0.6rem]" : ""}`}
+                  aria-hidden="true"
+                  className="block w-px [height:var(--tick-length)] [background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))]"
+                />
+              )}
+
+              {showMarker && !vertical && index < items.length - 1 && (
+                // Graduations intermédiaires : la bande part du grand trait de
+                // cette entrée et va jusqu'au grand trait de la suivante, donc
+                // les traits tombent exactement à 25 %, 50 % et 75 % de l'écart.
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 h-[var(--tick-length)] [left:50%] [width:calc(100%_+_var(--item-gap))]"
                 >
-                  {String(index + 1).padStart(2, "0")}
+                  {Array.from({ length: minors }, (_, k) => {
+                    const at = (index + (k + 1) / (minors + 1)) / (items.length - 1);
+                    const reach = clamp01((clamp01(progress) - at) * (items.length - 1) * 2 + 0.5);
+                    return (
+                      <span
+                        key={`minor-${index}-${k}`}
+                        className="absolute top-0 w-px -translate-x-1/2"
+                        style={{
+                          left: `${((k + 1) / (minors + 1)) * 100}%`,
+                          height: `${((0.62 + 0.33 * reach) * 100).toFixed(1)}%`,
+                          backgroundColor: `color-mix(in srgb, var(--accent-color) ${(reach * 100).toFixed(1)}%, var(--marker-color))`,
+                          opacity: (0.55 + 0.4 * reach).toFixed(3)
+                        }}
+                      />
+                    );
+                  })}
                 </span>
               )}
-              <span className={vertical ? "" : "whitespace-nowrap"}>{label}</span>
-            </span>
-          </li>
-        ))}
+              <span
+                className={`relative flex [color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--text-color))] [font-size:var(--font-size)] [transform:translateX(calc(var(--effect,0)*var(--max-shift)))] ${
+                  vertical ? "inline-flex items-baseline leading-[1.2]" : "flex-col items-center gap-[var(--tick-space)] leading-none"
+                }`}
+              >
+                {showIndex && (
+                  <span
+                    className={`font-mono text-[0.85em] [opacity:calc(0.55+var(--effect,0)*0.45)] ${vertical ? "mr-[0.6rem]" : ""}`}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                )}
+                <span className="whitespace-nowrap">{label}</span>
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
