@@ -98,7 +98,7 @@ export default function App() {
         <GradientASCII
           colors={["#15846e", "#ffffff", "#bdbdbd", "#8052ff"]}
           shape="horizon"
-          characters=" =+xX0S8#@"
+          characters=" =+xX0S8#@IRS{}_-:;,$%&/|\\^"
           cellSize={20}
           dpr={coarsePointer ? 1 : undefined}
           density={0.45}
