@@ -30,6 +30,7 @@ const coarsePointer =
 // donne la bonne réponse dans les zones tampon entre deux sections.
 function useActiveSection() {
   const [active, setActive] = useState("");
+  const [progress, setProgress] = useState(0);
   useEffect(() => {
     let frame = 0;
     const measure = () => {
@@ -44,6 +45,9 @@ function useActiveSection() {
         if (reached) current = id;
       }
       setActive(current);
+      // `window.scrollY` peut être fractionnaire : on garde la valeur brute (pas de Math.round).
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -57,10 +61,10 @@ function useActiveSection() {
       cancelAnimationFrame(frame);
     };
   }, []);
-  return active;
+  return { active, progress };
 }
 
-function LineNav({ active, internal }) {
+function LineNav({ active, progress, internal }) {
   const labels = NAV_ITEMS.map(item => item.label);
   const index = NAV_ITEMS.findIndex(item => item.id === active);
   return (
@@ -77,13 +81,14 @@ function LineNav({ active, internal }) {
       markerLength={14}
       markerGap={8}
       tickScale={0.75}
-      itemGap={22}
-      fontSize={0.7}
+      itemGap={20}
+      fontSize={0.66}
       smoothing={140}
       vertical={false}
       active={index < 0 ? null : index}
+      progress={progress}
       onItemClick={i => navigateTo(`#${NAV_ITEMS[i].id}`, internal)}
-      className="hidden pl-[calc(var(--tick-length)+var(--marker-gap))] font-mono uppercase tracking-[0.1em] md:flex"
+      className="hidden font-mono uppercase tracking-[0.1em] md:flex"
     />
   );
 }
@@ -101,7 +106,7 @@ function navigateTo(to, internal) {
 }
 
 export default function App() {
-  const active = useActiveSection();
+  const { active, progress } = useActiveSection();
   const backdrop = useRef(null);
   const path = usePath();
   const slug = path.startsWith("/modules/") ? decodeURIComponent(path.slice("/modules/".length)) : "";
@@ -169,7 +174,7 @@ export default function App() {
           className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black from-55% to-transparent"
         />
         <div className="relative flex justify-center px-6 pb-3 pt-6">
-          <LineNav active={slug ? -1 : active} internal={!!slug} />
+          <LineNav active={slug ? -1 : active} progress={progress} internal={!!slug} />
         </div>
       </header>
 

@@ -25,6 +25,7 @@ const LineSidebar = ({
   smoothing = 100,
   vertical = true,
   active = null,
+  progress = 0,
   onItemClick,
   className = ""
 }) => {
@@ -130,7 +131,7 @@ const LineSidebar = ({
 
   return (
     <nav
-      className={`relative flex justify-start${vertical ? "" : " [padding-left:0]"}${showMarker ? " [padding-left:calc(var(--marker-length)+var(--marker-gap))]" : ""}${className ? ` ${className}` : ""}`}
+      className={`relative flex justify-start${showMarker && vertical ? " [padding-left:calc(var(--marker-length)+var(--marker-gap))]" : ""}${className ? ` ${className}` : ""}`}
       style={{
         "--accent-color": accentColor,
         "--text-color": textColor,
@@ -145,6 +146,14 @@ const LineSidebar = ({
         "--smoothing": `${smoothing}ms`
       }}
     >
+      {showMarker && !vertical && (
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/12">
+          <span
+            className="block h-px origin-left bg-white/70"
+            style={{ transform: `scaleX(${Math.min(1, Math.max(0, progress))})` }}
+          />
+        </span>
+      )}
       <ul
         ref={listRef}
         onPointerMove={handlePointerMove}
@@ -176,13 +185,19 @@ const LineSidebar = ({
                   className="absolute left-[calc(-1*var(--marker-length)-var(--marker-gap))] top-1/2 h-px origin-left [width:var(--marker-length)] [background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))] [transform:translateY(-50%)_scaleX(calc(0.7+var(--effect,0)*0.5))]"
                 />
               )}
-            <span className="relative inline-flex items-baseline leading-[1.2] [color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--text-color))] [font-size:var(--font-size)] [transform:translateX(calc(var(--effect,0)*var(--max-shift)))]">
+            <span
+              className={`relative flex [color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--text-color))] [font-size:var(--font-size)] [transform:translateX(calc(var(--effect,0)*var(--max-shift)))] ${
+                vertical ? "inline-flex items-baseline leading-[1.2]" : "flex-col items-center gap-1.5 leading-none"
+              }`}
+            >
               {showIndex && (
-                <span className="mr-[0.6rem] font-mono text-[0.85em] [opacity:calc(0.55+var(--effect,0)*0.45)]">
+                <span
+                  className={`font-mono text-[0.85em] [opacity:calc(0.55+var(--effect,0)*0.45)] ${vertical ? "mr-[0.6rem]" : ""}`}
+                >
                   {String(index + 1).padStart(2, "0")}
                 </span>
               )}
-              <span>{label}</span>
+              <span className={vertical ? "" : "whitespace-nowrap"}>{label}</span>
             </span>
           </li>
         ))}
