@@ -40,6 +40,7 @@ export const PILLARS = [
 export const SEMESTERS = [
   {
     n: "01",
+    color: "#8052ff",
     title: "Semestre 1",
     stage: null,
     modules: [
@@ -54,6 +55,7 @@ export const SEMESTERS = [
   },
   {
     n: "02",
+    color: "#15846e",
     title: "Semestre 2",
     stage: "Stage initiation · 30 jours",
     modules: [
@@ -68,6 +70,7 @@ export const SEMESTERS = [
   },
   {
     n: "03",
+    color: "#ffb829",
     title: "Semestre 3",
     stage: null,
     modules: [
@@ -82,6 +85,7 @@ export const SEMESTERS = [
   },
   {
     n: "04",
+    color: "#6f8dff",
     title: "Semestre 4",
     stage: "Stage technicien · 60 jours",
     modules: [
@@ -96,6 +100,7 @@ export const SEMESTERS = [
   },
   {
     n: "05",
+    color: "#2fae8c",
     title: "Semestre 5",
     stage: null,
     modules: [
@@ -110,6 +115,7 @@ export const SEMESTERS = [
   },
   {
     n: "06",
+    color: "#a06bff",
     title: "Semestre 6",
     stage: "Projet de fin d’études",
     modules: ["Projet de fin d’études (PFE) — sujet, encadrement, soutenance."],

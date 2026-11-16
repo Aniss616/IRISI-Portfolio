@@ -6,6 +6,7 @@ import SectionHeading from "./components/SectionHeading.jsx";
 import ModulePage from "./pages/ModulePage.jsx";
 import Folder from "./components/Folder.jsx";
 import LineSidebar from "./components/LineSidebar.jsx";
+import ScrollStack, { ScrollStackItem } from "./components/ScrollStack.jsx";
 import { ADMISSIONS, CAREERS, FACTS, FAQ, PILLARS, SEMESTERS } from "./data/program.js";
 import { findModule } from "./data/modules.js";
 import { usePath, linkProps, navigate } from "./router.js";
@@ -110,6 +111,78 @@ function navigateTo(to, internal) {
   if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   else window.location.hash = to;
   history.replaceState(null, "", to);
+}
+
+
+// Six semestres empilés : chaque carte porte sa teinte, reprise dans les
+// numéros et les puces, pour rester lisible pendant l'empilement.
+function SemesterStack() {
+  return (
+    <ScrollStack
+      flowMode
+      stackPosition="18%"
+      itemDistance={70}
+      itemStackDistance={26}
+      itemScale={0.04}
+      baseScale={0.94}
+      snap
+      smoothScroll
+    >
+      {SEMESTERS.map((semester) => (
+        <ScrollStackItem
+          key={semester.n}
+          itemClassName="h-[360px]"
+          style={{ borderRadius: 24, "--card-veil": semester.color, ["--card-veil"]: semester.color }}
+        >
+          <div
+            className="flex h-full flex-col"
+            style={{
+              backgroundImage: `radial-gradient(120% 90% at 0% 0%, ${semester.color}2e 0%, transparent 60%)`,
+              margin: "-2.5rem",
+              padding: "2.5rem",
+              borderRadius: 24,
+            }}
+          >
+            <div className="flex items-baseline gap-4">
+              <span
+                className="font-pixel text-[13px] tracking-[0.14em]"
+                style={{ color: semester.color }}
+              >
+                {semester.n}
+              </span>
+              <h3 className="text-[24px] font-light leading-none tracking-[-0.03em] sm:text-[26px]">{semester.title}</h3>
+              {semester.stage && (
+                <span
+                  className="ml-auto hidden shrink-0 font-mono text-[10px] uppercase tracking-[0.08em] sm:block"
+                  style={{ color: semester.color }}
+                >
+                  {semester.stage}
+                </span>
+              )}
+            </div>
+
+            <ul className="mt-5 grid auto-rows-min gap-y-1 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-1.5">
+              {semester.modules.map((module, i) => (
+                <li key={module} className="flex gap-2.5 text-[13px] font-extralight leading-snug opacity-85">
+                  <span className="font-mono text-[10px] leading-[1.6] opacity-60">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  {module}
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-auto flex items-center gap-2 pt-3 font-mono text-[10px] uppercase tracking-[0.08em] opacity-60">
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: semester.color }} />
+              {semester.modules.length === 1
+                ? "Projet de fin d’études"
+                : `${semester.modules.length} modules · langues et Power Skills inclus`}
+            </div>
+          </div>
+        </ScrollStackItem>
+      ))}
+    </ScrollStack>
+  );
 }
 
 export default function App() {
@@ -272,7 +345,8 @@ export default function App() {
               title={"Six semestres, deux stages,\nun projet de fin d’études."}
             >
               <p className="body-light mt-6 max-w-[440px]">
-                Ouvrez un semestre pour afficher le détail des modules et le stage associé.
+                Chaque semestre s’empile au fil du scroll : les modules du semestre et le stage
+                associé.
               </p>
             </SectionHeading>
             <a className="ghost-link mb-2" href="/brochure-irisi.pdf" target="_blank" rel="noreferrer">
@@ -281,47 +355,7 @@ export default function App() {
           </div>
 
           <div className="mt-12 md:mt-16">
-            {SEMESTERS.map((semester) => (
-              <details
-                key={semester.n}
-                name="semestre"
-                className="group border-t border-white/10 last:border-b"
-              >
-                <summary className="flex items-center gap-5 py-6 md:py-7">
-                  <span className="num w-7 text-[12px] tracking-[0.14em] text-ash">{semester.n}</span>
-                  <span className="h-md flex-1">{semester.title}</span>
-                  {semester.stage && (
-                    <span className="hidden font-mono text-[11px] uppercase tracking-[0.08em] text-ash md:block">
-                      {semester.stage}
-                    </span>
-                  )}
-                  <span
-                    aria-hidden="true"
-                    className="text-[18px] leading-none text-iris transition-transform duration-300 group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <div className="grid gap-x-12 gap-y-3 pb-8 sm:grid-cols-2 sm:pl-12">
-                  {semester.modules.map((module, i) => (
-                    <p
-                      key={module}
-                      className="flex gap-3 font-mono text-[12px] font-light leading-relaxed text-mist"
-                    >
-                      <span className="pt-[1px] text-[11px] text-iris/70">
-                        {String(i + 1).padStart(2, "0")}
-                      </span>
-                      {module}
-                    </p>
-                  ))}
-                  {semester.stage && (
-                    <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-saffron md:hidden">
-                      {semester.stage}
-                    </p>
-                  )}
-                </div>
-              </details>
-            ))}
+            <SemesterStack />
           </div>
         </section>
 
