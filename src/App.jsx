@@ -120,64 +120,41 @@ function SemesterStack() {
   return (
     <ScrollStack
       flowMode
-      stackPosition="18%"
-      itemDistance={70}
-      itemStackDistance={26}
-      itemScale={0.04}
-      baseScale={0.94}
+      stackPosition="12%"
+      itemDistance={20}
+      itemStackDistance={16}
+      itemScale={0.05}
+      baseScale={0.66}
+      dimAmount={0.25}
+      blurAmount={4.3}
+      tiltAmount={29}
+      rotationAmount={0}
       snap
       smoothScroll
     >
       {SEMESTERS.map((semester) => (
-        <ScrollStackItem
-          key={semester.n}
-          itemClassName="h-[360px]"
-          style={{ borderRadius: 24, "--card-veil": semester.color, ["--card-veil"]: semester.color }}
-        >
-          <div
-            className="flex h-full flex-col"
-            style={{
-              backgroundImage: `radial-gradient(120% 90% at 0% 0%, ${semester.color}2e 0%, transparent 60%)`,
-              margin: "-2.5rem",
-              padding: "2.5rem",
-              borderRadius: 24,
-            }}
-          >
-            <div className="flex items-baseline gap-4">
-              <span
-                className="font-pixel text-[13px] tracking-[0.14em]"
-                style={{ color: semester.color }}
-              >
-                {semester.n}
-              </span>
-              <h3 className="text-[24px] font-light leading-none tracking-[-0.03em] sm:text-[26px]">{semester.title}</h3>
-              {semester.stage && (
-                <span
-                  className="ml-auto hidden shrink-0 font-mono text-[10px] uppercase tracking-[0.08em] sm:block"
-                  style={{ color: semester.color }}
-                >
-                  {semester.stage}
-                </span>
-              )}
-            </div>
+        <ScrollStackItem key={semester.n} itemClassName="h-[400px] sm:h-[340px] lg:h-[300px]">
+          <div className="flex h-full flex-col">
+            <h3
+              className="font-pixel text-[22px] leading-none tracking-[0.04em] sm:text-[26px]"
+              style={{ color: semester.color }}
+            >
+              {semester.title}
+            </h3>
 
-            <ul className="mt-5 grid auto-rows-min gap-y-1 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-1.5">
+            <ul className="mt-6 grid auto-rows-min gap-y-1.5 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-2">
               {semester.modules.map((module, i) => (
-                <li key={module} className="flex gap-2.5 text-[13px] font-extralight leading-snug opacity-85">
-                  <span className="font-mono text-[10px] leading-[1.6] opacity-60">
+                <li
+                  key={module}
+                  className="flex gap-3 text-[15px] font-light leading-snug sm:text-[16px]"
+                >
+                  <span className="font-mono text-[12px] leading-[1.5]" style={{ color: semester.color }}>
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   {module}
                 </li>
               ))}
             </ul>
-
-            <div className="mt-auto flex items-center gap-2 pt-3 font-mono text-[10px] uppercase tracking-[0.08em] opacity-60">
-              <span className="h-1.5 w-1.5 rounded-full" style={{ background: semester.color }} />
-              {semester.modules.length === 1
-                ? "Projet de fin d’études"
-                : `${semester.modules.length} modules · langues et Power Skills inclus`}
-            </div>
           </div>
         </ScrollStackItem>
       ))}
