@@ -32,7 +32,7 @@ const CARD_SHADOW = [
 export const ScrollStackItem = ({ children, itemClassName = '', style }) => (
   <div
     className={`relative box-border h-80 w-full origin-top rounded-[28px] p-10 text-bone will-change-transform ${itemClassName}`.trim()}
-    style={{ background: '#141416', boxShadow: CARD_SHADOW, ...style }}
+    style={{ background: '#1b1b1f', boxShadow: CARD_SHADOW, ...style }}
   >
     {children}
     <span
@@ -115,9 +115,6 @@ const ScrollStack = ({
     let last = 0;
     let points = [];
     let reach = 0;
-    let flowBase = 0;
-    let slotHeight = 320;
-    let stepGuess = 420;
 
     const readScroll = () => (inFlow ? window.scrollY : root.scrollTop);
     const maxScroll = () =>
@@ -145,28 +142,23 @@ const ScrollStack = ({
       const stackTop = resolveOffset(settings.stackPosition, viewHeight);
       const offset = settings.itemStackDistance;
 
-      // Rectangles valent 0 quand l'élément est hors des fenêtres du viewport
-      // (le cas d'une pile posée dans le flux) : on ne garde que le lisible.
-      const innerTop = inner.getBoundingClientRect().top;
-      if (innerTop > 0) flowBase = innerTop - readScroll();
-
-      const measure = slot => slot.offsetHeight || (slot.firstElementChild?.offsetHeight ?? 0);
-      const heights = slots.map(slot => measure(slot));
-      const firstHeight = heights[0] || slotHeight;
-      if (firstHeight) slotHeight = firstHeight;
-
-      const tops = slots.map((slot, i) => {
-        const rect = slot.getBoundingClientRect();
-        return rect.height ? rect.top + (inFlow ? readScroll() : 0) : flowBase + i * stepGuess;
+      // `top` en pourcentage sur un élément sticky se résout contre la hauteur du
+      // parent (très grande ici) et ne colle jamais : on écrit la valeur en px.
+      slots.forEach((slot, i) => {
+        write(`top${i}`, stackTop + i * offset, value => {
+          slot.style.top = `${value}px`;
+        });
       });
+
+      const heights = slots.map(slot => slot.offsetHeight);
+      // Coordonnées locales à la fenêtre de défilement : dans les deux modes le
+      // rectangle lu est déjà relatif au viewport, il suffit de retirer viewTop.
+      const tops = slots.map(slot => slot.getBoundingClientRect().top - viewTop);
 
       const padTop = inFlow ? 0 : stackTop;
       const lastPin = stackTop + (slots.length - 1) * offset;
-      const endHeight = inFlow
-        ? slots.length > 1
-          ? settings.holdDistance
-          : 0
-        : settings.holdDistance + Math.max(0, viewHeight - lastPin - heights[heights.length - 1]);
+      const endHeight =
+        settings.holdDistance + Math.max(0, viewHeight - lastPin - heights[heights.length - 1]);
 
       let moved = false;
       if (!inFlow) {
@@ -179,28 +171,19 @@ const ScrollStack = ({
           end.style.height = `${value}px`;
         }) || moved;
 
-      const baseFlow = (innerTop > 0 ? innerTop : flowBase) + readScroll() - viewTop + padTop;
-      let flow = baseFlow;
-      points = slots.map((_, i) => {
+      let flow = inner.getBoundingClientRect().top - viewTop + readScroll() + padTop;
+      points = heights.map((height, i) => {
         const point = flow - stackTop - i * offset;
-        flow += (heights[i] || slotHeight) + settings.itemDistance;
+        flow += height + settings.itemDistance;
         return point;
       });
-      stepGuess = (heights[0] || slotHeight) + settings.itemDistance;
-      reach = Math.max(40, ((heights[0] || slotHeight) + settings.itemDistance - offset) / 2);
-
-      // En flux : profondeur = distance parcourue depuis l'épinglage de la
-      // carte, mesurée sur la hauteur d'une carte.
-      const depthOf = i =>
-        inFlow
-          ? Math.min(1, Math.max(0, (readScroll() + viewTop + stackTop + i * offset - tops[i]) / Math.max(1, slotHeight)))
-          : depths[i] || 0;
+      reach = Math.max(40, (heights[0] + settings.itemDistance - offset) / 2);
 
       const depths = slots.map(() => 0);
       let lastCover = 0;
       for (let j = 1; j < slots.length; j++) {
-        const pinBefore = viewTop + stackTop + (j - 1) * offset + (inFlow ? readScroll() : 0);
-        const start = pinBefore + (heights[j - 1] || slotHeight);
+        const pinBefore = viewTop + stackTop + (j - 1) * offset;
+        const start = pinBefore + heights[j - 1];
         const span = Math.max(1, start - pinBefore - offset);
         const cover = Math.min(1, Math.max(0, (start - tops[j]) / span));
         for (let i = 0; i < j; i++) depths[i] += cover;
@@ -211,7 +194,7 @@ const ScrollStack = ({
       slots.forEach((slot, i) => {
         const card = slot.firstElementChild;
         if (!card) return;
-        const depth = depthOf(i);
+        const depth = depths[i];
         const lean = Math.min(depth, 1);
         const scale = Math.max(Math.min(settings.baseScale, 1), 1 - depth * settings.itemScale);
         const tilt = -lean * settings.tiltAmount;
@@ -354,28 +337,24 @@ const ScrollStack = ({
   return (
     <div
       ref={rootRef}
-      className={`relative w-full ${inFlowRender ? 'overflow-x-hidden' : 'h-full overflow-x-hidden overflow-y-auto'} ${className}`.trim()}
+      className={`relative w-full ${inFlowRender ? '' : 'h-full overflow-x-hidden overflow-y-auto'} ${className}`.trim()}
     >
       <div ref={innerRef} className="relative px-[clamp(1rem,6%,5rem)]">
         {items.map((child, index) => {
           const gap = itemDistance - (items.length - index) * itemStackDistance;
           return (
             <Fragment key={isValidElement(child) ? (child.key ?? index) : index}>
-              {index > 0 && !inFlowRender && (
+              {index > 0 && (
                 <div aria-hidden="true" style={{ height: Math.max(0, gap), marginTop: Math.min(0, gap) }} />
               )}
               <div
                 data-stack-slot=""
-                className={`relative${inFlowRender ? "" : " sticky"}`}
-                style={
-                  inFlowRender
-                    ? { zIndex: index + 1 }
-                    : {
-                        top: `calc(${toLength(stackPosition)} + ${index * itemStackDistance}px)`,
-                        marginBottom: (items.length - 1 - index) * itemStackDistance,
-                        zIndex: index + 1
-                      }
-                }
+                className="sticky"
+                style={{
+                  top: `calc(${toLength(stackPosition)} + ${index * itemStackDistance}px)`,
+                  marginBottom: (items.length - 1 - index) * itemStackDistance,
+                  zIndex: index + 1
+                }}
               >
                 {child}
               </div>

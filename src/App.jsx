@@ -126,14 +126,14 @@ function SemesterStack() {
       itemScale={0.05}
       baseScale={0.66}
       dimAmount={0.25}
-      blurAmount={4.3}
-      tiltAmount={29}
+      blurAmount={2}
+      tiltAmount={14}
       rotationAmount={0}
       snap
       smoothScroll
     >
       {SEMESTERS.map((semester) => (
-        <ScrollStackItem key={semester.n} itemClassName="h-[400px] sm:h-[340px] lg:h-[300px]">
+        <ScrollStackItem key={semester.n} itemClassName="h-[490px] sm:h-[340px] lg:h-[300px]">
           <div className="flex h-full flex-col">
             <h3
               className="font-pixel text-[22px] leading-none tracking-[0.04em] sm:text-[26px]"
