@@ -213,7 +213,13 @@ export function getPoster(module, index = 0) {
   return url;
 }
 
-export async function preparePosters(modules) {
+const nextIdle = () =>
+  new Promise(resolve => {
+    if (typeof requestIdleCallback === "function") requestIdleCallback(() => resolve(), { timeout: 200 });
+    else setTimeout(resolve, 0);
+  });
+
+export async function preparePosters(modules, { chunked = true } = {}) {
   try {
     await Promise.all([
       document.fonts?.load?.('400 58px Inter'),
@@ -223,5 +229,12 @@ export async function preparePosters(modules) {
   } catch {
     /* polices indisponibles : on dessine avec la pile de secours */
   }
-  return modules.map((module, index) => getPoster(module, index));
+  // Un poster coûte ~40 ms de canvas : on rend une carte par temps mort plutôt
+  // que les huit d'affilée, sinon la frame du scroll avale 300 ms.
+  const posters = [];
+  for (let i = 0; i < modules.length; i += 1) {
+    if (chunked && i > 0) await nextIdle();
+    posters.push(getPoster(modules[i], i));
+  }
+  return posters;
 }

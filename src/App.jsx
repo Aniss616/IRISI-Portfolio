@@ -29,30 +29,42 @@ const coarsePointer =
 // La section active est la dernière dont le haut est passé sous la barre : plus
 // simple à lire au scroll qu'un IntersectionObserver à marge centrale, et ça
 // donne la bonne réponse dans les zones tampon entre deux sections.
-function useActiveSection() {
-  const [active, setActive] = useState("");
-  const [progress, setProgress] = useState(0);
+//
+// Ce suivi vit dans la barre, pas dans App : sinon chaque frame de scroll
+// re-rendait toute la page (sept sections, la pile, la pochette).
+function useScrollStatus() {
+  const [status, setStatus] = useState({ active: "", progress: 0 });
   useEffect(() => {
     let frame = 0;
+    let nodes = [];
+    let lastActive = "";
+    let lastProgress = -1;
+
+    const collect = () => {
+      nodes = NAV_ITEMS.map(({ id }) => document.getElementById(id)).filter(Boolean);
+    };
     const measure = () => {
       frame = 0;
       let current = "";
-      for (const { id } of NAV_ITEMS) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const top = el.getBoundingClientRect().top;
+      const scrollY = window.scrollY;
+      const atEnd = scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+      for (const node of nodes) {
         // Une section au-delà du pli compte comme atteinte en fin de page.
-        const reached = top <= 160 || window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-        if (reached) current = id;
+        if (node.getBoundingClientRect().top <= 160 || atEnd) current = node.id;
       }
-      setActive(current);
-      // `window.scrollY` peut être fractionnaire : on garde la valeur brute (pas de Math.round).
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+      const progress = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+      // On ne re-rend que si l'un des deux a bougé de façon perceptible.
+      if (current === lastActive && Math.abs(progress - lastProgress) < 0.002) return;
+      lastActive = current;
+      lastProgress = progress;
+      setStatus({ active: current, progress });
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(measure);
     };
+
+    collect();
     measure();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
@@ -62,11 +74,12 @@ function useActiveSection() {
       cancelAnimationFrame(frame);
     };
   }, []);
-  return { active, progress };
+  return status;
 }
 
-function LineNav({ active, progress, internal }) {
+function LineNav({ internal }) {
   const labels = NAV_ITEMS.map(item => item.label);
+  const { active, progress } = useScrollStatus();
   const index = NAV_ITEMS.findIndex(item => item.id === active);
   return (
     <LineSidebar
@@ -163,11 +176,22 @@ function SemesterStack() {
 }
 
 export default function App() {
-  const { active, progress } = useActiveSection();
   const backdrop = useRef(null);
   const path = usePath();
   const slug = path.startsWith("/modules/") ? decodeURIComponent(path.slice("/modules/".length)) : "";
   const currentModule = slug ? findModule(slug) : null;
+
+  // Le navigateur tente de sauter sur l'ancre avant que React ait monté la
+  // page (donc avant que la section existe) : on refait le saut une fois.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: target.offsetTop, behavior: "instant" });
+    });
+  }, []);
 
   // Le champ reste plein dans le hero, puis s'efface pour laisser lire le texte.
   useEffect(() => {
@@ -204,7 +228,9 @@ export default function App() {
           shape="horizon"
           characters=" =+xX0S8#@IRS{}_-:;,$%&/|\\^"
           cellSize={20}
-          dpr={coarsePointer ? 1 : undefined}
+          /* Le champ est fait de gros glyphes : 1,5× suffit et économise ~44 %
+             de pixels par rapport à un écran retina. */
+          dpr={coarsePointer ? 1 : 1.5}
           density={0.45}
           glyphOpacity={0.5}
           glow={0.25}
@@ -231,7 +257,7 @@ export default function App() {
           className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black from-55% to-transparent"
         />
         <div className="relative flex justify-center px-6 pb-3 pt-6">
-          <LineNav active={slug ? -1 : active} progress={progress} internal={!!slug} />
+          <LineNav internal={!!slug} />
         </div>
       </header>
 
