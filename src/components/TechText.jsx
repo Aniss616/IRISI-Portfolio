@@ -276,6 +276,7 @@ const TechText = ({ text = ' ', fontWeight = 600, fontSize = 150, letterSpacing 
           if (!char.trim()) return;
           const base = {
             char,
+            line: li,
             x: gx,
             baseline,
             box: {
@@ -309,9 +310,22 @@ const TechText = ({ text = ' ', fontWeight = 600, fontSize = 150, letterSpacing 
 
     const glyphAt = (x, y) => {
       if (!word || y < word.top - 24 || y > word.bottom + 24) return -1;
+      // Ligne la plus proche d'abord : sinon, entre deux lignes, la distance
+      // horizontale l'emporte sur la verticale et on surligne la mauvaise.
+      let bestLine = -1;
+      let bestLineGap = Infinity;
+      glyphs.forEach(glyph => {
+        const gap = y < glyph.box.y1 ? glyph.box.y1 - y : y > glyph.box.y2 ? y - glyph.box.y2 : 0;
+        if (gap < bestLineGap) {
+          bestLineGap = gap;
+          bestLine = glyph.line;
+        }
+      });
+      if (bestLine < 0) return -1;
       let best = -1;
       let bestDistance = Infinity;
       glyphs.forEach((glyph, i) => {
+        if (glyph.line !== bestLine) return;
         const x1 = glyph.box.x1 + glyph.offset.x;
         const x2 = glyph.box.x2 + glyph.offset.x;
         const d = x < x1 ? x1 - x : x > x2 ? x - x2 : 0;
