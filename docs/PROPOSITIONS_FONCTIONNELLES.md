@@ -19,6 +19,7 @@ Présenter la filière IRISI, sa formation et ses débouchés dans une plateform
 | Fonctionnalité | Valeur ajoutée | Priorité | État |
 |---|---|---|---|
 | Accueil animé et présentation de la filière | Expliquer l’identité et les objectifs de la formation | MVP | Existant |
+| Thèmes clair et sombre | S’adapter aux préférences de lecture et au confort visuel | MVP | Existant ; partiel (`Folder`, `TechText`) à unifier avec les tokens — T19/T20 |
 | Parcours de six semestres | Présenter la progression pédagogique | MVP | Existant ; liens et stages à enrichir avec T13/T25 |
 | Carrousel et huit pages de modules | Donner un aperçu des enseignements | MVP | Existant ; accès clavier et secours WebGL à corriger |
 | Six fiches de métiers | Présenter les débouchés | MVP | Existant ; relations pédagogiques à enrichir |
