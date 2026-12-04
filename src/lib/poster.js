@@ -1,3 +1,5 @@
+import { resolveTheme } from "./theme.js";
+
 // Posters des cartes : un dégradé par module, généré en canvas (aucune image à
 // téléverser, aucun réseau). Même composition pour tous, seules les teintes
 // changent — la cohérence vient du gabarit, l'identité du dégradé.
@@ -64,17 +66,34 @@ const wrap = (ctx, text, maxWidth) => {
   return lines;
 };
 
-export function getPoster(module, index = 0) {
-  const key = module.slug;
+export function getPoster(module, index = 0, theme = resolveTheme()) {
+  const palette = module.colorTokens?.map(token => theme[token]) ?? module.colors;
+  const [first, second] = palette || [];
+  const key = JSON.stringify([
+    module.slug,
+    index,
+    module.code,
+    module.name,
+    module.semester,
+    module.description,
+    first,
+    second,
+    WIDTH,
+    HEIGHT,
+  ]);
   if (cache.has(key)) return cache.get(key);
 
-  const canvas = document.createElement("canvas");
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
-  const ctx = canvas.getContext("2d");
+  let canvas;
+  let ctx;
+  try {
+    canvas = document.createElement("canvas");
+    canvas.width = WIDTH;
+    canvas.height = HEIGHT;
+    ctx = canvas.getContext("2d");
+  } catch {
+    return "";
+  }
   if (!ctx) return "";
-
-  const [first, second] = module.colors;
 
   ctx.fillStyle = mix(first, "black", 0.86);
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -208,18 +227,23 @@ export function getPoster(module, index = 0) {
   }
   ctx.fillText("VOIR LE MODULE  →", pad, ctaBaseline);
 
-  const url = canvas.toDataURL("image/jpeg", 0.9);
+  let url;
+  try {
+    url = canvas.toDataURL("image/jpeg", 0.9);
+  } catch {
+    return "";
+  }
   cache.set(key, url);
   return url;
 }
-
 const nextIdle = () =>
   new Promise(resolve => {
     if (typeof requestIdleCallback === "function") requestIdleCallback(() => resolve(), { timeout: 200 });
     else setTimeout(resolve, 0);
   });
 
-export async function preparePosters(modules, { chunked = true } = {}) {
+export async function preparePosters(modules, { chunked = true, signal } = {}) {
+  if (signal?.aborted) return [];
   try {
     await Promise.all([
       document.fonts?.load?.('400 58px Inter'),
@@ -231,10 +255,12 @@ export async function preparePosters(modules, { chunked = true } = {}) {
   }
   // Un poster coûte ~40 ms de canvas : on rend une carte par temps mort plutôt
   // que les huit d'affilée, sinon la frame du scroll avale 300 ms.
+  const theme = resolveTheme();
   const posters = [];
   for (let i = 0; i < modules.length; i += 1) {
     if (chunked && i > 0) await nextIdle();
-    posters.push(getPoster(modules[i], i));
+    if (signal?.aborted) break;
+    posters.push(getPoster(modules[i], i, theme));
   }
   return posters;
 }

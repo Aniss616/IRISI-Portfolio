@@ -40,7 +40,7 @@ export const PILLARS = [
 export const SEMESTERS = [
   {
     n: "01",
-    color: "#8052ff",
+    colorToken: "semester1",
     title: "Semestre 1",
     stage: null,
     modules: [
@@ -55,13 +55,13 @@ export const SEMESTERS = [
   },
   {
     n: "02",
-    color: "#15846e",
+    colorToken: "semester2",
     title: "Semestre 2",
     stage: "Stage initiation · 30 jours",
     modules: [
       "Génie logiciel et UML",
-      "Développement web back-end",
-      "Bases de données",
+      { slug: "developpement-web-back-end" },
+      { slug: "bases-de-donnees" },
       "Réseaux et protocoles",
       "Administration systèmes et réseaux",
       "Power Skills : art et culture",
@@ -70,13 +70,13 @@ export const SEMESTERS = [
   },
   {
     n: "03",
-    color: "#ffb829",
+    colorToken: "semester3",
     title: "Semestre 3",
     stage: null,
     modules: [
-      "Machine learning & reinforcement learning",
-      "Développement web front-end",
-      "Programmation mobile",
+      { slug: "machine-learning" },
+      { slug: "developpement-web-front-end" },
+      { slug: "programmation-mobile" },
       "Programmation Java et sécurité",
       "Vision par ordinateur",
       "Power Skills : intelligence artificielle et IoT",
@@ -85,7 +85,7 @@ export const SEMESTERS = [
   },
   {
     n: "04",
-    color: "#6f8dff",
+    colorToken: "semester4",
     title: "Semestre 4",
     stage: "Stage technicien · 60 jours",
     modules: [
@@ -93,21 +93,21 @@ export const SEMESTERS = [
       "Génie logiciel et DevOps",
       "Business intelligence et data warehouse",
       "Programmation concurrentielle",
-      "Virtualisation et cloud computing",
+      { slug: "virtualisation-et-cloud" },
       "Power Skills : management de projets et entreprise",
       "Langues étrangères (français / anglais)",
     ],
   },
   {
     n: "05",
-    color: "#2fae8c",
+    colorToken: "semester5",
     title: "Semestre 5",
     stage: null,
     modules: [
       "NLP et web analytics",
-      "Deep learning & IA générative",
+      { slug: "deep-learning-ia-generative" },
       "Gouvernance des données et big data",
-      "Sécurité des applications et des services",
+      { slug: "securite-des-applications" },
       "Innovation et avancées technologiques dans les projets",
       "Power Skills : employment skills",
       "Langues étrangères (français / anglais)",
@@ -115,7 +115,7 @@ export const SEMESTERS = [
   },
   {
     n: "06",
-    color: "#a06bff",
+    colorToken: "semester6",
     title: "Semestre 6",
     stage: "Projet de fin d’études",
     modules: ["Projet de fin d’études (PFE) — sujet, encadrement, soutenance."],

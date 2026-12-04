@@ -1,0 +1,60 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const previewUrl = 'http://127.0.0.1:4173';
+const developmentUrl = 'http://127.0.0.1:5173';
+const fixtureUrl = 'http://127.0.0.1:4174/tests/e2e/fixtures/components.html';
+const isCI = Boolean(process.env.CI);
+
+export default defineConfig({
+  testDir: './tests/e2e',
+  testMatch: '**/*.spec.js',
+  fullyParallel: true,
+  workers: 2,
+  forbidOnly: isCI,
+  retries: isCI ? 2 : 0,
+  reporter: 'list',
+  outputDir: './test-results',
+  expect: { timeout: 7000 },
+  use: {
+    baseURL: previewUrl,
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure'
+  },
+  webServer: [
+    {
+      command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
+      url: previewUrl,
+      reuseExistingServer: !isCI,
+      timeout: 120000
+    },
+    {
+      command: 'npm run dev -- --host 127.0.0.1 --port 5173 --strictPort',
+      url: developmentUrl,
+      reuseExistingServer: !isCI,
+      timeout: 120000
+    },
+    {
+      command: 'npm run dev -- --host 127.0.0.1 --port 4174 --strictPort',
+      url: fixtureUrl,
+      reuseExistingServer: !isCI,
+      timeout: 120000
+    }
+  ],
+  projects: [
+    {
+      name: 'chromium-production',
+      testMatch: ['**/site.spec.js', '**/black-screen.spec.js'],
+      use: { ...devices['Desktop Chrome'], baseURL: previewUrl }
+    },
+    {
+      name: 'chromium-development',
+      testMatch: '**/black-screen.spec.js',
+      use: { ...devices['Desktop Chrome'], baseURL: developmentUrl }
+    },
+    {
+      name: 'chromium-interactions',
+      testMatch: '**/interactions.spec.js',
+      use: { ...devices['Desktop Chrome'], baseURL: previewUrl }
+    }
+  ]
+});

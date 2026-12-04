@@ -1,14 +1,33 @@
 @import "tailwindcss";
 
+/* Semantic tokens retain the current palette for UI and graphics engines. */
 @theme {
-  /* Palette — design.md */
-  --color-void: #000000;
-  --color-bone: #ffffff;
-  --color-ash: #9a9a9a;
-  --color-mist: #bdbdbd;
-  --color-iris: #8052ff;
-  --color-saffron: #ffb829;
-  --color-verdant: #15846e;
+  --color-background: #000000;
+  --color-surface: #000000;
+  --color-brand-primary: #8052ff;
+  --color-brand-primary-hover: #6d3ff2;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #9a9a9a;
+  --color-text-tertiary: #bdbdbd;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-focus: #8052ff;
+  --color-accent-warm: #ffb829;
+  --color-accent-secondary: #15846e;
+  --color-semester-1: #8052ff;
+  --color-semester-2: #15846e;
+  --color-semester-3: #ffb829;
+  --color-semester-4: #6f8dff;
+  --color-semester-5: #2fae8c;
+  --color-semester-6: #a06bff;
+
+  /* Keep current utility names while mapping them to semantic tokens. */
+  --color-void: var(--color-background);
+  --color-bone: var(--color-text-primary);
+  --color-ash: var(--color-text-secondary);
+  --color-mist: var(--color-text-tertiary);
+  --color-iris: var(--color-brand-primary);
+  --color-saffron: var(--color-accent-warm);
+  --color-verdant: var(--color-accent-secondary);
 
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -112,7 +131,7 @@
     transition: background-color 0.25s ease, transform 0.25s ease;
   }
   .pill:hover {
-    background: #6d3ff2;
+    background: var(--color-brand-primary-hover);
     transform: translateY(-1px);
   }
   .pill:focus-visible {
@@ -156,6 +175,11 @@
   .nav-link:hover,
   .nav-link[aria-current="true"] {
     color: #fff;
+  }
+  .nav-link:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 4px;
+    border-radius: 2px;
   }
 
   .num {

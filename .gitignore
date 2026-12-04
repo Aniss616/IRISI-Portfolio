@@ -7,6 +7,9 @@
 .prev/
 node_modules/
 dist/
+playwright-report/
+test-results/
+output/playwright/
 
 # matériel de référence (vidéo + design de départ), non versionné
 Inspo/

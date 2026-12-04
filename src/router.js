@@ -1,38 +1,95 @@
 import { useEffect, useState } from "react";
 
-// Routeur minimal (deux routes) : pas de dépendance, historique natif.
-const EVENT = "irisi:navigate";
+export const NAVIGATE_EVENT = "irisi:navigate";
 
-export function usePath() {
-  const [path, setPath] = useState(() => window.location.pathname);
+const readLocation = navigationType => ({
+  pathname: window.location.pathname,
+  search: window.location.search,
+  hash: window.location.hash,
+  navigationType,
+  scrollY: Number.isFinite(window.history.state?.irisiScrollY)
+    ? window.history.state.irisiScrollY
+    : 0,
+});
+
+export function useLocation() {
+  const [location, setLocation] = useState(() =>
+    typeof window === "undefined"
+      ? { pathname: "/", search: "", hash: "", navigationType: "load", scrollY: 0 }
+      : readLocation("load")
+  );
+
   useEffect(() => {
-    const sync = () => setPath(window.location.pathname);
+    const sync = event => setLocation(readLocation(event.type === "popstate" ? "pop" : "push"));
     window.addEventListener("popstate", sync);
-    window.addEventListener(EVENT, sync);
+    window.addEventListener(NAVIGATE_EVENT, sync);
     return () => {
       window.removeEventListener("popstate", sync);
-      window.removeEventListener(EVENT, sync);
+      window.removeEventListener(NAVIGATE_EVENT, sync);
     };
   }, []);
-  return path;
+
+  return location;
 }
 
 export function navigate(to) {
-  if (to === `${window.location.pathname}${window.location.search}${window.location.hash}`) return;
-  window.history.pushState({}, "", to);
-  window.dispatchEvent(new Event(EVENT));
-  const hash = to.split("#")[1];
-  requestAnimationFrame(() => {
-    const target = hash ? document.getElementById(hash) : null;
-    if (target) target.scrollIntoView();
-    else window.scrollTo(0, 0);
-  });
+  if (typeof window === "undefined") return;
+  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (to === current) return;
+  const currentState = window.history.state;
+  window.history.replaceState(
+    {
+      ...(currentState && typeof currentState === "object" ? currentState : {}),
+      irisiScrollY: window.scrollY,
+    },
+    "",
+    current
+  );
+  window.history.pushState({ irisiScrollY: 0 }, "", to);
+  window.dispatchEvent(new Event(NAVIGATE_EVENT));
+}
+
+export function resolveRoute(pathname) {
+  if (pathname === "/" || pathname === "/index.html") return { type: "home" };
+
+  const match = pathname.match(/^\/modules\/([^/]+)\/?$/);
+  if (!match) return { type: "not-found" };
+
+  let slug;
+  try {
+    slug = decodeURIComponent(match[1]);
+  } catch {
+    return { type: "not-found" };
+  }
+
+  if (!/^[a-z0-9-]+$/i.test(slug)) return { type: "not-found" };
+  return { type: "module", slug };
+}
+
+export function getHashTarget(hash) {
+  if (!hash) return "";
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return "";
+  }
 }
 
 export const linkProps = to => ({
   href: to,
   onClick: event => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.currentTarget.target === "_blank" ||
+      event.currentTarget.hasAttribute("download")
+    ) {
+      return;
+    }
     event.preventDefault();
     navigate(to);
   },

@@ -1,0 +1,83 @@
+import { expect, test } from '@playwright/test';
+import { FEATURED_MODULES } from '../../src/data/modules.js';
+
+function captureRuntimeExceptions(page) {
+  const exceptions = [];
+  page.on('pageerror', error => exceptions.push(error.message));
+  return exceptions;
+}
+
+test('home page renders its main content without runtime exceptions', async ({ page }) => {
+  const exceptions = captureRuntimeExceptions(page);
+  const response = await page.goto('/');
+
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByText(/Cycle ingénieur/)).toBeVisible();
+  await expect(page.locator('#modules')).toHaveCount(1);
+  expect(exceptions).toEqual([]);
+});
+
+test('module routes support internal navigation, back, forward, and refresh', async ({ page }) => {
+  const exceptions = captureRuntimeExceptions(page);
+  const module = FEATURED_MODULES[0];
+  const modulePath = `/modules/${module.slug}`;
+
+  await page.goto(modulePath);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByText(module.description)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(module.description)).toBeVisible();
+
+  await page.getByRole('link', { name: '← Modules à la une' }).click();
+  await expect(page).toHaveURL(/\/#modules$/);
+  await expect(page.locator('#modules')).toBeInViewport();
+
+  await page.goBack();
+  await expect(page).toHaveURL(new RegExp(`${modulePath}/?$`));
+  await expect(page.getByText(module.description)).toBeVisible();
+  await page.goForward();
+  await expect(page).toHaveURL(/\/#modules$/);
+  expect(exceptions).toEqual([]);
+});
+
+test('mobile navigation works and the page fits common viewport widths', async ({ page }) => {
+  const exceptions = captureRuntimeExceptions(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+
+  const navigation = page.getByRole('navigation', { name: 'Navigation principale' });
+  await expect(navigation).toBeVisible();
+  await navigation.getByRole('link', { name: 'FAQ' }).click();
+  await expect(page).toHaveURL(/#faq$/);
+  await expect(page.locator('#faq')).toBeInViewport();
+
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+
+  expect(exceptions).toEqual([]);
+});
+
+test('home content and module links remain usable when WebGL is unavailable', async ({ page }) => {
+  const exceptions = captureRuntimeExceptions(page);
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function getContextWithoutWebGL(type, ...args) {
+      if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') return null;
+      return getContext.call(this, type, ...args);
+    };
+  });
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const modules = page.locator('#modules');
+  await modules.scrollIntoViewIfNeeded();
+  const list = page.getByRole('list', { name: 'Modules disponibles' });
+  await expect(list).toBeVisible();
+  await list.getByRole('link', { name: FEATURED_MODULES[0].name }).click();
+  await expect(page).toHaveURL(new RegExp(`/modules/${FEATURED_MODULES[0].slug}/?$`));
+  await expect(page.getByText(FEATURED_MODULES[0].description)).toBeVisible();
+  expect(exceptions).toEqual([]);
+});

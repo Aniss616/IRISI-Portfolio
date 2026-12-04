@@ -9,7 +9,7 @@ export const FEATURED_MODULES = [
     description:
       "Construire les services qui portent une application : routes, authentification, accès aux données et mise en ligne.",
     topics: ["API REST et conventions HTTP", "Authentification et sessions", "Accès aux bases de données", "Tests et déploiement"],
-    colors: ["#8052ff", "#15846e"],
+    colorTokens: ["primary", "accentSecondary"],
   },
   {
     slug: "developpement-web-front-end",
@@ -19,7 +19,7 @@ export const FEATURED_MODULES = [
     description:
       "Transformer une maquette en interface : composants, états, accessibilité et performance côté navigateur.",
     topics: ["Composants et état applicatif", "Mise en page responsive", "Accessibilité et sémantique", "Performance et outillage"],
-    colors: ["#8052ff", "#ffb829"],
+    colorTokens: ["primary", "accentWarm"],
   },
   {
     slug: "machine-learning",
@@ -29,7 +29,7 @@ export const FEATURED_MODULES = [
     description:
       "Faire apprendre un modèle à partir de données : préparation, entraînement, évaluation et limites.",
     topics: ["Apprentissage supervisé", "Évaluation et sur-apprentissage", "Apprentissage par renforcement", "Mise en production d'un modèle"],
-    colors: ["#15846e", "#8052ff"],
+    colorTokens: ["accentSecondary", "primary"],
   },
   {
     slug: "deep-learning-ia-generative",
@@ -39,7 +39,7 @@ export const FEATURED_MODULES = [
     description:
       "Réseaux profonds, modèles génératifs et grands modèles de langage : principes, entraînement et usages.",
     topics: ["Réseaux convolutifs et récurrents", "Transformers et attention", "Modèles génératifs", "Fine-tuning et évaluation"],
-    colors: ["#ffb829", "#8052ff"],
+    colorTokens: ["accentWarm", "primary"],
   },
   {
     slug: "virtualisation-et-cloud",
@@ -49,7 +49,7 @@ export const FEATURED_MODULES = [
     description:
       "Passer d'un serveur physique à une plateforme élastique : hyperviseurs, conteneurs, orchestration et coûts.",
     topics: ["Hyperviseurs et machines virtuelles", "Conteneurs et orchestration", "Réseaux et stockage cloud", "Coûts et dimensionnement"],
-    colors: ["#15846e", "#bdbdbd"],
+    colorTokens: ["accentSecondary", "textTertiary"],
   },
   {
     slug: "bases-de-donnees",
@@ -59,7 +59,7 @@ export const FEATURED_MODULES = [
     description:
       "Modéliser, interroger et garantir la cohérence des données qui font tourner les applications.",
     topics: ["Modèle relationnel et normalisation", "SQL et optimisation de requêtes", "Transactions et concurrence", "NoSQL et choix de stockage"],
-    colors: ["#ffb829", "#15846e"],
+    colorTokens: ["accentWarm", "accentSecondary"],
   },
   {
     slug: "securite-des-applications",
@@ -69,7 +69,7 @@ export const FEATURED_MODULES = [
     description:
       "Penser la sécurité dès la conception : menaces, chiffrement, durcissement et gestion des identités.",
     topics: ["Menaces et modèles d'attaque", "Chiffrement et gestion des secrets", "Durcissement des services", "Audit et réponse à incident"],
-    colors: ["#bdbdbd", "#8052ff"],
+    colorTokens: ["textTertiary", "primary"],
   },
   {
     slug: "programmation-mobile",
@@ -79,7 +79,7 @@ export const FEATURED_MODULES = [
     description:
       "Concevoir une application mobile complète : navigation, stockage local, réseau et publication.",
     topics: ["Navigation et cycle de vie", "Stockage local et synchronisation", "Consommation d'API", "Publication et distribution"],
-    colors: ["#8052ff", "#bdbdbd"],
+    colorTokens: ["primary", "textTertiary"],
   },
 ];
 

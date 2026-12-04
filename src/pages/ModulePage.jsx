@@ -42,6 +42,7 @@ export default function ModulePage({ module }) {
 
   const position = FEATURED_MODULES.findIndex(item => item.slug === module.slug);
   const next = FEATURED_MODULES[(position + 1) % FEATURED_MODULES.length];
+  const poster = getPoster(module, position);
 
   return (
     <article className="mx-auto max-w-[1280px] px-6 pt-32 pb-24 md:pt-40">
@@ -83,13 +84,18 @@ export default function ModulePage({ module }) {
         </div>
 
         <figure>
-          <img
-            src={getPoster(module, position)}
-            alt=""
-            className="w-full rounded-[24px] border border-white/10"
-          />
+          {poster ? (
+            <img src={poster} alt="" className="w-full rounded-[24px] border border-white/10" />
+          ) : (
+            <div
+              aria-hidden="true"
+              className="flex aspect-[3/4] items-center justify-center rounded-[24px] border border-white/10 px-6 text-center text-[22px] text-mist"
+            >
+              {module.name}
+            </div>
+          )}
           <figcaption className="mt-4 font-mono text-[11px] uppercase tracking-[0.08em] text-ash">
-            {module.code} · poster généré
+            {module.code} · {poster ? "poster généré" : "aperçu simplifié"}
           </figcaption>
         </figure>
       </div>

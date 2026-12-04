@@ -32,6 +32,8 @@ const LineSidebar = ({
   vertical = true,
   active = null,
   progress = 0,
+  hrefs = [],
+  ariaLabel,
   onItemClick,
   className = ""
 }) => {
@@ -74,7 +76,7 @@ const LineSidebar = ({
   }, []);
 
   const startLoop = useCallback(() => {
-    if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+    if (rafRef.current != null) return;
     lastRef.current = performance.now();
     rafRef.current = requestAnimationFrame(runFrame);
   }, [runFrame]);
@@ -127,12 +129,9 @@ const LineSidebar = ({
       }`
     : "";
 
-  // Position de lecture continue sur la barre : 0 avant la première section,
-  // `count - 1` à la dernière, valeurs intermédiaires entre deux.
-  const cursor = clamp01(progress) * Math.max(0, items.length - 1);
-
   return (
     <nav
+      aria-label={ariaLabel}
       className={`relative flex justify-start${showMarker && vertical ? " [padding-left:calc(var(--marker-length)+var(--marker-gap))]" : ""}${className ? ` ${className}` : ""}`}
       style={{
         "--accent-color": accentColor,
@@ -147,7 +146,7 @@ const LineSidebar = ({
         "--item-width": itemWidth ? `${itemWidth}px` : "auto",
         "--item-padding": `${itemPadding}px`,
         "--max-shift": `${maxShift}px`,
-        "--item-gap": `${itemGap}px`,
+        "--item-gap": itemGap == null ? undefined : `${itemGap}px`,
         "--font-size": `${fontSize}rem`,
         "--smoothing": `${smoothing}ms`
       }}
@@ -159,7 +158,6 @@ const LineSidebar = ({
         className={`m-0 flex list-none ${vertical ? "flex-col py-4" : "flex-row items-start"} [gap:var(--item-gap)]`}
       >
         {items.map((label, index) => {
-          const reached = cursor - index;
           const isActive = active === index;
 
           return (
@@ -169,8 +167,6 @@ const LineSidebar = ({
               ref={el => {
                 itemRefs.current[index] = el;
               }}
-              aria-current={isActive ? "true" : undefined}
-              onClick={() => onItemClick?.(index, label)}
               className={`relative cursor-pointer after:absolute after:content-[''] ${
                 vertical
                   ? `after:-inset-x-12 after:-inset-y-[6px] ${tickClass}`
@@ -178,61 +174,82 @@ const LineSidebar = ({
               }`}
               style={vertical ? undefined : { width: "var(--item-width)" }}
             >
-              {showMarker && vertical && (
-                <span
-                  aria-hidden="true"
-                  className="absolute left-[calc(-1*var(--marker-length)-var(--marker-gap))] top-1/2 h-px origin-left [width:var(--marker-length)] [background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))] [transform:translateY(-50%)_scaleX(calc(0.7+var(--effect,0)*0.5))]"
-                />
-              )}
-
-              {showMarker && !vertical && (
-                // Grand trait de l'entrée : ancrage de la section.
-                <span
-                  aria-hidden="true"
-                  className="block w-px [height:var(--tick-length)] [background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))]"
-                />
-              )}
-
-              {showMarker && !vertical && index < items.length - 1 && (
-                // Graduations intermédiaires : la bande part du grand trait de
-                // cette entrée et va jusqu'au grand trait de la suivante, donc
-                // les traits tombent exactement à 25 %, 50 % et 75 % de l'écart.
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 h-[var(--tick-length)] [left:50%] [width:calc(100%_+_var(--item-gap))]"
-                >
-                  {Array.from({ length: minors }, (_, k) => {
-                    const at = (index + (k + 1) / (minors + 1)) / (items.length - 1);
-                    const reach = clamp01((clamp01(progress) - at) * (items.length - 1) * 2 + 0.5);
-                    return (
-                      <span
-                        key={`minor-${index}-${k}`}
-                        className="absolute top-0 w-px -translate-x-1/2"
-                        style={{
-                          left: `${((k + 1) / (minors + 1)) * 100}%`,
-                          height: `${((0.62 + 0.33 * reach) * 100).toFixed(1)}%`,
-                          backgroundColor: `color-mix(in srgb, var(--accent-color) ${(reach * 100).toFixed(1)}%, var(--marker-color))`,
-                          opacity: (0.55 + 0.4 * reach).toFixed(3)
-                        }}
-                      />
-                    );
-                  })}
-                </span>
-              )}
-              <span
-                className={`relative flex [color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--text-color))] [font-size:var(--font-size)] [transform:translateX(calc(var(--effect,0)*var(--max-shift)))] ${
-                  vertical ? "inline-flex items-baseline leading-[1.2]" : "flex-col items-center gap-[var(--tick-space)] leading-none"
-                }`}
+              <a
+                href={hrefs[index]}
+                aria-current={isActive ? "location" : undefined}
+                onClick={event => {
+                  if (
+                    !onItemClick ||
+                    event.defaultPrevented ||
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.shiftKey ||
+                    event.altKey
+                  ) {
+                    return;
+                  }
+                  event.preventDefault();
+                  onItemClick(index, label, event);
+                }}
+                className="relative block outline-none focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
               >
-                {showIndex && (
+                {showMarker && vertical && (
                   <span
-                    className={`font-mono text-[0.85em] [opacity:calc(0.55+var(--effect,0)*0.45)] ${vertical ? "mr-[0.6rem]" : ""}`}
+                    aria-hidden="true"
+                    className="absolute left-[calc(-1*var(--marker-length)-var(--marker-gap))] top-1/2 h-px origin-left [width:var(--marker-length)] [background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))] [transform:translateY(-50%)_scaleX(calc(0.7+var(--effect,0)*0.5))]"
+                  />
+                )}
+
+                {showMarker && !vertical && (
+                  // Grand trait de l'entrée : ancrage de la section.
+                  <span
+                    aria-hidden="true"
+                    className="block w-px [height:var(--tick-length)] [background-color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--marker-color))]"
+                  />
+                )}
+
+                {showMarker && !vertical && index < items.length - 1 && (
+                  // Graduations intermédiaires : la bande part du grand trait de
+                  // cette entrée et va jusqu'au grand trait de la suivante, donc
+                  // les traits tombent exactement à 25 %, 50 % et 75 % de l'écart.
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 h-[var(--tick-length)] [left:50%] [width:calc(100%_+_var(--item-gap))]"
                   >
-                    {String(index + 1).padStart(2, "0")}
+                    {Array.from({ length: minors }, (_, k) => {
+                      const at = (index + (k + 1) / (minors + 1)) / (items.length - 1);
+                      const reach = clamp01((clamp01(progress) - at) * (items.length - 1) * 2 + 0.5);
+                      return (
+                        <span
+                          key={`minor-${index}-${k}`}
+                          className="absolute top-0 w-px -translate-x-1/2"
+                          style={{
+                            left: `${((k + 1) / (minors + 1)) * 100}%`,
+                            height: `${((0.62 + 0.33 * reach) * 100).toFixed(1)}%`,
+                            backgroundColor: `color-mix(in srgb, var(--accent-color) ${(reach * 100).toFixed(1)}%, var(--marker-color))`,
+                            opacity: (0.55 + 0.4 * reach).toFixed(3)
+                          }}
+                        />
+                      );
+                    })}
                   </span>
                 )}
-                <span className="whitespace-nowrap">{label}</span>
-              </span>
+                <span
+                  className={`relative flex [color:color-mix(in_srgb,var(--accent-color)_calc(var(--effect,0)*100%),var(--text-color))] [font-size:var(--font-size)] [transform:translateX(calc(var(--effect,0)*var(--max-shift)))] ${
+                    vertical ? "inline-flex items-baseline leading-[1.2]" : "flex-col items-center gap-[var(--tick-space)] leading-none"
+                  }`}
+                >
+                  {showIndex && (
+                    <span
+                      className={`font-mono text-[0.85em] [opacity:calc(0.55+var(--effect,0)*0.45)] ${vertical ? "mr-[0.6rem]" : ""}`}
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  )}
+                  <span className="whitespace-nowrap">{label}</span>
+                </span>
+              </a>
             </li>
           );
         })}

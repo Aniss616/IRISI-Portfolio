@@ -1,0 +1,79 @@
+import { useEffect, useRef, useState } from 'react';
+import { FEATURED_MODULES } from '../../data/modules.js';
+import { preparePosters } from '../../lib/poster.js';
+
+export function useModulePosters() {
+  const [items, setItems] = useState(null);
+  const [posterError, setPosterError] = useState(false);
+  const sectionRef = useRef(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return undefined;
+    let alive = true;
+    let idleHandle = null;
+    let timeoutHandle = null;
+    const controller = new AbortController();
+
+    const build = () => {
+      const run = () => {
+        idleHandle = null;
+        timeoutHandle = null;
+        preparePosters(FEATURED_MODULES, { signal: controller.signal })
+          .then(posters => {
+            if (!alive) return;
+            setPosterError(posters.length !== FEATURED_MODULES.length || posters.some(poster => !poster));
+            setItems(
+              FEATURED_MODULES.map((module, index) => ({
+                src: posters[index],
+                alt: module.name,
+                title: module.name,
+                subtitle: module.semester,
+                href: `/modules/${module.slug}`
+              }))
+            );
+          })
+          .catch(() => {
+            if (!alive) return;
+            setPosterError(true);
+            setItems(FEATURED_MODULES.map(module => ({
+              title: module.name,
+              subtitle: module.semester,
+              href: `/modules/${module.slug}`
+            })));
+          });
+      };
+      if (typeof requestIdleCallback === 'function') {
+        idleHandle = requestIdleCallback(run, { timeout: 1200 });
+      } else {
+        timeoutHandle = setTimeout(run, 120);
+      }
+    };
+
+    const cleanup = () => {
+      alive = false;
+      controller.abort();
+      if (idleHandle !== null && typeof cancelIdleCallback === 'function') cancelIdleCallback(idleHandle);
+      if (timeoutHandle !== null) clearTimeout(timeoutHandle);
+    };
+
+    if (typeof IntersectionObserver === 'undefined') {
+      build();
+      return cleanup;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      build();
+    }, { rootMargin: '800px 0px' });
+    observer.observe(section);
+
+    return () => {
+      observer.disconnect();
+      cleanup();
+    };
+  }, []);
+
+  return { items, posterError, sectionRef };
+}
