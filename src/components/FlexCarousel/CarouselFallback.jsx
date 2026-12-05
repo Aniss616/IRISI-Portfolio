@@ -14,13 +14,13 @@ export default function CarouselFallback({ items }) {
                 className="aspect-[3/4] w-full rounded-[10px] object-cover"
               />
             ) : (
-              <div className="flex aspect-[3/4] w-full items-center justify-center rounded-[10px] border border-white/15 px-6 text-center text-[18px] text-white">
+              <div className="flex aspect-[3/4] w-full items-center justify-center rounded-[10px] border border-bone/15 px-6 text-center text-[18px] text-bone">
                 {item.title || item.alt || `Module ${index + 1}`}
               </div>
             )}
             <figcaption className="mt-3 font-mono text-[11px] uppercase tracking-[0.08em] text-ash">
               {item.title || item.alt}
-              {item.subtitle && <span className="ml-2 text-white/60">{item.subtitle}</span>}
+              {item.subtitle && <span className="ml-2 text-bone/60">{item.subtitle}</span>}
             </figcaption>
           </figure>
         );

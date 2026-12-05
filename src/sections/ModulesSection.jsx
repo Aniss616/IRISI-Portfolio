@@ -54,7 +54,7 @@ export default function ModulesSection() {
         {items === null || posterError ? (
           <ul aria-label="Modules disponibles" className="mx-auto grid max-w-[1280px] list-none gap-x-10 gap-y-5 px-6 py-6 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURED_MODULES.map(module => (
-              <li key={module.slug} className="border-t border-white/15 pt-4">
+              <li key={module.slug} className="border-t border-bone/15 pt-4">
                 <a className="ghost-link" {...linkProps(`/modules/${module.slug}`)}>
                   {module.name}
                 </a>

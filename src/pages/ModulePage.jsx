@@ -68,7 +68,7 @@ export default function ModulePage({ module }) {
             {module.topics.map(topic => (
               <li
                 key={topic}
-                className="flex gap-3 border-t border-white/10 py-4 text-[16px] font-extralight text-mist last:border-b"
+                className="flex gap-3 border-t border-bone/10 py-4 text-[16px] font-extralight text-mist last:border-b"
               >
                 <span aria-hidden="true" className="text-iris">
                   &gt;
@@ -85,11 +85,11 @@ export default function ModulePage({ module }) {
 
         <figure>
           {poster ? (
-            <img src={poster} alt="" className="w-full rounded-[24px] border border-white/10" />
+            <img src={poster} alt="" className="w-full rounded-[24px] border border-bone/10" />
           ) : (
             <div
               aria-hidden="true"
-              className="flex aspect-[3/4] items-center justify-center rounded-[24px] border border-white/10 px-6 text-center text-[22px] text-mist"
+              className="flex aspect-[3/4] items-center justify-center rounded-[24px] border border-bone/10 px-6 text-center text-[22px] text-mist"
             >
               {module.name}
             </div>
@@ -100,10 +100,10 @@ export default function ModulePage({ module }) {
         </figure>
       </div>
 
-      <div className="mt-20 border-t border-white/10 pt-6">
+      <div className="mt-20 border-t border-bone/10 pt-6">
         <p className="eyebrow text-ash">Module suivant</p>
         <a
-          className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[22px] font-normal tracking-[-0.02em] text-white transition-colors hover:text-saffron"
+          className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[22px] font-normal tracking-[-0.02em] text-bone transition-colors hover:text-saffron"
           {...linkProps(`/modules/${next.slug}`)}
         >
           {next.name}

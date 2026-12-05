@@ -25,8 +25,10 @@ for (const failure of ['canvas export', 'canvas context', 'fonts pending', 'imag
     }, failure);
     await page.goto('/#modules');
     const section = page.locator('#modules');
+    // Poster generation waits for remote fonts; keep recovery assertions
+    // independent of the shorter default interaction timeout.
     await expect(section.locator('[data-posters]')).toHaveAttribute('data-posters',
-      failure === 'fonts pending' ? 'pending' : failure === 'image decoding' ? 'ready' : 'error');
+      failure === 'fonts pending' ? 'pending' : failure === 'image decoding' ? 'ready' : 'error', { timeout: 20000 });
     const links = section.getByRole('list', { name: 'Modules disponibles' });
     await expect(links).toBeVisible();
     if (failure === 'image decoding') await expect(section.getByRole('region', { name: 'Image carousel' })).toBeVisible();

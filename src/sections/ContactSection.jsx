@@ -28,7 +28,7 @@ export default function ContactSection() {
               <li key={line}>{line}</li>
             ))}
             <li>
-              <a className="transition-colors hover:text-white" href={`mailto:${SITE_CONTACT.email}`}>
+              <a className="transition-colors hover:text-bone" href={`mailto:${SITE_CONTACT.email}`}>
                 {SITE_CONTACT.email}
               </a>
             </li>

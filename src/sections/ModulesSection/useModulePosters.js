@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { FEATURED_MODULES } from '../../data/modules.js';
 import { preparePosters } from '../../lib/poster.js';
+import { useTheme } from '../../lib/useTheme.js';
 
 export function useModulePosters() {
+  const { resolved } = useTheme();
   const [items, setItems] = useState(null);
   const [posterError, setPosterError] = useState(false);
   const sectionRef = useRef(null);
@@ -73,7 +75,7 @@ export function useModulePosters() {
       observer.disconnect();
       cleanup();
     };
-  }, []);
+  }, [resolved]);
 
   return { items, posterError, sectionRef };
 }
