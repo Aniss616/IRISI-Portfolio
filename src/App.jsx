@@ -95,9 +95,13 @@ export default function App() {
         />
       </div>
 
+      <a href="#top" className="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-20 focus:z-50 focus:bg-void focus:p-4 focus:text-white">
+        Aller au contenu
+      </a>
+
       <SiteHeader internal={!isHome} />
 
-      <main id="top" className="relative">
+      <main id="top" tabIndex={-1} className="relative">
         {isHome ? (
           <HomePage />
         ) : route.type === "module" ? (

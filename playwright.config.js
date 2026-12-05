@@ -9,7 +9,8 @@ export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '**/*.spec.js',
   fullyParallel: true,
-  workers: 2,
+  // The full-page WebGL checks share the browser's GPU process.
+  workers: 1,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
   reporter: 'list',
@@ -43,12 +44,12 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium-production',
-      testMatch: ['**/site.spec.js', '**/black-screen.spec.js'],
+      testMatch: ['**/site.spec.js', '**/black-screen.spec.js', '**/phase02.spec.js'],
       use: { ...devices['Desktop Chrome'], baseURL: previewUrl }
     },
     {
       name: 'chromium-development',
-      testMatch: '**/black-screen.spec.js',
+      testMatch: ['**/black-screen.spec.js', '**/phase02.spec.js'],
       use: { ...devices['Desktop Chrome'], baseURL: developmentUrl }
     },
     {

@@ -44,7 +44,7 @@ export default function FaqSection() {
           </SectionHeading>
 
           <div ref={folderContainerRef} className="mt-14 w-full">
-            <div className="flex w-full justify-center md:justify-start">
+            <div className="flex w-full justify-center">
               <Folder
                 label="FAQ IRISI"
                 items={FAQ.map(item => ({ title: item.q, description: item.a }))}

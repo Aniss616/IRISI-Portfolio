@@ -25,7 +25,8 @@ export function useFolderEngine({
     const root = rootRef.current;
     if (!root) return undefined;
     let alive = true;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let reduce = motionQuery?.matches ?? false;
 
     const spring = value => ({ value, velocity: 0 });
     const state = {
@@ -246,7 +247,7 @@ export function useFolderEngine({
     const frame = createFolderFrame({
       state,
       settingsRef,
-      reduce,
+      getReducedMotion: () => reduce,
       ensureItems,
       integrate,
       inPocket,
@@ -372,7 +373,17 @@ export function useFolderEngine({
     };
     wake();
 
+    const onMotionChange = () => {
+      reduce = motionQuery.matches;
+      if (reduce) {
+        state.intro.phase = 'done';
+        state.appear = 1;
+      }
+      wake();
+    };
+    motionQuery?.addEventListener('change', onMotionChange);
     return () => {
+      motionQuery?.removeEventListener('change', onMotionChange);
       alive = false;
       cancelAnimationFrame(state.raf);
       detachInteractions();

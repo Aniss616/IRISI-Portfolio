@@ -104,7 +104,8 @@ export function useFlexCarouselEngine({
       return undefined;
     }
     const { renderer, gl, cardProgram, cardMesh, target, lensUniforms, lensMesh } = graphics;
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery?.matches ?? false;
     const anisotropy = renderer.getExtension('EXT_texture_filter_anisotropic') ? 8 : 0;
 
     let slots = [];
@@ -157,6 +158,7 @@ export function useFlexCarouselEngine({
         isAlive: () => alive,
         isIncluded: slot => slots.includes(slot),
         onChange: () => {
+          if (slots.some(slot => slot.failed)) setWebglUnavailable(true);
           dirty = true;
           start();
         }
@@ -534,8 +536,15 @@ export function useFlexCarouselEngine({
 
     resize();
     setItems(itemsRef.current);
+    const onMotionChange = () => {
+      reducedMotion = motionQuery.matches;
+      dirty = true;
+      start();
+    };
+    motionQuery?.addEventListener('change', onMotionChange);
 
     return () => {
+      motionQuery?.removeEventListener('change', onMotionChange);
       alive = false;
       visible = false;
       engineRef.current = null;

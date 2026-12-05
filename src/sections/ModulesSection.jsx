@@ -44,18 +44,15 @@ export default function ModulesSection() {
 
       {/* Pleine largeur : les cartes sont coupées par les bords et fondues. */}
       <div
-        className="relative mt-12 h-[440px] w-full sm:h-[540px] lg:h-[640px]"
-        style={{
+        data-posters={items === null ? 'pending' : posterError ? 'error' : 'ready'}
+        className={`relative mt-12 w-full ${items === null || posterError ? 'min-h-[440px]' : 'h-[440px] sm:h-[540px] lg:h-[640px]'}`}
+        style={items === null || posterError ? undefined : {
           maskImage: "linear-gradient(to right, transparent, #000 18%, #000 82%, transparent)",
           WebkitMaskImage: "linear-gradient(to right, transparent, #000 18%, #000 82%, transparent)",
         }}
       >
-        {items === null ? (
-          <p className="flex h-full items-center justify-center font-mono text-[11px] uppercase tracking-[0.12em] text-ash">
-            chargement des modules…
-          </p>
-        ) : posterError ? (
-          <ul className="mx-auto grid h-full max-w-[1280px] list-none content-center gap-x-10 gap-y-5 px-6 sm:grid-cols-2 lg:grid-cols-4">
+        {items === null || posterError ? (
+          <ul aria-label="Modules disponibles" className="mx-auto grid max-w-[1280px] list-none gap-x-10 gap-y-5 px-6 py-6 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURED_MODULES.map(module => (
               <li key={module.slug} className="border-t border-white/15 pt-4">
                 <a className="ghost-link" {...linkProps(`/modules/${module.slug}`)}>
@@ -112,6 +109,18 @@ export default function ModulesSection() {
         )}
       </div>
 
+      {items !== null && !posterError && (
+        <details className="mx-auto mt-6 max-w-[1280px] px-6">
+          <summary className="ghost-link">Liens vers les huit modules</summary>
+          <ul className="mt-5 grid list-none gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURED_MODULES.map(module => (
+              <li key={module.slug}>
+                <a className="ghost-link" {...linkProps(`/modules/${module.slug}`)}>{module.name}</a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </section>
   );
 }

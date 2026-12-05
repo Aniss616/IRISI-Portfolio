@@ -7,7 +7,7 @@ export default function CarouselFallback({ items }) {
       {items.map((item, index) => {
         const content = (
           <figure className="w-[min(68vw,300px)]">
-            {item.src ? (
+            {item.src && !item.href ? (
               <img
                 src={item.src}
                 alt={item.alt || item.title || `Image ${index + 1}`}
@@ -29,6 +29,7 @@ export default function CarouselFallback({ items }) {
           <li key={`${item.href || item.src || item.title}-${index}`} className="shrink-0">
             {item.href ? (
               <a
+                aria-label={item.title || item.alt}
                 className="block rounded-[10px] outline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-iris"
                 href={item.href}
               >
