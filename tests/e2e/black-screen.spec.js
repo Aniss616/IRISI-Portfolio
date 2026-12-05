@@ -148,7 +148,7 @@ async function openHome(page, exceptions) {
 }
 
 for (const width of widths) {
-  test(`home page paints content at ${width}px in normal motion`, async ({ page }) => {
+  test(`home page paints content at ${width}px in normal motion`, { tag: width === 320 ? '@smoke' : [] }, async ({ page }) => {
     const exceptions = captureRuntimeExceptions(page);
     await page.setViewportSize({ width, height: width <= 400 ? 844 : 900 });
     await openHome(page, exceptions);

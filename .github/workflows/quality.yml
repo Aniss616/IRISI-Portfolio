@@ -1,24 +1,53 @@
 name: Frontend quality
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: quality-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    env:
+      IRISI_PREBUILT: '1'
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - run: npm run test:e2e
-      - run: git diff --check
+      - name: Check committed changes for whitespace errors
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            git diff --check "$PR_BASE" HEAD
+          elif [ "$EVENT_NAME" = "push" ] && [ -n "$PUSH_BEFORE" ] && ! [[ "$PUSH_BEFORE" =~ ^0+$ ]]; then
+            git diff --check "$PUSH_BEFORE" HEAD
+          else
+            git show --format= --check HEAD
+          fi
+      - run: npx playwright install --with-deps chromium
+      - name: Full browser regression
+        if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+        run: npm run test:e2e
+      - name: Browser smoke checks
+        if: github.event_name == 'push' && github.ref != 'refs/heads/main'
+        run: npm run test:e2e:smoke

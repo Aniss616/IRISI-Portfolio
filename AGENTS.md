@@ -14,5 +14,6 @@
 - Run the available lint, build, unit, and browser checks after architectural changes; these checks must pass before approval. Report unavailable checks and remaining browser-specific limits accurately.
 - Do not add dependencies without a demonstrated need. Review dependency changes, avoid unsafe HTML, and never expose secrets.
 - Refactor incrementally and validate each architectural batch with the production build and available lint/tests. Keep Node unit tests in their current locations and Playwright browser tests under `tests/e2e/`. Use accessible selectors, avoid fixed sleeps, and run browser checks for interaction changes; report unavailable checks honestly.
+- Run `npm run build` then `npm run test:e2e:smoke` for the production smoke subset; `npm run test:e2e` runs the full development, production, and interaction regression suite. Keep `@smoke` tags on critical existing tests. CI sets `IRISI_PREBUILT=1` only after building.
 - Never invent academic, admission, institutional, or contact information; use documented sources and flag content that needs confirmation.
 - Review `git diff` and run `git diff --check` before finishing. Do not overwrite team changes, commit, push, or merge unless explicitly requested.

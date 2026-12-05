@@ -62,7 +62,7 @@ test('system mode tracks live changes while explicit selection overrides them', 
   await themeIs(page, 'dark');
 });
 
-test('selection survives refresh and module navigation; invalid storage uses system', async ({ page }) => {
+test('selection survives refresh and module navigation; invalid storage uses system', { tag: '@smoke' }, async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.goto('/');
   await selector(page).selectOption('light');
