@@ -3,7 +3,7 @@ import SectionHeading from "../components/SectionHeading.jsx";
 import { findModule } from "../data/modules.js";
 import { SEMESTERS } from "../data/program.js";
 import { SITE_CONTACT } from "../data/site.js";
-import { resolveTheme } from "../lib/theme.js";
+import { useTheme } from "../lib/useTheme.js";
 
 const moduleTitle = module =>
   typeof module === "string" ? module : findModule(module.slug)?.name ?? module.slug;
@@ -58,7 +58,7 @@ function SemesterStack({ theme }) {
 }
 
 export default function FormationSection() {
-  const theme = resolveTheme();
+  const { colors: theme } = useTheme();
 
   return (
     <section id="formation" className="mx-auto max-w-[1280px] px-6 py-20 md:py-28">

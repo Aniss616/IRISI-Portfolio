@@ -28,7 +28,7 @@ export default function HeroSection() {
         {FACTS.map(fact => (
           <div key={fact.label}>
             <dt className="sr-only">{fact.label}</dt>
-            <dd className="num text-[26px] font-light leading-none text-white">{fact.value}</dd>
+            <dd className="num text-[26px] font-light leading-none text-bone">{fact.value}</dd>
             <dd className="mt-3 font-mono text-[11px] uppercase tracking-[0.08em] text-ash">
               {fact.label}
             </dd>

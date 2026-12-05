@@ -8,12 +8,12 @@ export default function CareersSection() {
         <SectionHeading label="Débouchés" title={"Six métiers,\nun même socle technique."} />
         <div className="grid gap-x-16 sm:grid-cols-2">
           {CAREERS.map((career, index) => (
-            <article key={career.title} className="group border-t border-white/10 py-6">
+            <article key={career.title} className="group border-t border-bone/10 py-6">
               <div className="flex items-baseline gap-4">
                 <span className="num text-[11px] tracking-[0.14em] text-iris">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <h3 className="text-[19px] font-normal leading-tight tracking-[-0.02em] text-white transition-colors group-hover:text-saffron">
+                <h3 className="text-[19px] font-normal leading-tight tracking-[-0.02em] text-bone transition-colors group-hover:text-saffron">
                   {career.title}
                 </h3>
               </div>

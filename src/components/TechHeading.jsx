@@ -1,5 +1,5 @@
 import TechText from "./TechText.jsx";
-import { resolveTheme } from "../lib/theme.js";
+import { useTheme } from "../lib/useTheme.js";
 
 // 1.45em par ligne : la taille de rendu de TechText (fit sur height*0.66)
 // retombe donc sur le font-size CSS, sans mesure JS.
@@ -14,7 +14,7 @@ export default function TechHeading({
   className = "",
   style,
 }) {
-  const theme = resolveTheme();
+  const { colors: theme } = useTheme();
   const count = text.split("\n").length;
   // Le canvas centre l'encre : on lui laisse sa hauteur et on la remonte, pour
   // que la boîte du titre ne garde que la hauteur réellement dessinée.

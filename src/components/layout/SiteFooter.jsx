@@ -3,10 +3,10 @@ import { linkProps } from "../../router.js";
 
 export default function SiteFooter({ internal = false }) {
   return (
-    <footer className="relative border-t border-white/10">
+    <footer className="relative border-t border-bone/10">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[12px] font-extralight text-ash">
-          <span className="font-normal text-white">IRISI</span> — FST Marrakech, Université Cadi
+          <span className="font-normal text-bone">IRISI</span> — FST Marrakech, Université Cadi
           Ayyad.
         </p>
         <nav aria-label="Liens de pied de page" className="flex flex-wrap gap-6">

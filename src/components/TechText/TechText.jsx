@@ -58,7 +58,8 @@ const TechText = ({ text = ' ', fontWeight = 600, fontSize = 150, letterSpacing 
     const scratchCtx = scratch.getContext('2d');
     if (!container || !canvas || !ctx || !scratchCtx) return undefined;
 
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery?.matches ?? false;
     let width = 1;
     let height = 1;
     let dpr = 1;
@@ -428,6 +429,11 @@ const TechText = ({ text = ' ', fontWeight = 600, fontSize = 150, letterSpacing 
     }
     const schemeQuery = window.matchMedia?.('(prefers-color-scheme: dark)');
     schemeQuery?.addEventListener?.('change', wake);
+    const onMotionChange = () => {
+      reducedMotion = motionQuery.matches;
+      wake();
+    };
+    motionQuery?.addEventListener('change', onMotionChange);
     if (document.fonts) document.fonts.ready.then(fontsLoaded, fontsLoaded);
 
     resize();
@@ -441,6 +447,7 @@ const TechText = ({ text = ' ', fontWeight = 600, fontSize = 150, letterSpacing 
       intersectionObserver.disconnect();
       themeObserver.disconnect();
       schemeQuery?.removeEventListener?.('change', wake);
+      motionQuery?.removeEventListener('change', onMotionChange);
       container.style.cursor = '';
       container.removeEventListener('pointermove', onMove);
       container.removeEventListener('pointerenter', onMove);

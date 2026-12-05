@@ -19,11 +19,11 @@ Présenter la filière IRISI, sa formation et ses débouchés dans une plateform
 | Fonctionnalité | Valeur ajoutée | Priorité | État |
 |---|---|---|---|
 | Accueil animé et présentation de la filière | Expliquer l’identité et les objectifs de la formation | MVP | Existant |
-| Thèmes clair et sombre | S’adapter aux préférences de lecture et au confort visuel | MVP | Existant ; partiel (`Folder`, `TechText`) à unifier avec les tokens — T19/T20 |
+| Thèmes clair et sombre | S’adapter aux préférences de lecture et au confort visuel | MVP | Implémenté en Phase 02.4 : clair/sombre/système, sélection persistée, restauration avant rendu, suivi du système et routes cohérentes. Valeurs de lecture claires provisoires ; palette institutionnelle T20 toujours bloquée |
 | Parcours de six semestres | Présenter la progression pédagogique | MVP | Existant ; liens et stages à enrichir avec T13/T25 |
-| Carrousel et huit pages de modules | Donner un aperçu des enseignements | MVP | Existant ; accès clavier et secours WebGL à corriger |
+| Carrousel et huit pages de modules | Donner un aperçu des enseignements | MVP | Existant ; clavier et secours WebGL/posters validés — T03/T04 |
 | Six fiches de métiers | Présenter les débouchés | MVP | Existant ; relations pédagogiques à enrichir |
-| FAQ et pochette interactive | Répondre aux questions fréquentes | MVP | Existant ; responsive et accessibilité à corriger |
+| FAQ et pochette interactive | Répondre aux questions fréquentes | MVP | Existant ; responsive et focus validés — T05 ; accessibilité partielle — T23 |
 | Admission, contact et brochure | Orienter les candidats vers les bonnes informations | MVP | Existant ; sources et coordonnées à valider |
 | Catalogue des modules, recherche et filtres | Trouver un module par semestre ou domaine | MVP | Proposé — T13 |
 | Guide d’admission daté et sourcé | Expliquer étapes, pièces et liens officiels | MVP | Proposé — T06/T16 |

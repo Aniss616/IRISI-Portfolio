@@ -9,20 +9,23 @@ export default defineConfig({
   testDir: './tests/e2e',
   testMatch: '**/*.spec.js',
   fullyParallel: true,
-  workers: 2,
+  // The full-page WebGL checks share the browser's GPU process.
+  workers: 1,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
   reporter: 'list',
   outputDir: './test-results',
   expect: { timeout: 7000 },
   use: {
+    // Existing pixel regressions target the original dark design.
+    colorScheme: 'dark',
     baseURL: previewUrl,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure'
   },
   webServer: [
     {
-      command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
+      command: `${process.env.IRISI_PREBUILT ? '' : 'npm run build && '}npm run preview -- --host 127.0.0.1 --port 4173 --strictPort`,
       url: previewUrl,
       reuseExistingServer: !isCI,
       timeout: 120000
@@ -43,12 +46,12 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium-production',
-      testMatch: ['**/site.spec.js', '**/black-screen.spec.js'],
+      testMatch: ['**/site.spec.js', '**/black-screen.spec.js', '**/phase02.spec.js', '**/theme.spec.js'],
       use: { ...devices['Desktop Chrome'], baseURL: previewUrl }
     },
     {
       name: 'chromium-development',
-      testMatch: '**/black-screen.spec.js',
+      testMatch: ['**/black-screen.spec.js', '**/phase02.spec.js', '**/theme.spec.js'],
       use: { ...devices['Desktop Chrome'], baseURL: developmentUrl }
     },
     {

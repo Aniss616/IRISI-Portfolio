@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import LineSidebar from "../LineSidebar.jsx";
+import ThemeSelector from './ThemeSelector.jsx';
 import { NAV_ITEMS } from "../../data/site.js";
 import { navigate, NAVIGATE_EVENT, linkProps } from "../../router.js";
 
@@ -105,7 +106,7 @@ export default function SiteHeader({ internal = false }) {
     <header className="fixed inset-x-0 top-0 z-40">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black from-55% to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-void from-55% to-transparent"
       />
       <div className="relative flex justify-center px-6 pb-3 pt-6">
         <LineNav internal={internal} />
@@ -123,6 +124,7 @@ export default function SiteHeader({ internal = false }) {
             })}
           </ul>
         </nav>
+        <ThemeSelector />
       </div>
     </header>
   );

@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import Folder from "../components/Folder.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { FAQ } from "../data/program.js";
-import { resolveTheme } from "../lib/theme.js";
+import { useTheme } from "../lib/useTheme.js";
 
 export default function FaqSection() {
-  const theme = resolveTheme();
+  const { colors: theme, resolved } = useTheme();
   const folderContainerRef = useRef(null);
   const [folderWidth, setFolderWidth] = useState(0);
 
@@ -44,7 +44,7 @@ export default function FaqSection() {
           </SectionHeading>
 
           <div ref={folderContainerRef} className="mt-14 w-full">
-            <div className="flex w-full justify-center md:justify-start">
+            <div className="flex w-full justify-center">
               <Folder
                 label="FAQ IRISI"
                 items={FAQ.map(item => ({ title: item.q, description: item.a }))}
@@ -52,7 +52,7 @@ export default function FaqSection() {
                 variant="solid"
                 layout="spread"
                 color={theme.primary}
-                paperColor={theme.textPrimary}
+                paperColor="#ffffff"
                 tabPosition="right"
                 openOn="click"
                 size={folderSize}
@@ -64,7 +64,7 @@ export default function FaqSection() {
                 intro
                 draggable
                 zoomOnClick
-                theme="dark"
+                theme={resolved}
               />
             </div>
             <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.08em] text-ash">
@@ -73,13 +73,13 @@ export default function FaqSection() {
           </div>
         </div>
 
-        <ol className="w-full self-start border-t border-white/10">
+        <ol className="w-full self-start border-t border-bone/10">
           {FAQ.map((item, index) => (
-            <li key={item.q} className="border-b border-white/10 py-5">
+            <li key={item.q} className="border-b border-bone/10 py-5">
               <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ash">
                 {String(index + 1).padStart(2, "0")}
               </p>
-              <h3 className="mt-2 text-[17px] font-normal leading-snug text-white">{item.q}</h3>
+              <h3 className="mt-2 text-[17px] font-normal leading-snug text-bone">{item.q}</h3>
               <p className="body-light mt-2 text-[15px]">{item.a}</p>
             </li>
           ))}

@@ -4,7 +4,7 @@ import { clamp } from './geometry.js';
 export function createFolderFrame({
   state,
   settingsRef,
-  reduce,
+  getReducedMotion,
   ensureItems,
   integrate,
   inPocket,
@@ -16,6 +16,7 @@ export function createFolderFrame({
   write
 }) {
   const frame = now => {
+    const reduce = getReducedMotion();
     state.raf = 0;
     const s = settingsRef.current;
     const { g: geometry } = s;

@@ -18,7 +18,7 @@ test('home page renders its main content without runtime exceptions', async ({ p
   expect(exceptions).toEqual([]);
 });
 
-test('module routes support internal navigation, back, forward, and refresh', async ({ page }) => {
+test('module routes support internal navigation, back, forward, and refresh', { tag: '@smoke' }, async ({ page }) => {
   const exceptions = captureRuntimeExceptions(page);
   const module = FEATURED_MODULES[0];
   const modulePath = `/modules/${module.slug}`;
@@ -41,7 +41,7 @@ test('module routes support internal navigation, back, forward, and refresh', as
   expect(exceptions).toEqual([]);
 });
 
-test('mobile navigation works and the page fits common viewport widths', async ({ page }) => {
+test('mobile navigation works and the page fits common viewport widths', { tag: '@smoke' }, async ({ page }) => {
   const exceptions = captureRuntimeExceptions(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
@@ -60,7 +60,7 @@ test('mobile navigation works and the page fits common viewport widths', async (
   expect(exceptions).toEqual([]);
 });
 
-test('home content and module links remain usable when WebGL is unavailable', async ({ page }) => {
+test('home content and module links remain usable when WebGL is unavailable', { tag: '@smoke' }, async ({ page }) => {
   const exceptions = captureRuntimeExceptions(page);
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext;

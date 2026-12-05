@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+test.setTimeout(60000);
 const widths = [320, 400, 768, 1440];
 
 function captureRuntimeExceptions(page) {
@@ -41,7 +42,9 @@ async function waitForHeroCanvasToPaint(page) {
 }
 
 async function measureViewportPixels(page, headingBounds) {
-  const screenshot = await page.screenshot();
+  const screenshot = await page.screenshot({
+    path: test.info().title.includes('at 1440px') ? test.info().outputPath('home-desktop.png') : undefined
+  });
   return page.evaluate(async ({ base64, bounds }) => {
     const image = new Image();
     image.src = `data:image/png;base64,${base64}`;
@@ -145,7 +148,7 @@ async function openHome(page, exceptions) {
 }
 
 for (const width of widths) {
-  test(`home page paints content at ${width}px in normal motion`, async ({ page }) => {
+  test(`home page paints content at ${width}px in normal motion`, { tag: width === 320 ? '@smoke' : [] }, async ({ page }) => {
     const exceptions = captureRuntimeExceptions(page);
     await page.setViewportSize({ width, height: width <= 400 ? 844 : 900 });
     await openHome(page, exceptions);
@@ -179,11 +182,11 @@ test('offscreen folder intro and its reveal stay scoped to the folder', async ({
   await page.goto('/', { waitUntil: 'domcontentloaded' });
   const folder = page.locator('#faq [data-mode="book"]');
 
-  await expect.poll(() => folder.evaluate(node => getComputedStyle(node).opacity)).toBe('0');
+  await expect.poll(() => folder.evaluate(node => getComputedStyle(node).opacity), { timeout: 15000 }).toBe('0');
   await expect(page.locator('#root')).toHaveCSS('opacity', '1');
 
   await page.locator('#faq').scrollIntoViewIfNeeded();
-  await expect.poll(() => folder.evaluate(node => Number(getComputedStyle(node).opacity))).toBe(1);
+  await expect.poll(() => folder.evaluate(node => Number(getComputedStyle(node).opacity)), { timeout: 15000 }).toBe(1);
   await expect(page.locator('#root')).toHaveCSS('opacity', '1');
   expect(exceptions).toEqual([]);
 });

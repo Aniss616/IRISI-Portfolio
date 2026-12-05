@@ -26,7 +26,7 @@
   --color-ash: var(--color-text-secondary);
   --color-mist: var(--color-text-tertiary);
   --color-iris: var(--color-brand-primary);
-  --color-saffron: var(--color-accent-warm);
+  --color-saffron: var(--color-accent-ink);
   --color-verdant: var(--color-accent-secondary);
 
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -37,10 +37,44 @@
   --radius-pill: 9999px;
 }
 
+:root {
+  color-scheme: dark;
+  --color-accent-ink: #ffb829;
+  --color-stack-surface: #1b1b1f;
+  --color-stack-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 -12px 40px -16px rgb(0 0 0 / 0.6), 0 24px 48px -24px rgb(0 0 0 / 0.7);
+  --color-stack-dim: #000000;
+  --color-ghost-border: rgba(255, 255, 255, 0.18);
+  --color-ghost-border-hover: rgba(255, 255, 255, 0.8);
+}
+
+/* Provisional reading theme; institutional palette/logo approval remains T20. */
+:root[data-theme="light"] {
+  --color-background: #ffffff;
+  --color-surface: #ffffff;
+  --color-text-primary: #18181b;
+  --color-text-secondary: #525252;
+  --color-text-tertiary: #525252;
+  --color-border: rgba(24, 24, 27, 0.18);
+  --color-accent-ink: #855400;
+  --color-stack-surface: #ffffff;
+  --color-stack-shadow: 0 0 0 1px rgb(24 24 27 / 0.18), 0 -12px 40px -16px rgb(0 0 0 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.12);
+  --color-stack-dim: #ffffff;
+  --color-ghost-border: rgba(24, 24, 27, 0.35);
+  --color-ghost-border-hover: rgba(24, 24, 27, 0.8);
+  --color-semester-3: #855400;
+  --color-semester-4: #3854b3;
+  --color-semester-5: #18745c;
+  --color-semester-6: #7542b0;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
   }
 
   body {
@@ -135,7 +169,7 @@
     transform: translateY(-1px);
   }
   .pill:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--color-bone);
     outline-offset: 3px;
   }
 
@@ -144,7 +178,7 @@
     align-items: center;
     gap: 0.4rem;
     padding-bottom: 0.35rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    border-bottom: 1px solid var(--color-ghost-border);
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 400;
@@ -154,8 +188,8 @@
     transition: color 0.2s ease, border-color 0.2s ease;
   }
   .ghost-link:hover {
-    color: #fff;
-    border-color: rgba(255, 255, 255, 0.8);
+    color: var(--color-bone);
+    border-color: var(--color-ghost-border-hover);
   }
   .ghost-link:focus-visible {
     outline: 2px solid var(--color-iris);
@@ -174,7 +208,7 @@
   }
   .nav-link:hover,
   .nav-link[aria-current="true"] {
-    color: #fff;
+    color: var(--color-bone);
   }
   .nav-link:focus-visible {
     outline: 2px solid var(--color-focus);
@@ -185,5 +219,25 @@
   .num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  .theme-selector {
+    position: absolute;
+    right: 24px;
+    top: 56px;
+    height: 28px;
+    max-width: 100px;
+    background: var(--color-background);
+    border: 1px solid var(--color-ghost-border);
+    border-radius: 6px;
+    padding: 2px 4px;
+    cursor: pointer;
+  }
+  .theme-selector:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+  @media (min-width: 1280px) {
+    .theme-selector { top: 22px; }
   }
 }

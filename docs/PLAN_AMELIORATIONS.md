@@ -2,6 +2,83 @@
 
 > Source de suivi des améliorations. Les contenus institutionnels et choix de palette restent à valider en équipe.
 
+## Qualité CI — Phase 02
+
+- **Deux niveaux :** `npm run build` puis `npm run test:e2e:smoke` exécutent les cinq tests existants marqués `@smoke` en preview de production (pixels/écran noir, routes/historique, mobile, persistance du thème, secours WebGL et exceptions). `npm run test:e2e` conserve les **56 tests** et les trois projets ; `npx playwright test --list` confirme leur découverte.
+- **CI :** push hors `main` : lint, tests Node, build et smoke ; PR vers `main`, push sur `main` et lancement manuel : mêmes contrôles et suite navigateur complète. Concurrence annulant les exécutions obsolètes par événement et branche/PR ; un push et une PR peuvent tous deux produire une exécution, la PR étant le contrôle complet. `IRISI_PREBUILT=1` évite le second build dans le serveur preview CI ; ne l’utiliser qu’après un build valide. Un seul worker reste nécessaire pour limiter la contention WebGL. Le smoke démarre uniquement le serveur preview ; la suite complète garde les serveurs dev et fixture ainsi que les captures et assertions existantes.
+- **Whitespace :** `git diff --check` compare la base PR au commit testé ou l’ancien au nouveau commit d’un push ; création de branche et lancement manuel contrôlent le dernier commit. Le contrôle local de l’arbre utilise toujours `git diff --check`.
+- **Mesures et limites :** smoke local **5/5 en 41,4 s**, après build ; lint, cinq fichiers Node et 16 tests individuels, build et contrôle du diff réussis. Données hébergées fournies : ancien job **13 min 53 s**, Playwright **13 min 8 s** ; aucune nouvelle durée GitHub n’est revendiquée. Dernière suite complète locale : 55/56 puis correction du délai et 8/8 posters ciblés ; la prochaine exécution GitHub complète doit passer avant fusion. La protection de branche et les checks obligatoires restent à vérifier dans GitHub ; `gh` et `actionlint` ne sont pas disponibles ici. Le commentaire non commité qui désactivait Playwright n’avait aucune raison documentée dans l’historique ; la demande actuelle rétablit explicitement le gate. T06, T19, T20, T23 et les décisions d’hébergement restent ouverts selon le suivi ci-dessous.
+
+## Suivi — Phase 02.4 : thèmes globaux
+
+L’exigence de thèmes globaux restée ouverte après la vérification 02.3 est implémentée : **clair, sombre et système**, choix conservé dans `localStorage` (`irisi.theme`), restauration au rafraîchissement et après navigation, réaction aux changements système uniquement en mode système. Une valeur absente/invalide revient au système ; si le stockage est refusé, la sélection reste utilisable en mémoire sans promesse de persistance après rechargement. Les événements de stockage synchronisent les onglets.
+
+**Architecture :** `public/theme-init.js`, chargé synchroniquement dans le head avant React et les styles, est l’unique source d’état. Il applique `data-theme` et `color-scheme` avant le premier rendu et expose un store idempotent. `src/lib/useTheme.js` utilise `useSyncExternalStore`, réutilise `resolveTheme()` et ne crée ni provider ni second état. Les abonnements React sont nettoyés à la désinscription ; les deux écouteurs navigateur du store vivent avec le document et ne sont pas réinstallés sous StrictMode. Le sélecteur natif nommé « Thème d’affichage » utilise la flèche système, faute de bibliothèque d’icônes partagée existante. Il conserve la position de la navigation, se place à droite sur grand écran et sous sa rangée sur écran étroit, avec contrôle clavier et focus visible.
+
+**Composants :** App transmet le mode clair et les couleurs au fond ASCII ; TechHeading/TechText réutilisent les settings et le réveil existants. FAQ transmet le mode au Folder existant et conserve le papier blanc. Formation/ScrollStack, footer, hero, liens, bordures, modules et page de module utilisent les tokens. LineSidebar réagit déjà aux variables CSS. Le carrousel reçoit des posters recalculés selon la palette résolue via le hook existant (annulation des anciennes requêtes, cache incluant les couleurs) ; les slots sont actualisés sans remonter le moteur. Aucun moteur graphique ni API publique n’est réécrit. Les noirs/blancs des masques alpha, atlas, ombres et images internes gardent leur rôle graphique ; les posters conservent leur composition sombre et leur texte clair.
+
+**Identité et statut :** le sombre conserve les valeurs précédentes. Le clair reprend le blanc et l’encre `#18181b` déjà présents dans Folder, avec gris de lecture, bordures et nuances de texte accentué provisoires pour le contraste. Cette variante de lecture répond à la demande Phase 02.4 ; elle ne constitue pas une approbation de charte institutionnelle. La structure, les polices, les dimensions et les animations sont conservées. **T20 reste bloqué** (palette/logo institutionnels). T19 conserve sa limite de comparaison historique ; T23 conserve les recettes lecteur d’écran/zoom et la décision pause. Les autres blocages et travaux différés de 02.3 restent inchangés. Aucune donnée académique, dépendance, route, intégration du quiz ou fonctionnalité Phase 03 ajoutée.
+
+**Validation ciblée :** cinq nouveaux tests Node vérifient bootstrap, préférences, stockage refusé, événements système/stockage et désinscription. Sept tests navigateur passent en développement ; deux recettes visuelles ciblées passent aussi en production. Quatre captures représentatives (390/1440 px, clair/sombre) ont été inspectées : contenu peint, navigation et contrôle visibles. La couverture vérifie aussi couleurs calculées, contraste du texte courant, identité des canvas, FAQ, persistance, historique et secours WebGL. Les anciennes régressions pixel sont explicitement exécutées avec préférence système sombre ; les nouvelles recettes couvrent les deux thèmes. Aucune baseline visuelle n’est automatiquement approuvée.
+
+**Validation finale :** lint réussi ; `npm test` : cinq fichiers passants ; `node --test --test-isolation=none` : **16/16 tests individuels**, dont les 11 précédents inchangés ; build réussi (162 modules, JS 444,45 kB / 146,04 kB gzip), script de bootstrap présent dans `dist/` ; `git diff --check` réussi. La suite complète a été exécutée une seule fois : **55/56 passants en 9,8 min**, dont **14/14 nouvelles recettes de thème** (sept en dev et sept en production). Le seul échec était le contrôle de décodage de poster en production, resté en attente de fontes au-delà du délai de sept secondes. Les traces du premier essai et de sa relance isolée montrent des requêtes Google Fonts de 6,3 à 9,4 s. La limite de cette assertion a été portée à 20 s sans supprimer ni modifier les assertions de secours ; la matrice ciblée des posters a ensuite passé **8/8 en 1,2 min** dans les deux modes. Aucun code applicatif n’a changé après le début de la recette complète et celle-ci n’a pas été répétée après la correction du délai : aucun résultat « 56/56 sur une suite complète » n’est revendiqué.
+
+**Verdict : PASSED WITH DOCUMENTED LIMITATIONS.** La fonctionnalité de thèmes globaux est livrée avec valeurs claires provisoires ; T20 reste bloqué. La dépendance réseau des anciennes recettes de posters, la recette Chromium seule, le lecteur d’écran/zoom manuel et la comparaison historique T19 restent des limites explicites. Aucun profil GPU ni équivalence pixel à pixel des animations revendiqué. Les sections 02.3 et leur vérification finale ci-dessous sont des constats historiques antérieurs à cette implémentation.
+
+**Modification concurrente préservée :** pendant cette passe, `.github/workflows/quality.yml` a été modifié hors de cette implémentation pour commenter la commande `npm run test:e2e`. Cette modification n’a pas été écrasée ; la CI actuelle n’exécute donc plus les tests navigateur. T07 reste partiel, en attente de décision sur cette étape et de première validation GitHub. Aucun commit, push, merge ou déploiement effectué.
+
+**Fichiers Phase 02.4 (26, hors modification concurrente du workflow) :** `index.html`, `public/theme-init.js`, `src/lib/useTheme.js`, `src/lib/theme.test.js`, `src/App.jsx`, `src/index.css`, `src/components/layout/ThemeSelector.jsx`, `src/components/layout/SiteHeader.jsx`, `src/components/layout/SiteFooter.jsx`, `src/components/TechHeading.jsx`, `src/components/ScrollStack/ScrollStackItem.jsx`, `src/components/FlexCarousel/CarouselFallback.jsx`, `src/pages/ModulePage.jsx`, `src/sections/HeroSection.jsx`, `src/sections/AdmissionSection.jsx`, `src/sections/CareersSection.jsx`, `src/sections/ContactSection.jsx`, `src/sections/FaqSection.jsx`, `src/sections/FormationSection.jsx`, `src/sections/ModulesSection.jsx`, `src/sections/ModulesSection/useModulePosters.js`, `playwright.config.js`, `tests/e2e/theme.spec.js`, `tests/e2e/phase02.spec.js`, `docs/PLAN_AMELIORATIONS.md`, `docs/PROPOSITIONS_FONCTIONNELLES.md`.
+
+## Suivi — Phase 02.3
+
+Audit du 5 décembre 2026, branche `feature/phase-02-improvements`, arbre initial propre, base `b6c5d10`. L’historique disponible contient les résultats Phase 01 ci-dessous ; aucun compte rendu distinct Phase 02.1/02.2 n’est présent. Les statuts suivants proviennent donc du code et des recettes réellement disponibles. Ils précisent la roadmap historique sans réinterpréter les propositions fonctionnelles en nouvelles exigences Phase 02.
+
+| Identifiant | Exigence originale | Classification à l’entrée / décision de cette passe | Dépendance restante |
+|---|---|---|---|
+| T03 | Corriger clavier et liens du carrousel | Déjà terminé ; conserver les régressions existantes | Aucune |
+| T04 | Prévoir les secours WebGL et posters | Implémenté à l’entrée, complété et validé : export canvas, contexte absent, fontes en attente, décodage en échec, secours WebGL | Aucune pour ces scénarios |
+| T05 | Corriger navigation mobile et débordements FAQ | Implémenté à l’entrée, corrigé et validé : FAQ ouverte à 320/390/768/1440 px, clavier, bornes et captures | Aucune pour cette recette Chromium |
+| T06 | Valider contenus et référent éditorial | Bloqué par confirmation éditoriale | Référent, programme, admission, concours, stages et coordonnées sourcés/datés |
+| T07 | Ajouter qualité, tests critiques et CI | Prêt à l’entrée ; workflow GitHub Actions livré, commandes locales passantes, sans publication | Exécution distante après push autorisé |
+| T10 | Différer les moteurs secondaires | Réservé à une passe ultérieure de performance selon le périmètre demandé ; observateurs existants conservés | Profil et comparaison visuelle |
+| T11 | Stabiliser génération et cache des posters | Réservé pour le volet performance ; fontes attendues, ratio et clé contenu/palette déjà présents ; erreurs fonctionnelles couvertes par T04 | Profil/cache à valider |
+| T12 | Pré-rendre puis hydrater les pages publiques | Bloqué par décisions de pré-rendu/hébergement ; hors périmètre de cette passe | Stratégie de génération/hydratation |
+| T17 | Optimiser fontes/médias ; écarter les démonstrations inutiles | Réservé à une passe ultérieure de performance | Mesures et autorisations médias |
+| T18 | Stabiliser budgets de performance et documentation | Documentation mise à jour ici ; budgets réservés à une passe ultérieure | Baseline et budgets approuvés |
+| T19 | Centraliser les tokens sans recoloration | Déjà implémenté, en attente de validation visuelle comparative | Référence avant centralisation ; aucun pixel-diff global revendiqué |
+| T20 | Appliquer la palette validée | Bloqué par approbation de palette | Palette/logo ; ce blocage ne constitue pas une implémentation des thèmes globaux |
+| T21 | Optimiser animations et portée du scroll | Réservé à une passe ultérieure de performance ; adaptation fonctionnelle au mouvement réduit traitée par T23 | Profil et mesures |
+| T22 | Compléter SEO et préparer le déploiement statique | Bloqué par décisions d’hébergement/pré-rendu ; hors périmètre de cette passe | Domaine, base URL, hébergeur, vraies 404 |
+| T23 | Compléter alternatives HTML et accessibilité | Prêt à l’entrée ; liens HTML, évitement clavier, focus FAQ et mouvement réduit réactif livrés ; tâche partiellement validée | Recette lecteur d’écran/zoom et décision sur le contrôle pause |
+
+**Acceptation des lots :** T04 conserve les huit destinations canoniques utilisables sans attendre les fontes et après échec canvas/décodage, sans exception runtime. T05 ouvre/ferme la FAQ au clavier aux quatre largeurs sans débordement et avec ancêtres visibles ; ses captures doivent être inspectées. T07 exécute lint, tests Node, build et Playwright dans un workflow sans déploiement. T23 offre un lien d’évitement, des liens HTML hors interaction WebGL et un focus visible ; les moteurs écoutent le changement de préférence de mouvement et nettoient leurs abonnements sans remonter la scène.
+
+**Implémentation :** `ModulesSection` affiche les liens canoniques dès le chargement et en cas d’erreur, avec hauteur naturelle et sans masque ; un `<details>` fournit les mêmes destinations lorsque le carrousel fonctionne. Un échec de décodage bascule le carrousel vers son secours textuel pour les éléments avec destination. Le lien « Aller au contenu » cible le main focalisable. Le focus de la pochette utilise un contour solide. ASCII, TechText, Folder et carrousel actualisent leur préférence de mouvement ; le défilement CSS devient immédiat en mouvement réduit. Aucun contenu académique, dépendance ou route produit ajouté. Le thème global sombre et les variantes locales clair/sombre sont conservés ; aucune palette globale claire n’est inventée.
+
+**Régression visuelle confirmée (T05) :** la capture desktop a montré la pochette ouverte débordant à gauche avec `md:justify-start`, alors que `documentElement.scrollWidth <= innerWidth` passait. La pochette est maintenant centrée dans sa colonne, sans changement des titres, données ou dimensions de scène. La recette contrôle aussi les bornes gauche/droite des fiches rendues, les styles calculés des ancêtres et les pixels des captures. Le premier contrôle du focus a également révélé un contour de style `none` : le style solide est désormais explicite.
+
+**Phase 03 restante :** T13 (parcours/catalogue filtrable), T14 (intégration du quiz après validation des règles et du stockage), T15 (projets autorisés), T16 (admission/FAQ/contact sourcés), T24 (relations pédagogiques), T25 (stages/PFE confirmés), T26 (témoignages consentis), T27 (recherche selon corpus/besoin), T28 (partage/impression/checklist selon usage). Le quiz reste uniquement dans sa fixture de test. Les travaux de performance différés ci-dessus ne sont pas déclarés terminés et ne changent pas silencieusement de phase dans la roadmap.
+
+**Validation finale :** `npm run lint` réussi ; `npm test` : 4 fichiers passants, aucun échec ; `npm run build` réussi (160 modules, JS 443,76 kB / 145,78 kB gzip) ; `npm run test:e2e` : **42/42 passants en 7,9 min**, dont 21 en preview de production, 17 en développement et 4 interactions/fixtures ; `git diff --check` réussi. Les 18 nouveaux scénarios exécutent les mêmes neuf recettes Phase 02 dans les deux modes. Les captures de l’accueil desktop et de la FAQ ouverte aux quatre largeurs ont été inspectées ; les ancêtres calculés et les bornes des fiches sont vérifiés automatiquement. La suite conserve historique, navigation mobile, pixels visibles, secours WebGL, thèmes locaux clair/sombre et exceptions runtime. Les commandes navigateur ont nécessité l’exécution hors sandbox pour démarrer les serveurs locaux.
+
+**Verdict : PASSED WITH DOCUMENTED LIMITATIONS.** Les corrections fonctionnelles éligibles sont livrées et validées. T06/T20/T12/T22 restent bloquées ; T19 attend sa comparaison historique ; T07 attend une exécution GitHub ; T23 reste partiel (lecteur d’écran, zoom réel et décision pause). Aucun test Firefox/WebKit ni profil utilisateur Brave n’a été exécuté pour cette passe. Les tâches de performance exclues et les fonctionnalités Phase 03 restent ouvertes. Aucun commit, push, merge ou déploiement effectué.
+
+**Stabilité de la recette :** la première suite complète à deux workers a terminé à 39/42, avec trois timeouts en développement (captures desktop et lecture de l’opacité de la pochette). La trace de cette dernière montre une requête navigateur dépassant le budget de poll de 7 s. La recette utilise désormais un worker pour les scènes partageant le processus GPU, un budget de 60 s pour les checks visuels et 15 s pour les polls de l’intro. La capture desktop réutilise celle du contrôle pixel au lieu d’en produire une seconde. Les assertions de pixels, d’opacité et de navigation sont conservées. Aucun gain de performance du produit n’est revendiqué.
+
+**Fichiers de cette passe (16) :**
+
+- Produit : `src/App.jsx`, `src/index.css`, `src/sections/ModulesSection.jsx`, `src/sections/FaqSection.jsx`.
+- Graphismes/accessibilité : `src/components/FlexCarousel/CarouselFallback.jsx`, `src/components/FlexCarousel/useFlexCarouselEngine.js`, `src/components/Folder/Folder.jsx`, `src/components/Folder/animation.js`, `src/components/Folder/useFolderEngine.js`, `src/components/GradientASCII/useGradientASCIIEngine.js`, `src/components/TechText/TechText.jsx`.
+- Qualité/suivi : `.github/workflows/quality.yml`, `playwright.config.js`, `tests/e2e/phase02.spec.js`, `tests/e2e/black-screen.spec.js`, `docs/PLAN_AMELIORATIONS.md`.
+
+### Vérification finale avant publication Git
+
+- **Tests Node :** les mentions « 4/4 » désignent quatre fichiers, contenant **11 tests individuels** (layout carrousel : 4 ; rendu : 1 ; géométrie Folder : 3 ; quiz : 3). Ces quatre fichiers sont inchangés depuis le commit Phase 01 `986b440` ; aucun test n’a été supprimé. Sous Node 24.19.0, `npm test -- --test-reporter=tap` rapporte les quatre fichiers ; `node --test --test-isolation=none --test-reporter=tap` confirme **11/11 tests individuels passants**. Cette précision s’applique aussi aux mentions historiques « 4/4 » ci-dessous.
+- **Thèmes globaux demandés en Phase 02.2 : non implémentés.** T19 fournit les tokens CSS et `resolveTheme()` ; Folder possède des variantes locales `light`/`dark` et TechText sait se redessiner après mutation des styles/préférence système. Cela ne fournit ni bascule globale, ni persistance du choix, ni application automatique d’une palette claire au site. `App` conserve `lightMode={false}`, la FAQ `theme="dark"`, et les tokens globaux restent sombres. La recette Playwright des thèmes vérifie uniquement les variantes Folder de la fixture, pas un changement global. L’exigence reste ouverte en Phase 02, indépendamment du blocage de la palette institutionnelle T20 ; elle n’est ni terminée ni transférée en Phase 03.
+- **CI :** `.github/workflows/quality.yml` utilise Node 22, `npm ci`, `npx playwright install --with-deps chromium`, `npm run lint`, `npm test`, `npm run build`, `npm run test:e2e` et `git diff --check`, conformément aux scripts du dépôt. La première exécution GitHub reste à vérifier ; aucun déploiement n’est configuré.
+- **Périmètre :** routes, données académiques, pages et quiz sont inchangés dans le diff Phase 02.3 ; aucun enrichissement Phase 03 n’est intégré. La dernière recette **42/42 Playwright** reste la référence : aucun code applicatif modifié, aucune nouvelle capture ni nouvelle exécution navigateur pendant cette vérification.
+- **Publication :** changements prêts à être proposés en Git avec ces limites explicites ; le verdict Phase 02.3 reste **PASSED WITH DOCUMENTED LIMITATIONS**, mais une clôture fonctionnelle complète de Phase 02 ne peut pas inclure les thèmes globaux comme livrés. Cette vérification corrige seulement ce plan et `PROPOSITIONS_FONCTIONNELLES.md`.
+
 ## Suivi — Phase 01
 
 - [x] Batch A — `GradientASCII` séparé en hôte React, cycle WebGL, shaders et utilitaires ; `TechText` séparé en hôte, layout glyphes, dessin et utilitaires. Build réussi.
@@ -126,35 +203,35 @@ Conserver structure, dimensions, espacements, typographie et animations ; prépa
 | P0 | T01 — Corriger le HTML du favicon | D1 | Terminé — build |
 | P0 | T02 — Fiabiliser routes, ancres et introuvables ; dédupliquer Contact | D1 | Terminé — assertions ciblées |
 | P0 | T03 — Corriger clavier et liens du carrousel | D4 + D2 | Terminé — clavier, pointeur et liens testés |
-| P0 | T04 — Prévoir les secours WebGL et posters | D2 | Partiel — secours WebGL testé ; panne poster à tester |
-| P0 | T05 — Corriger navigation mobile et débordements FAQ | D4 | Partiel — accueil/navigation responsive testés ; FAQ ouverte aux largeurs cibles à vérifier |
-| P0 | T06 — Valider contenus et référent éditorial | D3 | À faire |
-| P0 | T07 — Ajouter qualité, tests critiques et CI | D4 + D1 | Partiel — lint, unit tests et Playwright disponibles ; CI à ajouter |
+| P0 | T04 — Prévoir les secours WebGL et posters | D2 | Terminé — pannes/attente et secours WebGL validés en dev et production |
+| P0 | T05 — Corriger navigation mobile et débordements FAQ | D4 | Terminé — centrage, focus, captures et bornes vérifiés à 320/390/768/1440 px en dev et production |
+| P0 | T06 — Valider contenus et référent éditorial | D3 | Bloqué — confirmation éditoriale |
+| P0 | T07 — Ajouter qualité, tests critiques et CI | D4 + D1 | Partiel — workflow présent ; étape Playwright commentée par modification concurrente en 02.4 ; exécution GitHub non vérifiée |
 | P1 | T08 — Alléger App ; extraire layout et sections | D1 | Terminé — build |
 | P1 | T09 — Unifier données et destinations | D3 + D1 | Terminé — assertions ciblées |
 | P1 | T19 — Centraliser les tokens sans recoloration | D2 | Implémenté — comparaison visuelle requise |
-| P1 | T10 — Différer les moteurs secondaires | D2 | À faire |
-| P1 | T11 — Stabiliser génération et cache des posters | D2 | À faire |
-| P1 | T20 — Appliquer la palette validée | D2 + D4 | À faire |
-| P1 | T21 — Optimiser animations et portée du scroll | D2 | À faire |
-| P1 | T23 — Compléter alternatives HTML et accessibilité | D4 | À faire |
-| P1 | T12 — Pré-rendre puis hydrater les pages publiques | D1 | À faire |
-| P1 | T22 — Compléter SEO et préparer le déploiement statique | D1 + D3 | À faire |
+| P1 | T10 — Différer les moteurs secondaires | D2 | Différé — volet performance exclu de 02.3 |
+| P1 | T11 — Stabiliser génération et cache des posters | D2 | Partiel — génération/cache existants ; validation performance différée, pannes fonctionnelles couvertes par T04 |
+| P1 | T20 — Appliquer la palette validée | D2 + D4 | Bloqué — palette/logo à approuver |
+| P1 | T21 — Optimiser animations et portée du scroll | D2 | Différé — profilage ; mouvement réduit fonctionnel traité par T23 |
+| P1 | T23 — Compléter alternatives HTML et accessibilité | D4 | Partiel — liens HTML, évitement, focus et mouvement réduit réactif ; lecteur d’écran/zoom et contrôle pause restent ouverts |
+| P1 | T12 — Pré-rendre puis hydrater les pages publiques | D1 | Bloqué — stratégie de pré-rendu/hébergement ; hors périmètre 02.3 |
+| P1 | T22 — Compléter SEO et préparer le déploiement statique | D1 + D3 | Bloqué — domaine/hébergement/pré-rendu ; hors périmètre 02.3 |
 | P2 | T13 — Livrer parcours relié et catalogue filtrable | D3 | À faire |
 | P2 | T16 — Enrichir admission, FAQ et contact | D3 + D4 | À faire |
 | P2 | T14 — Intégrer OrientationQuiz ; tester scores et stockage | D4 + D3 | À faire |
 | P2 | T15 — Publier une galerie de projets réels | D3 + D2 | À faire |
 | P2 | T24 — Relier métiers, compétences et modules | D3 | À faire |
 | P2 | T25 — Enrichir stages et PFE | D3 + D4 | À faire |
-| P3 | T17 — Optimiser fontes/médias ; écarter les démonstrations inutiles | D2 | À faire |
-| P3 | T18 — Stabiliser budgets de performance et documentation | D4 + D2 | À faire |
+| P3 | T17 — Optimiser fontes/médias ; écarter les démonstrations inutiles | D2 | Différé — volet performance exclu de 02.3 |
+| P3 | T18 — Stabiliser budgets de performance et documentation | D4 + D2 | Partiel — documentation actualisée ; budgets différés |
 | P3 | T26 — Publier des témoignages consentis | D4 + D3 | À faire |
 | P3 | T27 — Ajouter une recherche locale transversale si utile | D1 + D3 | À faire |
 | P3 | T28 — Proposer partage, impression et checklist selon l’usage | D4 + D1 | À faire |
 
 **Ordre :** P0 → extractions → données/tokens → chargement/posters/accessibilité → pré-rendu/SEO → fonctionnalités. Palette après centralisation et validation. Un intégrateur annoncé coordonne `App.jsx` et `index.css` ; séparer les PR de structure, couleur et fonctionnalité.
 
-**Acceptation :** build sans diagnostic HTML, tests critiques passants, contenu sourcé et captures contrôlées. Playwright est installé et couvre les parcours critiques ; lint, CI et comparaison visuelle restent à traiter selon T07 et la recette design.
+**Acceptation :** build sans diagnostic HTML, tests critiques passants, contenu sourcé et captures contrôlées. Lint et Playwright sont disponibles ; le workflow CI est configuré mais son exécution distante reste à vérifier. La recette visuelle historique complète et les validations éditoriales restent ouvertes.
 
 **À valider :** palette/logo, variante mobile, informations institutionnelles, règles du quiz, autorisations des médias, domaine et hébergeur. Aucun déploiement public sans accord.
 

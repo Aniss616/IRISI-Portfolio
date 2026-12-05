@@ -70,7 +70,8 @@ export function useGradientASCIIEngine({ containerRef, canvasRef, settingsRef })
       return rgb;
     };
 
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const motionQuery = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let reduce = motionQuery?.matches ?? false;
     const view = { width: 1, height: 1, ratio: 1 };
     const ramp = new Float32Array(MAX_COLORS * 3);
     const clickData = new Float32Array(MAX_CLICKS * 4);
@@ -370,8 +371,19 @@ export function useGradientASCIIEngine({ containerRef, canvasRef, settingsRef })
     document.addEventListener('visibilitychange', onVisibility);
     resize();
     wakeRef.current = wake;
+    const onMotionChange = () => {
+      reduce = motionQuery.matches;
+      if (reduce) {
+        introClock = 1;
+        clicks.length = 0;
+        trail.length = 0;
+      }
+      wake();
+    };
+    motionQuery?.addEventListener('change', onMotionChange);
 
     const dispose = () => {
+      motionQuery?.removeEventListener('change', onMotionChange);
       if (disposed) return;
       disposed = true;
       cancelAnimationFrame(raf);

@@ -7,7 +7,7 @@ import SiteFooter from "./components/layout/SiteFooter.jsx";
 import SiteHeader from "./components/layout/SiteHeader.jsx";
 import { findModule } from "./data/modules.js";
 import { getHashTarget, resolveRoute, useLocation } from "./router.js";
-import { resolveTheme } from "./lib/theme.js";
+import { useTheme } from "./lib/useTheme.js";
 
 // Un seul canvas WebGL plein écran : on réduit la résolution sur les appareils
 // tactiles (souvent à DPR 3) et on laisse l'attribut absent ailleurs.
@@ -19,7 +19,7 @@ export default function App() {
   const location = useLocation();
   const route = resolveRoute(location.pathname);
   const currentModule = route.type === "module" ? findModule(route.slug) : null;
-  const theme = resolveTheme();
+  const { colors: theme, resolved } = useTheme();
   const isHome = route.type === "home";
 
   useEffect(() => {
@@ -91,13 +91,17 @@ export default function App() {
           scrambleRadius={0.1}
           clickEffect="wave"
           intro
-          lightMode={false}
+          lightMode={resolved === "light"}
         />
       </div>
 
+      <a href="#top" className="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-20 focus:z-50 focus:bg-void focus:p-4 focus:text-bone">
+        Aller au contenu
+      </a>
+
       <SiteHeader internal={!isHome} />
 
-      <main id="top" className="relative">
+      <main id="top" tabIndex={-1} className="relative">
         {isHome ? (
           <HomePage />
         ) : route.type === "module" ? (

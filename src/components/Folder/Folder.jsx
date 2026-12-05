@@ -261,7 +261,7 @@ const Folder = ({
       style={vars}
     >
       <div
-        className="group/stage absolute inset-0 isolate cursor-pointer outline-none"
+        className="group/stage absolute inset-0 isolate cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-iris"
         style={{
           perspective: 'var(--folder-depth)',
           perspectiveOrigin: 'calc(var(--folder-w) / 2) calc(var(--folder-tab-h) + var(--folder-h) / 2)'
