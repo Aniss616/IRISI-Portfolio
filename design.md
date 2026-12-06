@@ -32,7 +32,7 @@ Dala operates as a dark-stage environment where black voids meet a single vivid 
 ## Tokens — Typography
 
 ### PPNeueMontreal — Single typeface across all UI contexts. Display sizes (78–113px) carry headlines at weight 400 with -0.04em tracking — the same weight as body text but massive scale creates hierarchy. Weight 200 (ultra-light) is reserved for 18px body copy, a signature choice: most AI/SaaS sites use 400 for body, but Dala strips weight to make paragraphs feel airy and non-aggressive. Weight 600 at 14px with 0.025em tracking and uppercase serves nav and small labels. The number 400 doing both 113px display and 15px body is unusual — it means the brand trusts scale, not weight, for hierarchy. · `--font-ppneuemontreal`
-- **Substitute:** Inter
+- **Substitute:** Geist Serif (self-hosted, single 400 weight — see `src/index.css`). Hierarchy now comes from scale, tracking and colour only.
 - **Weights:** 200, 400, 600, 700
 - **Sizes:** 12, 14, 15, 18, 24, 27, 36, 42, 48, 78, 113px
 - **Line height:** 0.81, 0.90, 1.00, 1.10, 1.20, 1.25, 1.30, 1.50
@@ -155,7 +155,7 @@ Small outlined triangles in various chromatic colors (#8052ff violet, #ffb829 am
 - Do not introduce card containers with borders, shadows, or background fills — elements float on black with whitespace alone
 - Do not use color #0000ee (default browser link blue) — never specify it; use #ffb829 amber or #ffffff for links
 - Do not add gradients to UI components — Dala's palette is flat; gradients belong only in the logo and the particle visualization
-- Do not use system fonts as substitutes when PPNeueMontreal-equivalent geometry matters — use Inter as fallback but preserve the weight 200 body and weight 400 headline convention
+- Do not use system fonts as substitutes when PPNeueMontreal-equivalent geometry matters — keep the single 400 weight from Geist Serif and preserve the weight-400 headline convention
 - Do not place multiple filled buttons in proximity — the violet pill is reserved for singular primary actions per view
 
 ## Surfaces

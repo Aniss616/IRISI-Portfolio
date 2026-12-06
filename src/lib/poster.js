@@ -176,14 +176,14 @@ export function getPoster(module, index = 0, theme = resolveTheme()) {
   let nameSize = 62;
   let nameLines = [];
   while (nameSize > 34) {
-    ctx.font = `400 ${nameSize}px Inter, ui-sans-serif, sans-serif`;
+    ctx.font = `400 ${nameSize}px "Geist Serif", Georgia, serif`;
     nameLines = wrap(ctx, module.name, maxWidth);
     if (nameLines.length <= 2) break;
     nameSize -= 3;
   }
   const nameStep = nameSize * 1.12;
 
-  ctx.font = '300 26px Inter, ui-sans-serif, sans-serif';
+  ctx.font = '400 26px "Geist Serif", Georgia, serif';
   let descLines = wrap(ctx, module.description, maxWidth);
   if (descLines.length > 3) {
     descLines = descLines.slice(0, 3);
@@ -197,7 +197,7 @@ export function getPoster(module, index = 0, theme = resolveTheme()) {
   const nameLast = descFirst - 40;
 
   ctx.fillStyle = "rgba(255,255,255,0.94)";
-  ctx.font = `400 ${nameSize}px Inter, ui-sans-serif, sans-serif`;
+  ctx.font = `400 ${nameSize}px "Geist Serif", Georgia, serif`;
   try {
     ctx.letterSpacing = "-2px";
   } catch {
@@ -208,7 +208,7 @@ export function getPoster(module, index = 0, theme = resolveTheme()) {
   });
 
   ctx.fillStyle = "rgba(214,214,214,0.82)";
-  ctx.font = '300 26px Inter, ui-sans-serif, sans-serif';
+  ctx.font = '400 26px "Geist Serif", Georgia, serif';
   try {
     ctx.letterSpacing = "0px";
   } catch {
@@ -246,7 +246,7 @@ export async function preparePosters(modules, { chunked = true, signal } = {}) {
   if (signal?.aborted) return [];
   try {
     await Promise.all([
-      document.fonts?.load?.('400 58px Inter'),
+      document.fonts?.load?.('400 58px "Geist Serif"'),
       document.fonts?.load?.('400 19px "Geist Mono"'),
       document.fonts?.load?.('400 210px "Geist Pixel"'),
     ]);
