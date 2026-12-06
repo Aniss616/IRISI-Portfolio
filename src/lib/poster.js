@@ -66,7 +66,7 @@ const wrap = (ctx, text, maxWidth) => {
   return lines;
 };
 
-export function getPoster(module, index = 0, theme = resolveTheme()) {
+export function getPoster(module, index = 0, { theme = resolveTheme(), cta = true } = {}) {
   const palette = module.colorTokens?.map(token => theme[token]) ?? module.colors;
   const [first, second] = palette || [];
   const key = JSON.stringify([
@@ -80,6 +80,7 @@ export function getPoster(module, index = 0, theme = resolveTheme()) {
     second,
     WIDTH,
     HEIGHT,
+    cta,
   ]);
   if (cache.has(key)) return cache.get(key);
 
@@ -172,7 +173,8 @@ export function getPoster(module, index = 0, theme = resolveTheme()) {
   ctx.textAlign = "left";
   const maxWidth = WIDTH - pad * 2;
 
-  // Bloc texte ancré en bas : nom (2 lignes max), description (3 max), appel à l'action.
+  // Bloc texte ancré en bas : nom (2 lignes max), description (3 max), et
+  // l'appel à l'action seulement sur les cartes cliquables.
   let nameSize = 62;
   let nameLines = [];
   while (nameSize > 34) {
@@ -192,7 +194,7 @@ export function getPoster(module, index = 0, theme = resolveTheme()) {
   const descStep = 34;
 
   const ctaBaseline = HEIGHT - pad;
-  const descLast = ctaBaseline - 54;
+  const descLast = HEIGHT - pad - (cta ? 54 : 18);
   const descFirst = descLast - (descLines.length - 1) * descStep;
   const nameLast = descFirst - 40;
 
@@ -218,14 +220,16 @@ export function getPoster(module, index = 0, theme = resolveTheme()) {
     ctx.fillText(line, pad, descFirst + i * descStep);
   });
 
-  ctx.fillStyle = "#c9b8ff";
-  ctx.font = '400 19px "Geist Mono", ui-monospace, monospace';
-  try {
-    ctx.letterSpacing = "2px";
-  } catch {
-    /* ignore */
+  if (cta) {
+    ctx.fillStyle = "#c9b8ff";
+    ctx.font = '400 19px "Geist Mono", ui-monospace, monospace';
+    try {
+      ctx.letterSpacing = "2px";
+    } catch {
+      /* ignore */
+    }
+    ctx.fillText("VOIR LE MODULE  →", pad, ctaBaseline);
   }
-  ctx.fillText("VOIR LE MODULE  →", pad, ctaBaseline);
 
   let url;
   try {
@@ -260,7 +264,7 @@ export async function preparePosters(modules, { chunked = true, signal } = {}) {
   for (let i = 0; i < modules.length; i += 1) {
     if (chunked && i > 0) await nextIdle();
     if (signal?.aborted) break;
-    posters.push(getPoster(modules[i], i, theme));
+    posters.push(getPoster(modules[i], i, { theme }));
   }
   return posters;
 }
