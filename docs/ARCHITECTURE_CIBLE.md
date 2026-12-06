@@ -27,7 +27,7 @@ src/
 │   ├── GradientASCII/             # hôte, moteur, shaders, WebGL
 │   ├── FlexCarousel/              # hôte, moteur, interactions, rendu, shaders
 │   ├── Folder/                    # hôte, moteur, animation, géométrie, rendu
-│   ├── ScrollStack/               # vue, hook, utilitaires
+│   ├── HoverExpand.jsx            # bande de cartes qui s’élargissent (parcours)
 │   ├── OrientationQuiz/           # existant, à intégrer
 │   └── VisualErrorBoundary.jsx    # cible : isoler les erreurs graphiques
 ├── sections/                      # sections fonctionnelles de l’accueil
@@ -55,7 +55,7 @@ scripts/
 
 Créer les nouvelles pages et données de projets, orientation ou diplômés uniquement lors de leur réalisation. Ne pas ajouter de fichiers ou répertoires vides.
 
-Depuis la Phase 01, les moteurs visuels sont découpés en dossiers colocalisés : `TechText.jsx`, `GradientASCII.jsx`, `FlexCarousel.jsx`, `Folder.jsx`, `ScrollStack.jsx` et `OrientationQuiz.jsx` restent à la racine de `components/` comme enveloppes de compatibilité, tandis que les sous-modules (hôte, moteur, interactions, rendu, shaders, tests purs) vivent dans le dossier homonyme.
+Depuis la Phase 01, les moteurs visuels sont découpés en dossiers colocalisés : `TechText.jsx`, `GradientASCII.jsx`, `FlexCarousel.jsx`, `Folder.jsx` et `OrientationQuiz.jsx` restent à la racine de `components/` comme enveloppes de compatibilité, tandis que les sous-modules (hôte, moteur, interactions, rendu, shaders, tests purs) vivent dans le dossier homonyme. La section parcours utilise `HoverExpand.jsx`, remplaçant le `ScrollStack` supprimé.
 
 ## Responsabilités et réutilisation
 
