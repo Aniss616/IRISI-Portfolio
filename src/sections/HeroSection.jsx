@@ -18,8 +18,8 @@ export default function HeroSection() {
           systèmes d&rsquo;information de demain.
         </p>
         <div className="mt-10 flex flex-wrap items-center gap-8">
-          <a href="#formation" className="pill">
-            Découvrir la formation
+          <a href="#filiere-cartes" className="pill">
+            Découvrir la filière
           </a>
         </div>
       </div>
