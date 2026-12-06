@@ -22,12 +22,12 @@ export default function QuizQuestion({ question, step, total, onChoose, onPrevio
             <button
               type="button"
               onClick={() => onChoose(option.profile)}
-              className="group flex w-full items-baseline gap-4 border-t border-white/10 py-4 text-left transition-colors last:border-b hover:border-iris/40"
+              className="group flex w-full items-baseline gap-4 border-t border-bone/10 py-4 text-left transition-colors last:border-b hover:border-iris/40"
             >
               <span className="num text-[11px] tracking-[0.12em] text-ash transition-colors group-hover:text-iris">
                 {String(index + 1).padStart(2, '0')}
               </span>
-              <span className="text-[16px] font-extralight leading-snug text-mist transition-colors group-hover:text-white">
+              <span className="text-[16px] font-extralight leading-snug text-mist transition-colors group-hover:text-bone">
                 {option.label}
               </span>
             </button>

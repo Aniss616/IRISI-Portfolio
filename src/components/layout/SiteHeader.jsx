@@ -79,7 +79,7 @@ function LineNav({ internal }) {
       itemPadding={8}
       accentColor="var(--color-text-primary)"
       textColor="var(--color-text-secondary)"
-      markerColor="#4a4a4a"
+      markerColor="var(--color-marker)"
       showIndex
       showMarker
       proximityRadius={70}

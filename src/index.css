@@ -53,6 +53,7 @@
   --color-stack-dim: #fdf0d5;
   --color-ghost-border: rgba(97, 33, 15, 0.3);
   --color-ghost-border-hover: rgba(97, 33, 15, 0.85);
+  --color-marker: rgba(97, 33, 15, 0.45);
 }
 
 /* Dark theme keeps the original black + violet identity. */
@@ -82,6 +83,7 @@
   --color-stack-dim: #000000;
   --color-ghost-border: rgba(255, 255, 255, 0.18);
   --color-ghost-border-hover: rgba(255, 255, 255, 0.8);
+  --color-marker: #4a4a4a;
 }
 
 @layer base {

@@ -17,7 +17,8 @@ export default defineConfig({
   outputDir: './test-results',
   expect: { timeout: 7000 },
   use: {
-    // Existing pixel regressions target the original dark design.
+    // Dark OS preference is emulated on purpose: the suite proves light-first
+    // rendering still wins on a first visit, and tests that want dark select it.
     colorScheme: 'dark',
     baseURL: previewUrl,
     trace: 'retain-on-failure',
