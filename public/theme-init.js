@@ -2,12 +2,14 @@
 (() => {
   if (window.irisiTheme) return;
   const key = 'irisi.theme';
-  const valid = value => ['light', 'dark', 'system'].includes(value) ? value : 'system';
+  // Light-first: an absent or unreadable preference resolves to light, and
+  // 'system' stays available as an explicit choice.
+  const valid = value => ['light', 'dark', 'system'].includes(value) ? value : 'light';
   const media = window.matchMedia?.('(prefers-color-scheme: dark)');
   const listeners = new Set();
   const read = () => {
     try { return valid(window.localStorage.getItem(key)); }
-    catch { return 'system'; }
+    catch { return 'light'; }
   };
   let snapshot;
   const apply = preference => {

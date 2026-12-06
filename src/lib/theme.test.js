@@ -30,15 +30,23 @@ test('initial theme honors light/dark saved choices before UI mount', () => {
   }
 });
 
-test('missing and invalid preferences follow the system and its changes', () => {
+test('missing and invalid preferences default to light, ignoring the system', () => {
   for (const saved of [null, 'invalid', 'LIGHT', '{}']) {
-    const { store, media, events } = boot({ saved, dark: true });
-    assert.equal(store.getSnapshot().preference, 'system');
-    assert.equal(store.getSnapshot().resolved, 'dark');
-    media.matches = false;
-    events.change();
-    assert.equal(store.getSnapshot().resolved, 'light');
+    for (const dark of [true, false]) {
+      const { store, root } = boot({ saved, dark });
+      assert.equal(store.getSnapshot().preference, 'light');
+      assert.equal(store.getSnapshot().resolved, 'light');
+      assert.equal(root.dataset.theme, 'light');
+    }
   }
+});
+
+test('system remains an explicit choice and then follows its changes', () => {
+  const { store, media, events } = boot({ saved: 'system', dark: true });
+  assert.equal(store.getSnapshot().resolved, 'dark');
+  media.matches = false;
+  events.change();
+  assert.equal(store.getSnapshot().resolved, 'light');
 });
 
 test('explicit selection persists, survives reload and ignores system changes', () => {
@@ -54,10 +62,11 @@ test('explicit selection persists, survives reload and ignores system changes', 
 
 test('storage denial preserves in-memory functionality', () => {
   const { store, root } = boot({ blocked: true });
+  assert.equal(store.getSnapshot().preference, 'light');
   store.setPreference('dark');
   assert.equal(root.dataset.theme, 'dark');
   store.setPreference('invalid');
-  assert.equal(store.getSnapshot().preference, 'system');
+  assert.equal(store.getSnapshot().preference, 'light');
 });
 
 test('subscriptions clean up, initialization is idempotent and storage events synchronize', () => {
