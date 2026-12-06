@@ -1,14 +1,18 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import GradientASCII from "./components/GradientASCII.jsx";
-import ModulePage from "./pages/ModulePage.jsx";
+import { DelayedDotLoader } from "./components/DotLoader/DotLoader.jsx";
 import HomePage from "./pages/HomePage.jsx";
-import NotFoundPage from "./pages/NotFoundPage.jsx";
 import SiteFooter from "./components/layout/SiteFooter.jsx";
 import SiteHeader from "./components/layout/SiteHeader.jsx";
 import CustomCursor from "./components/CustomCursor/CustomCursor.jsx";
 import { findModule } from "./data/modules.js";
 import { getHashTarget, resolveRoute, useLocation } from "./router.js";
 import { useTheme } from "./lib/useTheme.js";
+
+// La page d'accueil reste dans le bundle initial (elle porte les ancres) ; les
+// fiches module et la 404 sont chargées à la demande.
+const ModulePage = lazy(() => import("./pages/ModulePage.jsx"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage.jsx"));
 
 // Un seul canvas WebGL plein écran : on réduit la résolution sur les appareils
 // tactiles (souvent à DPR 3) et on laisse l'attribut absent ailleurs.
@@ -103,13 +107,15 @@ export default function App() {
       <SiteHeader internal={!isHome} />
 
       <main id="top" tabIndex={-1} className="relative">
-        {isHome ? (
-          <HomePage />
-        ) : route.type === "module" ? (
-          <ModulePage key={route.slug} module={currentModule} />
-        ) : (
-          <NotFoundPage />
-        )}
+        <Suspense fallback={<DelayedDotLoader />}>
+          {isHome ? (
+            <HomePage />
+          ) : route.type === "module" ? (
+            <ModulePage key={route.slug} module={currentModule} />
+          ) : (
+            <NotFoundPage />
+          )}
+        </Suspense>
       </main>
 
       {/* La page module tient dans une hauteur d'écran : pas de pied de page. */}
