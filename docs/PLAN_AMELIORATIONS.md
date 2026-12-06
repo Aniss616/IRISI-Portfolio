@@ -4,12 +4,75 @@
 
 ## Qualité CI — Phase 02
 
-- **Deux niveaux :** `npm run build` puis `npm run test:e2e:smoke` exécutent les cinq tests existants marqués `@smoke` en preview de production (pixels/écran noir, routes/historique, mobile, persistance du thème, secours WebGL et exceptions). `npm run test:e2e` conserve les **56 tests** et les trois projets ; `npx playwright test --list` confirme leur découverte.
+- **Deux niveaux :** `npm run build` puis `npm run test:e2e:smoke` exécutent les cinq tests existants marqués `@smoke` en preview de production (pixels/écran noir, routes/historique, mobile, persistance du thème, secours WebGL et exceptions). `npm run test:e2e` conserve les **68 tests** et les trois projets ; `npx playwright test --list` confirme leur découverte.
 - **CI :** push hors `main` : lint, tests Node, build et smoke ; PR vers `main`, push sur `main` et lancement manuel : mêmes contrôles et suite navigateur complète. Concurrence annulant les exécutions obsolètes par événement et branche/PR ; un push et une PR peuvent tous deux produire une exécution, la PR étant le contrôle complet. `IRISI_PREBUILT=1` évite le second build dans le serveur preview CI ; ne l’utiliser qu’après un build valide. Un seul worker reste nécessaire pour limiter la contention WebGL. Le smoke démarre uniquement le serveur preview ; la suite complète garde les serveurs dev et fixture ainsi que les captures et assertions existantes.
 - **Whitespace :** `git diff --check` compare la base PR au commit testé ou l’ancien au nouveau commit d’un push ; création de branche et lancement manuel contrôlent le dernier commit. Le contrôle local de l’arbre utilise toujours `git diff --check`.
 - **Mesures et limites :** smoke local **5/5 en 41,4 s**, après build ; lint, cinq fichiers Node et 16 tests individuels, build et contrôle du diff réussis. Données hébergées fournies : ancien job **13 min 53 s**, Playwright **13 min 8 s** ; aucune nouvelle durée GitHub n’est revendiquée. Dernière suite complète locale : 55/56 puis correction du délai et 8/8 posters ciblés ; la prochaine exécution GitHub complète doit passer avant fusion. La protection de branche et les checks obligatoires restent à vérifier dans GitHub ; `gh` et `actionlint` ne sont pas disponibles ici. Le commentaire non commité qui désactivait Playwright n’avait aucune raison documentée dans l’historique ; la demande actuelle rétablit explicitement le gate. T06, T19, T20, T23 et les décisions d’hébergement restent ouverts selon le suivi ci-dessous.
 
+## Suivi — Phase 02.6 : curseur personnalisé
+
+Branche `light-mode-colors`, non fusionnée. Le pointeur système est remplacé, sur pointeur fin uniquement, par un **caret de terminal** : un bloc plein de 7 × 15 px et une petite puce inversée portant un glyphe ASCII qui nomme ce que fait la cible sous le curseur (`>` lien, `*` saisie/déplacement, `+` zoom avant, `-` zoom arrière). Aucune dépendance, aucun SVG : le bloc est en CSS et les glyphes sont du texte de la fonte mono déjà chargée.
+
+**D’où viennent les états — décision structurante.** La première implémentation lisait `getComputedStyle(...).cursor`, ce qui est **impossible ici** : le `cursor: none` qui masque le pointeur système est précisément ce que le style calculé renvoie. Les états sont donc lus depuis le contrat que les composants interactifs publient déjà — `data-dragging`, `data-hover="open|close"`, `data-draggable`, `aria-roledescription="carousel"`, plus le `cursor` en ligne de TechText et des fiches de la pochette — puis, à défaut, depuis les liens et boutons. L’ordre de la table compte : un glissement actif prime sur l’affordance de survol du même élément. Conséquence assumée : la table de correspondance est le point unique où le module connaît les conventions d’affordance du site.
+
+**Budget de performance :**
+
+- **Aucune boucle.** L’image d’animation n’est planifiée que par `pointermove` et est annulée dès qu’elle a été consommée : pointeur immobile, aucune frame demandée. Un test navigateur le prouve en comptant les écritures de style sur 800 ms d’inactivité (**0 écriture**).
+- Écriture en `transform: translate3d(...)` uniquement, donc aucun recalcul de mise en page, et aucun état React : le composant se rend une seule fois et le moteur écrit dans le DOM.
+- `getComputedStyle` n’est jamais lu pendant un déplacement. Les changements d’état liés au glissement arrivent par un `MutationObserver` limité à deux attributs (`data-dragging`, `data-hover`) — événementiel, pas de scrutation.
+- Le masquage du pointeur natif n’est appliqué qu’**après** le premier positionnement du caret : si le moteur échoue avant, le curseur système reste intact. Le pointeur est masqué par `[data-custom-cursor="on"]` sur `<html>`.
+- Nettoyage complet à la désinscription : sept écouteurs retirés, observateur déconnecté, image d’animation annulée, attribut racine supprimé. Sur `pointerleave`, `blur` et onglet caché, le caret disparaît et l’état revient à `default`.
+
+**Accès et préférences :** le moteur ne s’active que si `(pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)`. Tactile, pointeur grossier et mouvement réduit conservent le curseur système ; un test le vérifie.
+
+**Lisibilité :** le bloc porte un halo de la couleur de fond et la puce est inversée (texte sur fond de texte), ce qui garde le caret lisible sur le crème, sur les aplats bruns des boutons et sur le papier blanc de la pochette — vérifié en capture dans les deux thèmes.
+
+**Validation locale :** `npm run lint` sans erreur ; `npm test` 17/17 ; `npm run build` réussi (164 modules, JS 448,07 kB / 146,57 kB gzip) ; `npm run test:e2e` **68/68 en 4,7 min** ; `npm run test:e2e:smoke` 5/5 ; `git diff --check` réussi. Les cinq tests de `tests/e2e/cursor.spec.js` couvrent le remplacement du pointeur et son positionnement exact, le refus en mouvement réduit, la correspondance des états, l’absence d’écriture au repos, et un vrai glissement de la pochette FAQ qui passe bien en `grabbing`.
+
+**Limites :**
+
+- Masquer le pointeur système ignore les réglages système de taille et de contraste du curseur. C’est le prix d’un curseur personnalisé ; le garde-fou est le respect de `prefers-reduced-motion`, pas un équivalent des préférences de curseur (qui n’ont pas de media query standard).
+- Les états `grab`/`zoom` du carrousel ne sont pas exercés de bout en bout ici : les posters du carrousel dépendent de fontes distantes et le composant ne se monte pas dans cet environnement. La correspondance est couverte par des cibles de test portant les mêmes attributs, et le glissement de la pochette couvre le cas réel.
+- Aucun test Firefox/WebKit : le comportement de `:hover` et des événements pointeur n’y est pas vérifié.
+
+**Fichiers :** `src/components/CustomCursor/CustomCursor.jsx`, `src/components/CustomCursor/useCustomCursor.js`, `src/index.css`, `src/App.jsx`, `playwright.config.js`, `tests/e2e/cursor.spec.js`, `docs/PLAN_AMELIORATIONS.md`.
+
+## Suivi — Phase 02.5 : thème clair prioritaire (palette UCA)
+
+Branche `light-mode-colors`, non fusionnée. Le portfolio passe en **light-mode first** avec la palette UCA fournie : crème `#FDF0D5` et brun profond `#61210F`. Ce lot répond à la demande de thème clair global restée ouverte en Phase 02.4, avec des valeurs fournies au lieu des valeurs provisoires.
+
+**Décisions validées avec l’équipe :**
+
+- **Mode sombre inchangé** : noir + violet conservés tels quels. Les deux modes ne partagent pas la même identité ; c’est un choix explicite, pas un oubli.
+- **Première visite en clair**, sans suivre le système. Le contrôle est un **basculement à deux états** clair/sombre : l’option « Système » a été retirée à la fois de l’interface et du store, pour ne pas laisser de préférence morte. Une valeur `system` enregistrée par l’ancien sélecteur retombe sur `light`, ce qui correspond au défaut clair. L’écouteur de préférence système a été supprimé avec elle.
+- **Six semestres en six nuances de brun** plutôt que six teintes distinctes : la palette ne contient que deux couleurs, et une série monochrome reste lisible et intentionnelle.
+
+**Architecture :** les valeurs claires vivent désormais dans `@theme` et forment le `:root` de base ; le thème sombre est un bloc de surcharge `:root[data-theme="dark"]`. Une page sans attribut `data-theme` s’affiche donc déjà sur palette : le contenu essentiel ne dépend plus du script de bootstrap. Deux jetons ajoutés : `--color-on-primary` (texte posé sur un aplat de marque) et `--color-marker` (graduations de navigation). `public/theme-init.js` résout une préférence absente, invalide ou illisible vers `light` ; `src/lib/theme.js` et `src/lib/useTheme.js` portent les mêmes valeurs de repli. Aucun moteur graphique ni API publique de composant n’est réécrit.
+
+**Contrôle de thème :** un bouton icône de 40 px remplace le `<select>` natif, qui ressemblait à un widget du navigateur à côté de la navigation personnalisée. Le dessin est un développeur devant un ordinateur, et c’est **l’écran qui porte le mode** (soleil en clair, croissant en sombre) : placer le soleil/lune dans l’écran plutôt qu’en second plan dans la scène est ce qui garde la marque lisible à 26 px. Le SVG est écrit à la main, sans dépendance ; le masque du croissant utilise `useId` pour rester unique. Le bouton porte un nom accessible stable (« Thème sombre »), expose son état par `aria-pressed`, annonce l’action par `title` et accepte Entrée/Espace.
+
+**Contraste mesuré (sur crème) :** texte principal 10,74:1 ; secondaire 9,45:1 ; tertiaire 6,00:1 ; nuances de semestre de 5,32:1 à 10,74:1 ; crème sur brun 10,74:1 (bouton et sélection). Toutes les paires de texte dépassent AA.
+
+**Composants :** `SiteHeader` et `LineSidebar` ne portent plus de couleurs littérales (le sombre conserve exactement `#4a4a4a` via le jeton) ; la variante claire de `Folder` abandonne ses fonds violacés et son focus quasi noir pour des valeurs brunes ; les blancs codés en dur du quiz (`text-white`, `border-white/10`, invisibles sur crème) passent aux jetons `bone`. Sont conservés : le fond ASCII, la composition sombre des posters, la structure, les polices, les dimensions et les animations.
+
+**Conservé tel quel :** `#3d8bff` dans `Folder/geometry.js` est un sentinelle de détection de couleur invalide (il ne peint rien) ; la composition sombre des posters reste inchangée et contraste volontairement sur le crème.
+
+**Validation locale :** `npm run lint` sans erreur ; `npm test` **17/17** ; `npm run build` réussi (162 modules, JS 445,65 kB / 145,86 kB gzip) ; `npm run test:e2e` **58/58 en 3,5 min** (production, développement et interactions) ; `npm run test:e2e:smoke` **5/5 en 15,4 s** ; `git diff --check` réussi. Captures inspectées : accueil à 390 et 1440 px dans les deux thèmes, en-tête à 390 et 1440 px (position du bouton vérifiée), plus des vues rapprochées à DPR 2 du hero, de la formation, de la FAQ, des modules, des métiers et du contact. Les styles calculés ont été vérifiés (`--color-iris` `#61210f`, `--color-on-primary` `#fdf0d5`, `--color-marker` `rgba(97,33,15,0.45)`). Le dessin du bouton a été comparé à taille réelle dans trois variantes avant retenu celui livré.
+
+**Limites :**
+
+- **T20 n’est pas clôturé par cette branche.** La palette a été fournie pour ce lot, mais l’usage institutionnel du logo et la charte restent à approuver. Aucune capture d’écran ne vaut validation d’identité visuelle.
+- Le retrait de « Système » est une décision d’interface, pas un oubli : un visiteur dont l’OS est sombre mais qui n’a jamais choisi verra le thème clair, et devra basculer manuellement. Si le suivi automatique redevient souhaité, il faudra le réintroduire dans le store et pas seulement dans le bouton.
+- Une mesure intermédiaire a suggéré que le titre de la section Formation ne se dessinait pas en clair. C’était une course autour du chargement des fontes : le délai avant dimensionnement du canvas est identique dans les deux thèmes (≈1,45 s, mesuré sur deux tours). La dépendance réseau aux fontes reste la limite déjà documentée en T11/T18.
+- Aucun test Firefox/WebKit, aucun profil GPU, aucune comparaison pixel à pixel des animations. T19 (comparaison visuelle historique) garde son statut.
+
+**Verdict : PASSED WITH DOCUMENTED LIMITATIONS.** Le thème clair prioritaire est livré sur la palette UCA demandée, le sombre est préservé, et l’ensemble des contrôles locaux passe. La validation institutionnelle de la palette (T20) reste ouverte.
+
+**Fichiers :** `src/index.css`, `public/theme-init.js`, `src/lib/theme.js`, `src/lib/theme.test.js`, `src/lib/useTheme.js`, `src/components/layout/SiteHeader.jsx`, `src/components/layout/ThemeToggle.jsx` (remplace `ThemeSelector.jsx`), `src/components/LineSidebar.jsx`, `src/components/Folder/presentation.jsx`, `src/components/OrientationQuiz/QuizQuestion.jsx`, `src/components/OrientationQuiz/QuizResult.jsx`, `playwright.config.js`, `tests/e2e/theme.spec.js`, `design.md`, `docs/PLAN_AMELIORATIONS.md`, `docs/PROPOSITIONS_FONCTIONNELLES.md`.
+
 ## Suivi — Phase 02.4 : thèmes globaux
+
+> Constat historique. Les valeurs claires provisoires décrites ci-dessous ont été remplacées par la palette UCA en Phase 02.5, le sélecteur à trois options a été remplacé par un bouton à deux états, et le suivi automatique du système a été retiré avec l’option « Système » : voir la section précédente pour l’état courant. Le socle (bootstrap synchrone, `useSyncExternalStore`, persistance et synchronisation entre onglets) reste celui documenté ici.
 
 L’exigence de thèmes globaux restée ouverte après la vérification 02.3 est implémentée : **clair, sombre et système**, choix conservé dans `localStorage` (`irisi.theme`), restauration au rafraîchissement et après navigation, réaction aux changements système uniquement en mode système. Une valeur absente/invalide revient au système ; si le stockage est refusé, la sélection reste utilisable en mémoire sans promesse de persistance après rechargement. Les événements de stockage synchronisent les onglets.
 
@@ -25,7 +88,9 @@ L’exigence de thèmes globaux restée ouverte après la vérification 02.3 est
 
 **Verdict : PASSED WITH DOCUMENTED LIMITATIONS.** La fonctionnalité de thèmes globaux est livrée avec valeurs claires provisoires ; T20 reste bloqué. La dépendance réseau des anciennes recettes de posters, la recette Chromium seule, le lecteur d’écran/zoom manuel et la comparaison historique T19 restent des limites explicites. Aucun profil GPU ni équivalence pixel à pixel des animations revendiqué. Les sections 02.3 et leur vérification finale ci-dessous sont des constats historiques antérieurs à cette implémentation.
 
-**Modification concurrente préservée :** pendant cette passe, `.github/workflows/quality.yml` a été modifié hors de cette implémentation pour commenter la commande `npm run test:e2e`. Cette modification n’a pas été écrasée ; la CI actuelle n’exécute donc plus les tests navigateur. T07 reste partiel, en attente de décision sur cette étape et de première validation GitHub. Aucun commit, push, merge ou déploiement effectué.
+**Modification concurrente préservée :** pendant cette passe, `.github/workflows/quality.yml` a été modifié hors de cette implémentation pour commenter la commande `npm run test:e2e`. Cette modification n’a pas été écrasée ; la CI n’exécutait donc plus les tests navigateur à ce moment-là. T07 reste partiel, en attente de première validation GitHub. Aucun commit, push, merge ou déploiement effectué.
+
+**Rectification (constatée en Phase 02.6) :** cette étape a depuis été rétablie sous la forme du sous-ensemble rapide `npm run test:e2e:smoke` (commit `2a97a27`). La CI exécute donc bien des tests navigateur ; la phrase ci-dessus décrit l’état de la Phase 02.4, pas l’état courant.
 
 **Fichiers Phase 02.4 (26, hors modification concurrente du workflow) :** `index.html`, `public/theme-init.js`, `src/lib/useTheme.js`, `src/lib/theme.test.js`, `src/App.jsx`, `src/index.css`, `src/components/layout/ThemeSelector.jsx`, `src/components/layout/SiteHeader.jsx`, `src/components/layout/SiteFooter.jsx`, `src/components/TechHeading.jsx`, `src/components/ScrollStack/ScrollStackItem.jsx`, `src/components/FlexCarousel/CarouselFallback.jsx`, `src/pages/ModulePage.jsx`, `src/sections/HeroSection.jsx`, `src/sections/AdmissionSection.jsx`, `src/sections/CareersSection.jsx`, `src/sections/ContactSection.jsx`, `src/sections/FaqSection.jsx`, `src/sections/FormationSection.jsx`, `src/sections/ModulesSection.jsx`, `src/sections/ModulesSection/useModulePosters.js`, `playwright.config.js`, `tests/e2e/theme.spec.js`, `tests/e2e/phase02.spec.js`, `docs/PLAN_AMELIORATIONS.md`, `docs/PROPOSITIONS_FONCTIONNELLES.md`.
 
@@ -206,13 +271,13 @@ Conserver structure, dimensions, espacements, typographie et animations ; prépa
 | P0 | T04 — Prévoir les secours WebGL et posters | D2 | Terminé — pannes/attente et secours WebGL validés en dev et production |
 | P0 | T05 — Corriger navigation mobile et débordements FAQ | D4 | Terminé — centrage, focus, captures et bornes vérifiés à 320/390/768/1440 px en dev et production |
 | P0 | T06 — Valider contenus et référent éditorial | D3 | Bloqué — confirmation éditoriale |
-| P0 | T07 — Ajouter qualité, tests critiques et CI | D4 + D1 | Partiel — workflow présent ; étape Playwright commentée par modification concurrente en 02.4 ; exécution GitHub non vérifiée |
+| P0 | T07 — Ajouter qualité, tests critiques et CI | D4 + D1 | Partiel — workflow présent et smoke navigateur exécuté en CI (`test:e2e:smoke`) ; première exécution GitHub et protection de branche non vérifiées |
 | P1 | T08 — Alléger App ; extraire layout et sections | D1 | Terminé — build |
 | P1 | T09 — Unifier données et destinations | D3 + D1 | Terminé — assertions ciblées |
 | P1 | T19 — Centraliser les tokens sans recoloration | D2 | Implémenté — comparaison visuelle requise |
 | P1 | T10 — Différer les moteurs secondaires | D2 | Différé — volet performance exclu de 02.3 |
 | P1 | T11 — Stabiliser génération et cache des posters | D2 | Partiel — génération/cache existants ; validation performance différée, pannes fonctionnelles couvertes par T04 |
-| P1 | T20 — Appliquer la palette validée | D2 + D4 | Bloqué — palette/logo à approuver |
+| P1 | T20 — Appliquer la palette validée | D2 + D4 | Partiel — palette UCA (FDF0D5/61210F) appliquée au thème clair en Phase 02.5 ; approbation institutionnelle, logo et variante sombre toujours à valider |
 | P1 | T21 — Optimiser animations et portée du scroll | D2 | Différé — profilage ; mouvement réduit fonctionnel traité par T23 |
 | P1 | T23 — Compléter alternatives HTML et accessibilité | D4 | Partiel — liens HTML, évitement, focus et mouvement réduit réactif ; lecteur d’écran/zoom et contrôle pause restent ouverts |
 | P1 | T12 — Pré-rendre puis hydrater les pages publiques | D1 | Bloqué — stratégie de pré-rendu/hébergement ; hors périmètre 02.3 |

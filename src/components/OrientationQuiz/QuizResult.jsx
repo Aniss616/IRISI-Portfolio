@@ -11,7 +11,7 @@ export default function QuizResult({ result, profiles, onReset }) {
       <p className="eyebrow mt-10 text-ash">Modules à prioriser</p>
       <ul className="mt-4 max-w-[460px]">
         {profile.modules.map(module => (
-          <li key={module} className="flex gap-2 border-t border-white/10 py-3 text-[15px] font-extralight text-mist">
+          <li key={module} className="flex gap-2 border-t border-bone/10 py-3 text-[15px] font-extralight text-mist">
             <span aria-hidden="true" className="text-iris">
               &gt;
             </span>

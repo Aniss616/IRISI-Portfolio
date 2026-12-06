@@ -7,9 +7,9 @@ export const THEMES = {
     '--folder-focus': '#ffffff'
   },
   light: {
-    '--folder-ground': 'rgba(24, 22, 40, 0.16)',
-    '--folder-ground-soft': 'rgba(24, 22, 40, 0.1)',
-    '--folder-focus': '#18181b'
+    '--folder-ground': 'rgba(97, 33, 15, 0.16)',
+    '--folder-ground-soft': 'rgba(97, 33, 15, 0.1)',
+    '--folder-focus': '#61210f'
   }
 };
 

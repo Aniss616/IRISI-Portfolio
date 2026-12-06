@@ -10,9 +10,10 @@ const clamp01 = value => Math.min(1, Math.max(0, value));
 
 const LineSidebar = ({
   items = [],
-  accentColor = "#A855F7",
-  textColor = "#c4c4c4",
-  markerColor = "#6c6c6c",
+  // Token defaults keep the component on-palette in either theme.
+  accentColor = "var(--color-text-primary)",
+  textColor = "var(--color-text-secondary)",
+  markerColor = "var(--color-marker)",
   showIndex = true,
   showMarker = true,
   proximityRadius = 100,

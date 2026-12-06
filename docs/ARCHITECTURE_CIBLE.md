@@ -14,26 +14,27 @@ src/
 ├── index.css                      # tokens et styles partagés
 ├── entry-server.jsx               # cible : rendu à la compilation
 ├── pages/
-│   ├── HomePage.jsx               # cible : composition de l’accueil
-│   ├── ModulePage.jsx             # existant, conservé
-│   └── NotFoundPage.jsx           # cible : route introuvable
+│   ├── HomePage.jsx               # composition de l’accueil
+│   ├── ModulePage.jsx
+│   └── NotFoundPage.jsx           # route introuvable
 ├── components/
-│   ├── layout/                    # cible : SiteHeader.jsx et SiteFooter.jsx
+│   ├── layout/                    # SiteHeader.jsx, SiteFooter.jsx, ThemeToggle.jsx
+│   ├── CustomCursor/              # CustomCursor.jsx + useCustomCursor.js (moteur du curseur)
 │   ├── SectionHeading.jsx
 │   ├── TechHeading.jsx
-│   ├── TechText.jsx
-│   ├── GradientASCII.jsx
-│   ├── FlexCarousel.jsx
-│   ├── Folder.jsx
-│   ├── ScrollStack.jsx
 │   ├── LineSidebar.jsx
-│   ├── OrientationQuiz.jsx        # existant, à intégrer
+│   ├── TechText/                  # hôte, layout des glyphes, dessin, utilitaires
+│   ├── GradientASCII/             # hôte, moteur, shaders, WebGL
+│   ├── FlexCarousel/              # hôte, moteur, interactions, rendu, shaders
+│   ├── Folder/                    # hôte, moteur, animation, géométrie, rendu
+│   ├── ScrollStack/               # vue, hook, utilitaires
+│   ├── OrientationQuiz/           # existant, à intégrer
 │   └── VisualErrorBoundary.jsx    # cible : isoler les erreurs graphiques
-├── sections/                      # cible : extractions depuis App
+├── sections/                      # sections fonctionnelles de l’accueil
 │   ├── HeroSection.jsx
 │   ├── OverviewSection.jsx
 │   ├── FormationSection.jsx       # garde SemesterStack localement
-│   ├── ModulesSection.jsx         # déplacement du composant existant
+│   ├── ModulesSection.jsx         # carrousel, secours et liens canoniques
 │   ├── CareersSection.jsx
 │   ├── FaqSection.jsx
 │   ├── AdmissionSection.jsx
@@ -41,15 +42,20 @@ src/
 ├── data/
 │   ├── modules.js                 # catalogue canonique
 │   ├── program.js                 # semestres, métiers, admission et FAQ
-│   └── site.js                    # cible : navigation et coordonnées
+│   └── site.js                    # navigation et coordonnées
 └── lib/
     ├── poster.js                  # génération et cache des posters
-    └── theme.js                   # cible : tokens résolus pour les moteurs
+    ├── theme.js                   # tokens résolus pour les moteurs
+    └── useTheme.js                # abonnement au store de thème
+tests/
+└── e2e/                           # Playwright : site, thème, curseur, phase 02, interactions
 scripts/
 └── prerender.mjs                  # cible : génération des pages publiques
 ```
 
 Créer les nouvelles pages et données de projets, orientation ou diplômés uniquement lors de leur réalisation. Ne pas ajouter de fichiers ou répertoires vides.
+
+Depuis la Phase 01, les moteurs visuels sont découpés en dossiers colocalisés : `TechText.jsx`, `GradientASCII.jsx`, `FlexCarousel.jsx`, `Folder.jsx`, `ScrollStack.jsx` et `OrientationQuiz.jsx` restent à la racine de `components/` comme enveloppes de compatibilité, tandis que les sous-modules (hôte, moteur, interactions, rendu, shaders, tests purs) vivent dans le dossier homonyme.
 
 ## Responsabilités et réutilisation
 
@@ -83,7 +89,7 @@ Créer les nouvelles pages et données de projets, orientation ou diplômés uni
 - D1 coordonne architecture/routage ; D2 les moteurs/performance ; D3 les données/contenus ; D4 le responsive/accessibilité/qualité. Tous testent et relisent.
 - Branches courtes, Conventional Commits et PR ciblées, relues par une autre personne. Séparer extraction, palette et nouvelle fonctionnalité.
 - Extraire d’abord les sections ; annoncer un intégrateur temporaire pour `App.jsx` et `index.css` afin d’éviter quatre modifications concurrentes.
-- Prévoir ESLint, Prettier, Playwright et GitHub Actions après validation. Vitest/React Testing Library seulement pour des comportements ou règles qui justifient des tests ciblés.
+- ESLint, Playwright et GitHub Actions sont en place (`eslint.config.js`, `playwright.config.js`, `.github/workflows/quality.yml`) ; les tests Node restent colocalisés et les tests navigateur dans `tests/e2e/`. Prettier n’est pas installé. Ajouter Vitest ou React Testing Library seulement pour des comportements ou règles qui justifient des tests ciblés.
 - Vérifier le build, les parcours critiques et les captures avant fusion. Ne pas installer d’outil sans besoin précis.
 
 Les [fonctionnalités](PROPOSITIONS_FONCTIONNELLES.md) définissent le périmètre ; le [plan](PLAN_AMELIORATIONS.md) porte les tâches et la migration de palette.

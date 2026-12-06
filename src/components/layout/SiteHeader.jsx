@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import LineSidebar from "../LineSidebar.jsx";
-import ThemeSelector from './ThemeSelector.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 import { NAV_ITEMS } from "../../data/site.js";
 import { navigate, NAVIGATE_EVENT, linkProps } from "../../router.js";
 
@@ -79,7 +79,7 @@ function LineNav({ internal }) {
       itemPadding={8}
       accentColor="var(--color-text-primary)"
       textColor="var(--color-text-secondary)"
-      markerColor="#4a4a4a"
+      markerColor="var(--color-marker)"
       showIndex
       showMarker
       proximityRadius={70}
@@ -124,7 +124,7 @@ export default function SiteHeader({ internal = false }) {
             })}
           </ul>
         </nav>
-        <ThemeSelector />
+        <ThemeToggle />
       </div>
     </header>
   );

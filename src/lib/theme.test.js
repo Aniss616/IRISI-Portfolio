@@ -4,12 +4,10 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
 const source = readFileSync(new URL('../../public/theme-init.js', import.meta.url), 'utf8');
-function boot({ saved = null, dark = false, blocked = false } = {}) {
+function boot({ saved = null, blocked = false } = {}) {
   const events = {};
-  const media = { matches: dark, addEventListener: (name, listener) => { events[name] = listener; } };
   const root = { dataset: {}, style: {} };
   const window = {
-    matchMedia: () => media,
     localStorage: {
       getItem: () => { if (blocked) throw new Error('Denied'); return saved; },
       setItem: (key, value) => { if (blocked) throw new Error('Denied'); saved = value; }
@@ -18,46 +16,55 @@ function boot({ saved = null, dark = false, blocked = false } = {}) {
   };
   const context = { window, document: { documentElement: root } };
   runInNewContext(source, context);
-  return { store: window.irisiTheme, root, events, media, context, saved: () => saved };
+  return { store: window.irisiTheme, root, events, context, saved: () => saved };
 }
 
-test('initial theme honors light/dark saved choices before UI mount', () => {
+test('initial theme honors saved choices before UI mount', () => {
   for (const saved of ['light', 'dark']) {
-    const { root, store } = boot({ saved, dark: saved === 'light' });
+    const { root, store } = boot({ saved });
     assert.equal(root.dataset.theme, saved);
     assert.equal(root.style.colorScheme, saved);
     assert.equal(store.getSnapshot().preference, saved);
+    assert.equal(store.getSnapshot().resolved, saved);
   }
 });
 
-test('missing and invalid preferences follow the system and its changes', () => {
-  for (const saved of [null, 'invalid', 'LIGHT', '{}']) {
-    const { store, media, events } = boot({ saved, dark: true });
-    assert.equal(store.getSnapshot().preference, 'system');
-    assert.equal(store.getSnapshot().resolved, 'dark');
-    media.matches = false;
-    events.change();
+test('an absent, invalid or legacy preference resolves to light', () => {
+  // 'system' is the value written by the former three-way selector.
+  for (const saved of [null, 'invalid', 'LIGHT', '{}', 'system']) {
+    const { store, root } = boot({ saved });
+    assert.equal(store.getSnapshot().preference, 'light');
     assert.equal(store.getSnapshot().resolved, 'light');
+    assert.equal(root.dataset.theme, 'light');
   }
 });
 
-test('explicit selection persists, survives reload and ignores system changes', () => {
+test('selection persists, survives reload and drives the document', () => {
   const fixture = boot();
+  assert.equal(fixture.store.getSnapshot().preference, 'light');
   fixture.store.setPreference('dark');
   assert.equal(fixture.saved(), 'dark');
-  fixture.events.change();
-  assert.equal(fixture.store.getSnapshot().resolved, 'dark');
+  assert.equal(fixture.root.dataset.theme, 'dark');
+  assert.equal(fixture.root.style.colorScheme, 'dark');
   assert.equal(boot({ saved: fixture.saved() }).root.dataset.theme, 'dark');
-  fixture.store.setPreference('system');
+  fixture.store.setPreference('light');
   assert.equal(fixture.root.dataset.theme, 'light');
+});
+
+test('values outside the two states collapse to light', () => {
+  const { store, root } = boot({ saved: 'dark' });
+  store.setPreference('system');
+  assert.equal(store.getSnapshot().preference, 'light');
+  assert.equal(root.dataset.theme, 'light');
 });
 
 test('storage denial preserves in-memory functionality', () => {
   const { store, root } = boot({ blocked: true });
+  assert.equal(store.getSnapshot().preference, 'light');
   store.setPreference('dark');
   assert.equal(root.dataset.theme, 'dark');
   store.setPreference('invalid');
-  assert.equal(store.getSnapshot().preference, 'system');
+  assert.equal(store.getSnapshot().preference, 'light');
 });
 
 test('subscriptions clean up, initialization is idempotent and storage events synchronize', () => {

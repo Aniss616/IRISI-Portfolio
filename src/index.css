@@ -1,24 +1,30 @@
 @import "tailwindcss";
 
-/* Semantic tokens retain the current palette for UI and graphics engines. */
+/* Light-first semantic tokens: the UCA palette (cream FDF0D5 / deep brown 61210F)
+   is the default theme, and every value below is the light one. The dark theme
+   only overrides colours in the `:root[data-theme="dark"]` block further down.
+   Contrast on cream: text-primary 10.7:1, secondary 9.4:1, tertiary 6.0:1. */
 @theme {
-  --color-background: #000000;
-  --color-surface: #000000;
-  --color-brand-primary: #8052ff;
-  --color-brand-primary-hover: #6d3ff2;
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #9a9a9a;
-  --color-text-tertiary: #bdbdbd;
-  --color-border: rgba(255, 255, 255, 0.1);
-  --color-focus: #8052ff;
-  --color-accent-warm: #ffb829;
-  --color-accent-secondary: #15846e;
-  --color-semester-1: #8052ff;
-  --color-semester-2: #15846e;
-  --color-semester-3: #ffb829;
-  --color-semester-4: #6f8dff;
-  --color-semester-5: #2fae8c;
-  --color-semester-6: #a06bff;
+  --color-background: #fdf0d5;
+  --color-surface: #fdf0d5;
+  --color-brand-primary: #61210f;
+  --color-brand-primary-hover: #4a180a;
+  --color-text-primary: #61210f;
+  --color-text-secondary: #6b2a16;
+  --color-text-tertiary: #8a4a2e;
+  --color-border: rgba(97, 33, 15, 0.18);
+  --color-focus: #61210f;
+  /* Text/icon colour drawn on top of brand-primary fills. */
+  --color-on-primary: #fdf0d5;
+  --color-accent-warm: #7b3019;
+  /* Decorative backdrop tone; kept light so the ASCII field stays subtle. */
+  --color-accent-secondary: #a97a55;
+  --color-semester-1: #61210f;
+  --color-semester-2: #6e2814;
+  --color-semester-3: #7b3019;
+  --color-semester-4: #88381e;
+  --color-semester-5: #954023;
+  --color-semester-6: #a24828;
 
   /* Keep current utility names while mapping them to semantic tokens. */
   --color-void: var(--color-background);
@@ -37,34 +43,47 @@
   --radius-pill: 9999px;
 }
 
+/* Light theme helper tokens. No `data-theme` attribute means light, so the
+   page still renders on palette when the bootstrap script never runs. */
 :root {
+  color-scheme: light;
+  --color-accent-ink: #7b3019;
+  --color-stack-surface: #fdf0d5;
+  --color-stack-shadow: 0 0 0 1px rgb(97 33 15 / 0.14), 0 -12px 40px -16px rgb(97 33 15 / 0.1), 0 24px 48px -24px rgb(97 33 15 / 0.16);
+  --color-stack-dim: #fdf0d5;
+  --color-ghost-border: rgba(97, 33, 15, 0.3);
+  --color-ghost-border-hover: rgba(97, 33, 15, 0.85);
+  --color-marker: rgba(97, 33, 15, 0.45);
+}
+
+/* Dark theme keeps the original black + violet identity. */
+:root[data-theme="dark"] {
   color-scheme: dark;
+  --color-background: #000000;
+  --color-surface: #000000;
+  --color-brand-primary: #8052ff;
+  --color-brand-primary-hover: #6d3ff2;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #9a9a9a;
+  --color-text-tertiary: #bdbdbd;
+  --color-border: rgba(255, 255, 255, 0.1);
+  --color-focus: #8052ff;
+  --color-on-primary: #ffffff;
+  --color-accent-warm: #ffb829;
+  --color-accent-secondary: #15846e;
+  --color-semester-1: #8052ff;
+  --color-semester-2: #15846e;
+  --color-semester-3: #ffb829;
+  --color-semester-4: #6f8dff;
+  --color-semester-5: #2fae8c;
+  --color-semester-6: #a06bff;
   --color-accent-ink: #ffb829;
   --color-stack-surface: #1b1b1f;
   --color-stack-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 -12px 40px -16px rgb(0 0 0 / 0.6), 0 24px 48px -24px rgb(0 0 0 / 0.7);
   --color-stack-dim: #000000;
   --color-ghost-border: rgba(255, 255, 255, 0.18);
   --color-ghost-border-hover: rgba(255, 255, 255, 0.8);
-}
-
-/* Provisional reading theme; institutional palette/logo approval remains T20. */
-:root[data-theme="light"] {
-  --color-background: #ffffff;
-  --color-surface: #ffffff;
-  --color-text-primary: #18181b;
-  --color-text-secondary: #525252;
-  --color-text-tertiary: #525252;
-  --color-border: rgba(24, 24, 27, 0.18);
-  --color-accent-ink: #855400;
-  --color-stack-surface: #ffffff;
-  --color-stack-shadow: 0 0 0 1px rgb(24 24 27 / 0.18), 0 -12px 40px -16px rgb(0 0 0 / 0.08), 0 24px 48px -24px rgb(0 0 0 / 0.12);
-  --color-stack-dim: #ffffff;
-  --color-ghost-border: rgba(24, 24, 27, 0.35);
-  --color-ghost-border-hover: rgba(24, 24, 27, 0.8);
-  --color-semester-3: #855400;
-  --color-semester-4: #3854b3;
-  --color-semester-5: #18745c;
-  --color-semester-6: #7542b0;
+  --color-marker: #4a4a4a;
 }
 
 @layer base {
@@ -90,7 +109,7 @@
 
   ::selection {
     background: var(--color-iris);
-    color: #fff;
+    color: var(--color-on-primary);
   }
 
   summary {
@@ -99,6 +118,14 @@
   }
   summary::-webkit-details-marker {
     display: none;
+  }
+
+  /* Custom cursor: the native pointer is hidden only while the caret layer is
+     placed (see useCustomCursor). `!important` because the components express
+     drag/zoom through real cursor utilities that must not fight this rule. */
+  [data-custom-cursor="on"],
+  [data-custom-cursor="on"] * {
+    cursor: none !important;
   }
 }
 
@@ -148,13 +175,13 @@
     }
   }
 
-  /* One violet pill per view — the only filled action */
+  /* One filled action per view, dressed in the brand fill. */
   .pill {
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
     background: var(--color-iris);
-    color: #fff;
+    color: var(--color-on-primary);
     border-radius: 9999px;
     padding: 0.9rem 1.45rem;
     font-family: var(--font-mono);
@@ -221,23 +248,86 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .theme-selector {
+  .theme-toggle {
     position: absolute;
     right: 24px;
-    top: 56px;
-    height: 28px;
-    max-width: 100px;
+    top: 52px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
     background: var(--color-background);
     border: 1px solid var(--color-ghost-border);
-    border-radius: 6px;
-    padding: 2px 4px;
+    border-radius: 10px;
+    color: var(--color-text-secondary);
     cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
   }
-  .theme-selector:focus-visible {
+  .theme-toggle:hover {
+    color: var(--color-text-primary);
+    border-color: var(--color-ghost-border-hover);
+  }
+  .theme-toggle:focus-visible {
     outline: 2px solid var(--color-focus);
     outline-offset: 3px;
   }
   @media (min-width: 1280px) {
-    .theme-selector { top: 22px; }
+    .theme-toggle { top: 18px; }
+  }
+
+  /* Terminal caret cursor */
+  .cursor-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+  .cursor-layer[data-visible="true"] { opacity: 1; }
+
+  .cursor-block {
+    display: block;
+    width: 7px;
+    height: 15px;
+    border-radius: 1px;
+    background: var(--color-text-primary);
+    /* Halo in the page colour keeps the caret legible over posters and paper. */
+    box-shadow: 0 0 0 1px var(--color-background);
+    transform: translate(-50%, -50%);
+    transition: height 0.12s ease, opacity 0.12s ease;
+  }
+
+  .cursor-hint {
+    display: none;
+    position: absolute;
+    left: 12px;
+    top: 0;
+    padding: 1px 2px;
+    border-radius: 1px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1;
+    /* Inverse chip: readable over cream pages, brown pills and dark posters. */
+    color: var(--color-background);
+    background: var(--color-text-primary);
+    box-shadow: 0 0 0 1px var(--color-background);
+    transform: translateY(-50%);
+  }
+  .cursor-layer:not([data-state="default"]) .cursor-hint { display: inline-block; }
+
+  .cursor-layer[data-state="link"] .cursor-hint::before { content: '>'; }
+  .cursor-layer[data-state="grab"] .cursor-hint::before { content: '*'; }
+  .cursor-layer[data-state="grabbing"] .cursor-hint::before { content: '*'; }
+  .cursor-layer[data-state="zoom-in"] .cursor-hint::before { content: '+'; }
+  .cursor-layer[data-state="zoom-out"] .cursor-hint::before { content: '-'; }
+
+  .cursor-layer[data-state="link"] .cursor-block { height: 17px; }
+  .cursor-layer[data-state="grabbing"] .cursor-block { opacity: 0.55; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-layer,
+    .cursor-block { transition: none; }
   }
 }
