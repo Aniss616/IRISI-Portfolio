@@ -9,6 +9,34 @@
 - **Whitespace :** `git diff --check` compare la base PR au commit testé ou l’ancien au nouveau commit d’un push ; création de branche et lancement manuel contrôlent le dernier commit. Le contrôle local de l’arbre utilise toujours `git diff --check`.
 - **Mesures et limites :** smoke local **5/5 en 41,4 s**, après build ; lint, cinq fichiers Node et 16 tests individuels, build et contrôle du diff réussis. Données hébergées fournies : ancien job **13 min 53 s**, Playwright **13 min 8 s** ; aucune nouvelle durée GitHub n’est revendiquée. Dernière suite complète locale : 55/56 puis correction du délai et 8/8 posters ciblés ; la prochaine exécution GitHub complète doit passer avant fusion. La protection de branche et les checks obligatoires restent à vérifier dans GitHub ; `gh` et `actionlint` ne sont pas disponibles ici. Le commentaire non commité qui désactivait Playwright n’avait aucune raison documentée dans l’historique ; la demande actuelle rétablit explicitement le gate. T06, T19, T20, T23 et les décisions d’hébergement restent ouverts selon le suivi ci-dessous.
 
+## Suivi — Phase 02.6 : curseur personnalisé
+
+Branche `light-mode-colors`, non fusionnée. Le pointeur système est remplacé, sur pointeur fin uniquement, par un **caret de terminal** : un bloc plein de 7 × 15 px et une petite puce inversée portant un glyphe ASCII qui nomme ce que fait la cible sous le curseur (`>` lien, `*` saisie/déplacement, `+` zoom avant, `-` zoom arrière). Aucune dépendance, aucun SVG : le bloc est en CSS et les glyphes sont du texte de la fonte mono déjà chargée.
+
+**D’où viennent les états — décision structurante.** La première implémentation lisait `getComputedStyle(...).cursor`, ce qui est **impossible ici** : le `cursor: none` qui masque le pointeur système est précisément ce que le style calculé renvoie. Les états sont donc lus depuis le contrat que les composants interactifs publient déjà — `data-dragging`, `data-hover="open|close"`, `data-draggable`, `aria-roledescription="carousel"`, plus le `cursor` en ligne de TechText et des fiches de la pochette — puis, à défaut, depuis les liens et boutons. L’ordre de la table compte : un glissement actif prime sur l’affordance de survol du même élément. Conséquence assumée : la table de correspondance est le point unique où le module connaît les conventions d’affordance du site.
+
+**Budget de performance :**
+
+- **Aucune boucle.** L’image d’animation n’est planifiée que par `pointermove` et est annulée dès qu’elle a été consommée : pointeur immobile, aucune frame demandée. Un test navigateur le prouve en comptant les écritures de style sur 800 ms d’inactivité (**0 écriture**).
+- Écriture en `transform: translate3d(...)` uniquement, donc aucun recalcul de mise en page, et aucun état React : le composant se rend une seule fois et le moteur écrit dans le DOM.
+- `getComputedStyle` n’est jamais lu pendant un déplacement. Les changements d’état liés au glissement arrivent par un `MutationObserver` limité à deux attributs (`data-dragging`, `data-hover`) — événementiel, pas de scrutation.
+- Le masquage du pointeur natif n’est appliqué qu’**après** le premier positionnement du caret : si le moteur échoue avant, le curseur système reste intact. Le pointeur est masqué par `[data-custom-cursor="on"]` sur `<html>`.
+- Nettoyage complet à la désinscription : sept écouteurs retirés, observateur déconnecté, image d’animation annulée, attribut racine supprimé. Sur `pointerleave`, `blur` et onglet caché, le caret disparaît et l’état revient à `default`.
+
+**Accès et préférences :** le moteur ne s’active que si `(pointer: fine) and (hover: hover) and (prefers-reduced-motion: no-preference)`. Tactile, pointeur grossier et mouvement réduit conservent le curseur système ; un test le vérifie.
+
+**Lisibilité :** le bloc porte un halo de la couleur de fond et la puce est inversée (texte sur fond de texte), ce qui garde le caret lisible sur le crème, sur les aplats bruns des boutons et sur le papier blanc de la pochette — vérifié en capture dans les deux thèmes.
+
+**Validation locale :** `npm run lint` sans erreur ; `npm test` 17/17 ; `npm run build` réussi (164 modules, JS 448,07 kB / 146,57 kB gzip) ; `npm run test:e2e` **68/68 en 4,7 min** ; `npm run test:e2e:smoke` 5/5 ; `git diff --check` réussi. Les cinq tests de `tests/e2e/cursor.spec.js` couvrent le remplacement du pointeur et son positionnement exact, le refus en mouvement réduit, la correspondance des états, l’absence d’écriture au repos, et un vrai glissement de la pochette FAQ qui passe bien en `grabbing`.
+
+**Limites :**
+
+- Masquer le pointeur système ignore les réglages système de taille et de contraste du curseur. C’est le prix d’un curseur personnalisé ; le garde-fou est le respect de `prefers-reduced-motion`, pas un équivalent des préférences de curseur (qui n’ont pas de media query standard).
+- Les états `grab`/`zoom` du carrousel ne sont pas exercés de bout en bout ici : les posters du carrousel dépendent de fontes distantes et le composant ne se monte pas dans cet environnement. La correspondance est couverte par des cibles de test portant les mêmes attributs, et le glissement de la pochette couvre le cas réel.
+- Aucun test Firefox/WebKit : le comportement de `:hover` et des événements pointeur n’y est pas vérifié.
+
+**Fichiers :** `src/components/CustomCursor/CustomCursor.jsx`, `src/components/CustomCursor/useCustomCursor.js`, `src/index.css`, `src/App.jsx`, `playwright.config.js`, `tests/e2e/cursor.spec.js`, `docs/PLAN_AMELIORATIONS.md`.
+
 ## Suivi — Phase 02.5 : thème clair prioritaire (palette UCA)
 
 Branche `light-mode-colors`, non fusionnée. Le portfolio passe en **light-mode first** avec la palette UCA fournie : crème `#FDF0D5` et brun profond `#61210F`. Ce lot répond à la demande de thème clair global restée ouverte en Phase 02.4, avec des valeurs fournies au lieu des valeurs provisoires.

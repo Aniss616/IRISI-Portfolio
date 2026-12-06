@@ -5,6 +5,7 @@ import HomePage from "./pages/HomePage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 import SiteFooter from "./components/layout/SiteFooter.jsx";
 import SiteHeader from "./components/layout/SiteHeader.jsx";
+import CustomCursor from "./components/CustomCursor/CustomCursor.jsx";
 import { findModule } from "./data/modules.js";
 import { getHashTarget, resolveRoute, useLocation } from "./router.js";
 import { useTheme } from "./lib/useTheme.js";
@@ -112,6 +113,7 @@ export default function App() {
       </main>
 
       <SiteFooter internal={!isHome} />
+      <CustomCursor />
     </>
   );
 }

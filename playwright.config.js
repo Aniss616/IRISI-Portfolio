@@ -47,12 +47,12 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium-production',
-      testMatch: ['**/site.spec.js', '**/black-screen.spec.js', '**/phase02.spec.js', '**/theme.spec.js'],
+      testMatch: ['**/site.spec.js', '**/black-screen.spec.js', '**/phase02.spec.js', '**/theme.spec.js', '**/cursor.spec.js'],
       use: { ...devices['Desktop Chrome'], baseURL: previewUrl }
     },
     {
       name: 'chromium-development',
-      testMatch: ['**/black-screen.spec.js', '**/phase02.spec.js', '**/theme.spec.js'],
+      testMatch: ['**/black-screen.spec.js', '**/phase02.spec.js', '**/theme.spec.js', '**/cursor.spec.js'],
       use: { ...devices['Desktop Chrome'], baseURL: developmentUrl }
     },
     {

@@ -119,6 +119,14 @@
   summary::-webkit-details-marker {
     display: none;
   }
+
+  /* Custom cursor: the native pointer is hidden only while the caret layer is
+     placed (see useCustomCursor). `!important` because the components express
+     drag/zoom through real cursor utilities that must not fight this rule. */
+  [data-custom-cursor="on"],
+  [data-custom-cursor="on"] * {
+    cursor: none !important;
+  }
 }
 
 @layer components {
@@ -265,5 +273,61 @@
   }
   @media (min-width: 1280px) {
     .theme-toggle { top: 18px; }
+  }
+
+  /* Terminal caret cursor */
+  .cursor-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+  .cursor-layer[data-visible="true"] { opacity: 1; }
+
+  .cursor-block {
+    display: block;
+    width: 7px;
+    height: 15px;
+    border-radius: 1px;
+    background: var(--color-text-primary);
+    /* Halo in the page colour keeps the caret legible over posters and paper. */
+    box-shadow: 0 0 0 1px var(--color-background);
+    transform: translate(-50%, -50%);
+    transition: height 0.12s ease, opacity 0.12s ease;
+  }
+
+  .cursor-hint {
+    display: none;
+    position: absolute;
+    left: 12px;
+    top: 0;
+    padding: 1px 2px;
+    border-radius: 1px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1;
+    /* Inverse chip: readable over cream pages, brown pills and dark posters. */
+    color: var(--color-background);
+    background: var(--color-text-primary);
+    box-shadow: 0 0 0 1px var(--color-background);
+    transform: translateY(-50%);
+  }
+  .cursor-layer:not([data-state="default"]) .cursor-hint { display: inline-block; }
+
+  .cursor-layer[data-state="link"] .cursor-hint::before { content: '>'; }
+  .cursor-layer[data-state="grab"] .cursor-hint::before { content: '*'; }
+  .cursor-layer[data-state="grabbing"] .cursor-hint::before { content: '*'; }
+  .cursor-layer[data-state="zoom-in"] .cursor-hint::before { content: '+'; }
+  .cursor-layer[data-state="zoom-out"] .cursor-hint::before { content: '-'; }
+
+  .cursor-layer[data-state="link"] .cursor-block { height: 17px; }
+  .cursor-layer[data-state="grabbing"] .cursor-block { opacity: 0.55; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor-layer,
+    .cursor-block { transition: none; }
   }
 }
