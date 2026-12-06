@@ -1,13 +1,23 @@
 # Your workplace has the answer. Just ask Dala for it. — Style Reference
 > constellation floating on black velvet
 
-**Theme:** dark
+**Theme:** light-first (cream/brown), with the original dark theme kept as an option
 
 Source measurements are normalized; roles and recommendations are interpreted. Font summary lists are independent, not paired by position. HTML examples are reconstructions, not source components.
 
 Dala operates as a dark-stage environment where black voids meet a single vivid violet accent, punctuated by amber sparks. Typography is monolithic and weightless — PPNeueMontreal at weight 400 dominates every heading at outsized scales (78–113px) with aggressive negative tracking, so headlines feel sculptural rather than informational. The visual centerpiece is a constellation of tiny multicolored triangular particles forming an organic brain shape, which acts as the brand's signature gesture: knowledge visualized as distributed intelligence rather than hierarchical data. Layout follows a spacious two-column rhythm — oversized left-aligned headlines paired with generous body copy, floating on pure black with no panels, borders, or cards. Components are intentionally reduced to their most essential form: one violet pill button, ghost text links, and large-format text blocks.
 
 ## Tokens — Colors
+
+> **Implemented palette (light-first).** The site now ships the UCA palette first:
+> cream `#fdf0d5` canvas with deep brown `#61210f` ink (10.7:1), and a cream/brown
+> dark counterpart is *not* used — the dark theme keeps the black + violet identity
+> described below. Light is the base `:root`; dark overrides it under
+> `:root[data-theme="dark"]`. See `src/index.css` for the source of truth and
+> `docs/PLAN_AMELIORATIONS.md` (Phase 02.5) for the decisions and validation.
+>
+> The table below documents the **original dark reference** this portfolio was
+> built from. It is kept for provenance, not as the current implementation.
 
 | Name | Value | Token | Role |
 |------|-------|-------|------|

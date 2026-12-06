@@ -19,7 +19,7 @@ Présenter la filière IRISI, sa formation et ses débouchés dans une plateform
 | Fonctionnalité | Valeur ajoutée | Priorité | État |
 |---|---|---|---|
 | Accueil animé et présentation de la filière | Expliquer l’identité et les objectifs de la formation | MVP | Existant |
-| Thèmes clair et sombre | S’adapter aux préférences de lecture et au confort visuel | MVP | Implémenté en Phase 02.4 : clair/sombre/système, sélection persistée, restauration avant rendu, suivi du système et routes cohérentes. Valeurs de lecture claires provisoires ; palette institutionnelle T20 toujours bloquée |
+| Thème clair prioritaire et mode sombre | S’adapter aux préférences de lecture et au confort visuel | MVP | Implémenté en Phase 02.5 (`light-mode-colors`) : le clair est le thème par défaut et porte la palette UCA crème `#FDF0D5` / brun `#61210F` ; sélection persistée, restauration avant rendu, suivi du système en mode « système ». Le sombre conserve l’identité noir + violet. Approbation institutionnelle de la palette et du logo (T20) toujours requise |
 | Parcours de six semestres | Présenter la progression pédagogique | MVP | Existant ; liens et stages à enrichir avec T13/T25 |
 | Carrousel et huit pages de modules | Donner un aperçu des enseignements | MVP | Existant ; clavier et secours WebGL/posters validés — T03/T04 |
 | Six fiches de métiers | Présenter les débouchés | MVP | Existant ; relations pédagogiques à enrichir |

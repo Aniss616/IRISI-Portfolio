@@ -9,7 +9,40 @@
 - **Whitespace :** `git diff --check` compare la base PR au commit testé ou l’ancien au nouveau commit d’un push ; création de branche et lancement manuel contrôlent le dernier commit. Le contrôle local de l’arbre utilise toujours `git diff --check`.
 - **Mesures et limites :** smoke local **5/5 en 41,4 s**, après build ; lint, cinq fichiers Node et 16 tests individuels, build et contrôle du diff réussis. Données hébergées fournies : ancien job **13 min 53 s**, Playwright **13 min 8 s** ; aucune nouvelle durée GitHub n’est revendiquée. Dernière suite complète locale : 55/56 puis correction du délai et 8/8 posters ciblés ; la prochaine exécution GitHub complète doit passer avant fusion. La protection de branche et les checks obligatoires restent à vérifier dans GitHub ; `gh` et `actionlint` ne sont pas disponibles ici. Le commentaire non commité qui désactivait Playwright n’avait aucune raison documentée dans l’historique ; la demande actuelle rétablit explicitement le gate. T06, T19, T20, T23 et les décisions d’hébergement restent ouverts selon le suivi ci-dessous.
 
+## Suivi — Phase 02.5 : thème clair prioritaire (palette UCA)
+
+Branche `light-mode-colors`, non fusionnée. Le portfolio passe en **light-mode first** avec la palette UCA fournie : crème `#FDF0D5` et brun profond `#61210F`. Ce lot répond à la demande de thème clair global restée ouverte en Phase 02.4, avec des valeurs fournies au lieu des valeurs provisoires.
+
+**Décisions validées avec l’équipe :**
+
+- **Mode sombre inchangé** : noir + violet conservés tels quels. Les deux modes ne partagent pas la même identité ; c’est un choix explicite, pas un oubli.
+- **Première visite en clair**, sans suivre le système. « Système » reste une option sélectionnable et suit alors les changements de l’OS.
+- **Six semestres en six nuances de brun** plutôt que six teintes distinctes : la palette ne contient que deux couleurs, et une série monochrome reste lisible et intentionnelle.
+
+**Architecture :** les valeurs claires vivent désormais dans `@theme` et forment le `:root` de base ; le thème sombre est un bloc de surcharge `:root[data-theme="dark"]`. Une page sans attribut `data-theme` s’affiche donc déjà sur palette : le contenu essentiel ne dépend plus du script de bootstrap. Deux jetons ajoutés : `--color-on-primary` (texte posé sur un aplat de marque) et `--color-marker` (graduations de navigation). `public/theme-init.js` résout une préférence absente, invalide ou illisible vers `light` ; `src/lib/theme.js` et `src/lib/useTheme.js` portent les mêmes valeurs de repli. Aucun moteur graphique ni API publique de composant n’est réécrit.
+
+**Contraste mesuré (sur crème) :** texte principal 10,74:1 ; secondaire 9,45:1 ; tertiaire 6,00:1 ; nuances de semestre de 5,32:1 à 10,74:1 ; crème sur brun 10,74:1 (bouton et sélection). Toutes les paires de texte dépassent AA.
+
+**Composants :** `SiteHeader` et `LineSidebar` ne portent plus de couleurs littérales (le sombre conserve exactement `#4a4a4a` via le jeton) ; la variante claire de `Folder` abandonne ses fonds violacés et son focus quasi noir pour des valeurs brunes ; les blancs codés en dur du quiz (`text-white`, `border-white/10`, invisibles sur crème) passent aux jetons `bone`. Sont conservés : le fond ASCII, la composition sombre des posters, la structure, les polices, les dimensions et les animations.
+
+**Conservé tel quel :** `#3d8bff` dans `Folder/geometry.js` est un sentinelle de détection de couleur invalide (il ne peint rien) ; la composition sombre des posters reste inchangée et contraste volontairement sur le crème.
+
+**Validation locale :** `npm run lint` sans erreur ; `npm test` **17/17** (16 auparavant : le test de thème historique est scindé en « défaut clair » et « système explicite ») ; `npm run build` réussi (162 modules, JS 444,57 kB / 145,46 kB gzip) ; `npm run test:e2e` **56/56 en 3,4 min** (production, développement et interactions) ; `npm run test:e2e:smoke` **5/5 en 15,2 s** ; `git diff --check` réussi. Captures inspectées : accueil à 390 et 1440 px en clair et en sombre, plus des vues rapprochées à DPR 2 du hero, de la formation, de la FAQ, des modules, des métiers et du contact. Les styles calculés ont été vérifiés (`--color-iris` `#61210f`, `--color-on-primary` `#fdf0d5`, `--color-marker` `rgba(97,33,15,0.45)`).
+
+**Limites :**
+
+- **T20 n’est pas clôturé par cette branche.** La palette a été fournie pour ce lot, mais l’usage institutionnel du logo et la charte restent à approuver. Aucune capture d’écran ne vaut validation d’identité visuelle.
+- `tests/e2e/theme.spec.js` ne teste plus le déplacement natif d’options au clavier : Chromium sur macOS n’émet pas ce comportement pour des événements synthétiques, un `<select>` natif non stylé se comportant à l’identique. Le test vérifie désormais l’accessibilité au clavier, le focus visible et l’utilisation du contrôle sans stockage — le contrat qui nous appartient. Il reste exécuté sur Linux/CI comme avant.
+- Une mesure intermédiaire a suggéré que le titre de la section Formation ne se dessinait pas en clair. C’était une course autour du chargement des fontes : le délai avant dimensionnement du canvas est identique dans les deux thèmes (≈1,45 s, mesuré sur deux tours). La dépendance réseau aux fontes reste la limite déjà documentée en T11/T18.
+- Aucun test Firefox/WebKit, aucun profil GPU, aucune comparaison pixel à pixel des animations. T19 (comparaison visuelle historique) garde son statut.
+
+**Verdict : PASSED WITH DOCUMENTED LIMITATIONS.** Le thème clair prioritaire est livré sur la palette UCA demandée, le sombre est préservé, et l’ensemble des contrôles locaux passe. La validation institutionnelle de la palette (T20) reste ouverte.
+
+**Fichiers :** `src/index.css`, `public/theme-init.js`, `src/lib/theme.js`, `src/lib/theme.test.js`, `src/lib/useTheme.js`, `src/components/layout/SiteHeader.jsx`, `src/components/LineSidebar.jsx`, `src/components/Folder/presentation.jsx`, `src/components/OrientationQuiz/QuizQuestion.jsx`, `src/components/OrientationQuiz/QuizResult.jsx`, `playwright.config.js`, `tests/e2e/theme.spec.js`, `design.md`, `docs/PLAN_AMELIORATIONS.md`, `docs/PROPOSITIONS_FONCTIONNELLES.md`.
+
 ## Suivi — Phase 02.4 : thèmes globaux
+
+> Constat historique. Les valeurs claires provisoires décrites ci-dessous ont été remplacées par la palette UCA en Phase 02.5 : voir la section précédente pour l’état courant. Le mécanisme (bootstrap, `useSyncExternalStore`, persistance) reste celui documenté ici.
 
 L’exigence de thèmes globaux restée ouverte après la vérification 02.3 est implémentée : **clair, sombre et système**, choix conservé dans `localStorage` (`irisi.theme`), restauration au rafraîchissement et après navigation, réaction aux changements système uniquement en mode système. Une valeur absente/invalide revient au système ; si le stockage est refusé, la sélection reste utilisable en mémoire sans promesse de persistance après rechargement. Les événements de stockage synchronisent les onglets.
 
@@ -212,7 +245,7 @@ Conserver structure, dimensions, espacements, typographie et animations ; prépa
 | P1 | T19 — Centraliser les tokens sans recoloration | D2 | Implémenté — comparaison visuelle requise |
 | P1 | T10 — Différer les moteurs secondaires | D2 | Différé — volet performance exclu de 02.3 |
 | P1 | T11 — Stabiliser génération et cache des posters | D2 | Partiel — génération/cache existants ; validation performance différée, pannes fonctionnelles couvertes par T04 |
-| P1 | T20 — Appliquer la palette validée | D2 + D4 | Bloqué — palette/logo à approuver |
+| P1 | T20 — Appliquer la palette validée | D2 + D4 | Partiel — palette UCA (FDF0D5/61210F) appliquée au thème clair en Phase 02.5 ; approbation institutionnelle, logo et variante sombre toujours à valider |
 | P1 | T21 — Optimiser animations et portée du scroll | D2 | Différé — profilage ; mouvement réduit fonctionnel traité par T23 |
 | P1 | T23 — Compléter alternatives HTML et accessibilité | D4 | Partiel — liens HTML, évitement, focus et mouvement réduit réactif ; lecteur d’écran/zoom et contrôle pause restent ouverts |
 | P1 | T12 — Pré-rendre puis hydrater les pages publiques | D1 | Bloqué — stratégie de pré-rendu/hébergement ; hors périmètre 02.3 |
