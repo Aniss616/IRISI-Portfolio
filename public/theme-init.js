@@ -2,10 +2,10 @@
 (() => {
   if (window.irisiTheme) return;
   const key = 'irisi.theme';
-  // Light-first: an absent or unreadable preference resolves to light, and
-  // 'system' stays available as an explicit choice.
-  const valid = value => ['light', 'dark', 'system'].includes(value) ? value : 'light';
-  const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+  // Two-state preference. Anything that is not an explicit "dark" resolves to
+  // light, which is the default and the light-first reading mode; a stored
+  // value from the former three-way selector therefore lands on light.
+  const valid = value => (value === 'dark' ? 'dark' : 'light');
   const listeners = new Set();
   const read = () => {
     try { return valid(window.localStorage.getItem(key)); }
@@ -13,11 +13,11 @@
   };
   let snapshot;
   const apply = preference => {
-    const resolved = preference === 'system' ? (media?.matches ? 'dark' : 'light') : preference;
-    if (snapshot?.preference === preference && snapshot.resolved === resolved) return;
-    snapshot = Object.freeze({ preference, resolved });
-    document.documentElement.dataset.theme = resolved;
-    document.documentElement.style.colorScheme = resolved;
+    const next = valid(preference);
+    if (snapshot?.preference === next) return;
+    snapshot = Object.freeze({ preference: next, resolved: next });
+    document.documentElement.dataset.theme = next;
+    document.documentElement.style.colorScheme = next;
     listeners.forEach(listener => listener());
   };
   apply(read());
@@ -33,9 +33,6 @@
       catch { /* Keep the selection in memory when storage is unavailable. */ }
       apply(preference);
     }
-  });
-  media?.addEventListener('change', () => {
-    if (snapshot.preference === 'system') apply('system');
   });
   window.addEventListener('storage', event => {
     if (event.key === key || event.key === null) apply(read());

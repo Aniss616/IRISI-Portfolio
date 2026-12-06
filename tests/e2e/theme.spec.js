@@ -2,8 +2,17 @@ import { expect, test } from '@playwright/test';
 import { FEATURED_MODULES } from '../../src/data/modules.js';
 
 test.setTimeout(90000);
-const selector = page => page.getByRole('combobox', { name: 'Thème d’affichage' });
+const toggle = page => page.getByRole('button', { name: 'Thème sombre' });
+const currentTheme = page => page.locator('html').getAttribute('data-theme');
 const themeIs = (page, theme) => expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+
+// The control is a two-state toggle, so tests reach a mode by clicking only when
+// they are not already there, and assert the button reports the same state.
+async function setTheme(page, mode) {
+  if ((await currentTheme(page)) !== mode) await toggle(page).click();
+  await themeIs(page, mode);
+  await expect(toggle(page)).toHaveAttribute('aria-pressed', String(mode === 'dark'));
+}
 
 async function expectPainted(page, mode) {
   await page.locator('main h1').scrollIntoViewIfNeeded();
@@ -32,7 +41,7 @@ async function expectPainted(page, mode) {
 }
 
 test('saved theme is applied before the application module executes', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('irisi.theme', 'light'));
+  await page.addInitScript(() => localStorage.setItem('irisi.theme', 'dark'));
   let release;
   const gate = new Promise(resolve => { release = resolve; });
   await page.route('**/*', async route => {
@@ -42,72 +51,75 @@ test('saved theme is applied before the application module executes', async ({ p
   });
   try {
     await page.goto('/', { waitUntil: 'commit' });
-    await themeIs(page, 'light');
+    await themeIs(page, 'dark');
     await expect(page.locator('#root')).toBeEmpty();
   } finally { release(); }
-  await expect(selector(page)).toHaveValue('light');
+  await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('light is the first-visit default and system mode tracks live changes', async ({ page }) => {
+test('light is the first-visit default and the toggle flips both ways', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.goto('/');
   // Light-first: a first visit ignores a dark system preference.
-  await expect(selector(page)).toHaveValue('light');
   await themeIs(page, 'light');
-  await selector(page).selectOption('system');
+  await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
+  await setTheme(page, 'dark');
+  await setTheme(page, 'light');
+  await setTheme(page, 'dark');
+  // The control exposes a stable accessible name and a real toggle state.
+  expect(await toggle(page).evaluate(node => node.getAttribute('title'))).toBe('Passer au thème clair');
+});
+
+test('the toggle is operable from the keyboard', async ({ page }) => {
+  await page.goto('/');
+  const control = toggle(page);
+  await control.focus();
+  await expect(control).toBeFocused();
+  await expect(control).toHaveCSS('outline-style', 'solid');
+  await control.press('Enter');
   await themeIs(page, 'dark');
-  await page.emulateMedia({ colorScheme: 'light' });
+  await control.press('Space');
   await themeIs(page, 'light');
-  await selector(page).selectOption('dark');
-  await page.emulateMedia({ colorScheme: 'light' });
-  await themeIs(page, 'dark');
 });
 
 test('selection survives refresh and module navigation; invalid storage falls back to light', { tag: '@smoke' }, async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
   await page.goto('/');
-  await selector(page).selectOption('light');
-  expect(await page.evaluate(() => localStorage.getItem('irisi.theme'))).toBe('light');
+  await setTheme(page, 'dark');
+  expect(await page.evaluate(() => localStorage.getItem('irisi.theme'))).toBe('dark');
   await page.reload();
-  await expect(selector(page)).toHaveValue('light');
-  await expectPainted(page, 'light');
+  await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
+  await expectPainted(page, 'dark');
   await page.locator('#modules').scrollIntoViewIfNeeded();
   await page.locator('#modules summary').click();
   await page.locator('#modules details').getByRole('link', { name: FEATURED_MODULES[0].name, exact: true }).click();
-  await themeIs(page, 'light');
+  await themeIs(page, 'dark');
   await expect(page.getByText(FEATURED_MODULES[0].description)).toBeVisible();
   await page.goBack();
-  await themeIs(page, 'light');
+  await themeIs(page, 'dark');
   await page.evaluate(() => localStorage.setItem('irisi.theme', 'invalid'));
   await page.reload();
-  await expect(selector(page)).toHaveValue('light');
+  await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
   await themeIs(page, 'light');
 });
 
-// Native <select> arrow/Home/End navigation is browser UI, and Chromium on macOS
-// does not emit it for synthetic key events (a plain unstyled select behaves the
-// same), so the keyboard path is asserted through reachability, not option
-// movement. What this test owns is that storage denial never disables the control.
-test('blocked storage keeps the theme control keyboard reachable and usable', async ({ page }) => {
+test('blocked storage keeps the theme control keyboard operable', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', { get() { throw new Error('Denied'); } });
   });
   await page.goto('/');
-  const control = selector(page);
-  await expect(control).toHaveValue('light');
-  await page.keyboard.press('Tab');
+  const control = toggle(page);
+  await expect(control).toHaveAttribute('aria-pressed', 'false');
   await control.focus();
-  await expect(control).toBeFocused();
   await expect(control).toHaveCSS('outline-style', 'solid');
-  await control.selectOption('dark');
-  await expect(control).toHaveValue('dark');
+  await control.press('Enter');
   await themeIs(page, 'dark');
   expect(await page.evaluate(() => window.irisiTheme.getSnapshot())).toEqual({ preference: 'dark', resolved: 'dark' });
   // No persistence is promised without storage: the reload falls back to light.
   await page.reload();
-  await expect(control).toHaveValue('light');
+  await expect(control).toHaveAttribute('aria-pressed', 'false');
   await themeIs(page, 'light');
   expect(errors).toEqual([]);
 });
@@ -121,7 +133,7 @@ for (const width of [390, 1440]) {
     await page.goto('/');
     await page.evaluate(() => { window.themeCanvases = [...document.querySelectorAll('canvas')]; });
     for (const mode of ['dark', 'light']) {
-      await selector(page).selectOption(mode);
+      await setTheme(page, mode);
       await expectPainted(page, mode);
       const contrast = await page.locator('main .body-light').first().evaluate(node => {
         const luminance = color => {
@@ -139,7 +151,7 @@ for (const width of [390, 1440]) {
       await expect(page.locator('#faq [data-mode="book"]')).toHaveAttribute('data-theme', mode);
       expect(await page.evaluate(() => window.themeCanvases.every(canvas => canvas.isConnected))).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const controlBounds = await selector(page).boundingBox();
+      const controlBounds = await toggle(page).boundingBox();
       expect(controlBounds.x).toBeGreaterThanOrEqual(0);
       expect(controlBounds.x + controlBounds.width).toBeLessThanOrEqual(width);
       if (testInfo.project.name === 'chromium-production') {
@@ -167,7 +179,7 @@ test('HTML content and module links work without WebGL in both themes', async ({
   });
   await page.goto('/');
   for (const mode of ['light', 'dark']) {
-    await selector(page).selectOption(mode);
+    await setTheme(page, mode);
     await expectPainted(page, mode);
     await page.locator('#modules').scrollIntoViewIfNeeded();
     await expect(page.locator('#modules').getByRole('list', { name: 'Modules disponibles' })).toBeVisible();
