@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import LineSidebar from "../LineSidebar.jsx";
 import ThemeToggle from './ThemeToggle.jsx';
 import { NAV_ITEMS } from "../../data/site.js";
-import { navigate, NAVIGATE_EVENT, linkProps } from "../../router.js";
+import { NAVIGATE_EVENT } from "../../router.js";
 
 function useScrollStatus() {
   const [status, setStatus] = useState({ active: "", progress: 0 });
@@ -63,9 +63,9 @@ function useScrollStatus() {
   return status;
 }
 
-function LineNav({ internal }) {
+function LineNav() {
   const labels = NAV_ITEMS.map(item => item.label);
-  const hrefs = NAV_ITEMS.map(({ id }) => (internal ? `/#${id}` : `#${id}`));
+  const hrefs = NAV_ITEMS.map(({ id }) => `#${id}`);
   const { active, progress } = useScrollStatus();
   const index = NAV_ITEMS.findIndex(item => item.id === active);
 
@@ -95,7 +95,6 @@ function LineNav({ internal }) {
       vertical={false}
       active={index < 0 ? null : index}
       progress={progress}
-      onItemClick={internal ? index => navigate(hrefs[index]) : undefined}
       className="hidden font-mono uppercase tracking-[0.1em] md:flex [--item-gap:12px] lg:[--item-gap:34px]"
     />
   );
@@ -103,27 +102,32 @@ function LineNav({ internal }) {
 
 export default function SiteHeader({ internal = false }) {
   return (
-    <header className="fixed inset-x-0 top-0 z-40">
+    <header
+      className={`fixed inset-x-0 top-0 z-40 ${internal ? "[&_.theme-toggle]:top-[18px]" : ""}`}
+    >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-void from-55% to-transparent"
       />
       <div className="relative flex justify-center px-6 pb-3 pt-6">
-        <LineNav internal={internal} />
-        <nav aria-label="Navigation principale" className="-mx-6 overflow-x-auto px-6 md:hidden">
-          <ul className="flex w-max list-none items-center gap-6 py-1">
-            {NAV_ITEMS.map(({ id, label }) => {
-              const href = internal ? `/#${id}` : `#${id}`;
-              return (
-                <li key={id}>
-                  <a className="nav-link" {...(internal ? linkProps(href) : { href })}>
-                    {label}
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        {/* Les sections numérotées de l'accueil n'ont pas de sens sur les
+            pages internes (module, 404) : seul le thème y reste. */}
+        {!internal && (
+          <>
+            <LineNav />
+            <nav aria-label="Navigation principale" className="-mx-6 overflow-x-auto px-6 md:hidden">
+              <ul className="flex w-max list-none items-center gap-6 py-1">
+                {NAV_ITEMS.map(({ id, label }) => (
+                  <li key={id}>
+                    <a className="nav-link" href={`#${id}`}>
+                      {label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </>
+        )}
         <ThemeToggle />
       </div>
     </header>

@@ -106,13 +106,14 @@ export default function App() {
         {isHome ? (
           <HomePage />
         ) : route.type === "module" ? (
-          <ModulePage module={currentModule} />
+          <ModulePage key={route.slug} module={currentModule} />
         ) : (
           <NotFoundPage />
         )}
       </main>
 
-      <SiteFooter internal={!isHome} />
+      {/* La page module tient dans une hauteur d'écran : pas de pied de page. */}
+      {route.type === "module" ? null : <SiteFooter internal={!isHome} />}
       <CustomCursor />
     </>
   );

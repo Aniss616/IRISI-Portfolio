@@ -47,6 +47,22 @@ test('module routes support internal navigation, back, forward, and refresh', { 
   expect(exceptions).toEqual([]);
 });
 
+test('module detail fits one screen and keeps the home section index off it', async ({ page }) => {
+  const exceptions = captureRuntimeExceptions(page);
+  const module = FEATURED_MODULES[0];
+
+  for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto(`/modules/${module.slug}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText(module.description)).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+  }
+
+  expect(exceptions).toEqual([]);
+});
+
 test('mobile navigation works and the page fits common viewport widths', { tag: '@smoke' }, async ({ page }) => {
   const exceptions = captureRuntimeExceptions(page);
   await page.setViewportSize({ width: 390, height: 844 });

@@ -42,33 +42,40 @@ export default function ModulePage({ module }) {
 
   const position = FEATURED_MODULES.findIndex(item => item.slug === module.slug);
   const next = FEATURED_MODULES[(position + 1) % FEATURED_MODULES.length];
-  const poster = getPoster(module, position);
+  const poster = getPoster(module, position, { cta: false });
 
+  // Une seule hauteur d'écran (dvh : barres mobiles comprises) : la fiche se
+  // partage l'espace restant au lieu de défiler. Le défilement interne n'est
+  // qu'un filet de sécurité pour les écrans vraiment courts.
   return (
-    <article className="mx-auto max-w-[1280px] px-6 pt-32 pb-24 md:pt-40">
-      <a className="ghost-link" {...linkProps("/#modules")}>
-        ← Modules à la une
-      </a>
+    <article className="module-reveal mx-auto flex h-dvh max-w-[1280px] flex-col overflow-y-auto px-6 pt-24 pb-5 md:pb-7">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+        <a className="ghost-link" {...linkProps("/#modules")}>
+          ← Modules à la une
+        </a>
+        <p className="eyebrow">
+          {module.code} · {module.semester}
+        </p>
+      </div>
 
-      <p className="eyebrow mt-12">
-        {module.code} · {module.semester}
-      </p>
       <TechHeading
         as="h1"
         text={splitTitle(module.name)}
         size="clamp(1.9rem, 4.4vw, 3.6rem)"
-        className="mt-6 max-w-[900px] text-bone"
+        className="mt-5 max-w-[900px] text-bone"
       />
-      <p className="body-light mt-8 max-w-[560px]">{module.description}</p>
+      <p className="body-light mt-3 max-w-[560px] max-sm:text-[15px]">
+        {module.description}
+      </p>
 
-      <div className="mt-16 grid gap-14 lg:grid-cols-[1fr_0.7fr] lg:gap-20">
-        <div>
+      <div className="mt-5 grid min-h-0 flex-1 gap-8 sm:mt-6 lg:grid-cols-[1fr_0.6fr] lg:gap-16">
+        <div className="flex min-h-0 flex-col">
           <h2 className="eyebrow text-ash">Au programme</h2>
-          <ul className="mt-6">
+          <ul className="mt-2 flex min-h-0 flex-1 flex-col justify-center">
             {module.topics.map(topic => (
               <li
                 key={topic}
-                className="flex gap-3 border-t border-bone/10 py-4 text-[16px] font-extralight text-mist last:border-b"
+                className="flex gap-3 border-t border-bone/10 py-2.5 text-[16px] font-extralight text-mist last:border-b sm:py-3"
               >
                 <span aria-hidden="true" className="text-iris">
                   &gt;
@@ -78,32 +85,38 @@ export default function ModulePage({ module }) {
             ))}
           </ul>
 
-          <a className="pill mt-10" {...linkProps("/#formation")}>
+          <a className="pill mt-4 self-start" {...linkProps("/#formation")}>
             Voir les six semestres
           </a>
         </div>
 
-        <figure>
-          {poster ? (
-            <img src={poster} alt="" className="w-full rounded-[24px] border border-bone/10" />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="flex aspect-[3/4] items-center justify-center rounded-[24px] border border-bone/10 px-6 text-center text-[22px] text-mist"
-            >
-              {module.name}
-            </div>
-          )}
-          <figcaption className="mt-4 font-mono text-[11px] uppercase tracking-[0.08em] text-ash">
+        <figure className="hidden min-h-0 flex-col lg:flex [@media(max-height:700px)]:hidden">
+          <div className="flex min-h-0 flex-1 items-start">
+            {poster ? (
+              <img
+                src={poster}
+                alt=""
+                className="max-h-full w-auto max-w-full rounded-[24px] border border-bone/10"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex h-full w-full items-center justify-center rounded-[24px] border border-bone/10 px-6 text-center text-[22px] text-mist"
+              >
+                {module.name}
+              </div>
+            )}
+          </div>
+          <figcaption className="mt-3 shrink-0 font-mono text-[11px] uppercase tracking-[0.08em] text-ash">
             {module.code} · {poster ? "poster généré" : "aperçu simplifié"}
           </figcaption>
         </figure>
       </div>
 
-      <div className="mt-20 border-t border-bone/10 pt-6">
+      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-bone/10 pt-4">
         <p className="eyebrow text-ash">Module suivant</p>
         <a
-          className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[22px] font-normal tracking-[-0.02em] text-bone transition-colors hover:text-saffron"
+          className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[20px] font-normal tracking-[-0.02em] text-bone transition-colors hover:text-saffron"
           {...linkProps(`/modules/${next.slug}`)}
         >
           {next.name}
