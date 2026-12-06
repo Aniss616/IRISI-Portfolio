@@ -115,3 +115,34 @@ test('hero "Découvrir la filière" lands on the fully dealt cards', async ({ pa
   await expect(page.locator('#filiere [data-card]').last()).toBeInViewport();
   expect(exceptions).toEqual([]);
 });
+
+test('the dot-matrix loader only appears when a page chunk is slow', async ({ page }) => {
+  const module = FEATURED_MODULES[0];
+
+  // Slow down the lazily loaded module chunk so the fallback has to surface.
+  let release;
+  const slowChunk = new Promise(resolve => { release = resolve; });
+  await page.route('**/assets/ModulePage-*.js', async route => {
+    await slowChunk;
+    await route.continue();
+  });
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+  const loader = page.getByRole('status');
+  await expect(loader).toHaveCount(0);
+
+  const modules = page.locator('#modules');
+  await modules.scrollIntoViewIfNeeded();
+  await page.getByRole('list', { name: 'Modules disponibles' })
+    .getByRole('link', { name: module.name })
+    .click();
+
+  await expect(loader).toBeVisible();
+  await expect(loader).toContainText('Chargement de la page');
+
+  release();
+  await expect(page.getByText(module.description)).toBeVisible();
+  await expect(loader).toHaveCount(0);
+});
