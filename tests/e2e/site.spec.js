@@ -103,3 +103,15 @@ test('home content and module links remain usable when WebGL is unavailable', { 
   await expect(page.getByText(FEATURED_MODULES[0].description)).toBeVisible();
   expect(exceptions).toEqual([]);
 });
+
+test('hero "Découvrir la filière" lands on the fully dealt cards', async ({ page }) => {
+  const exceptions = captureRuntimeExceptions(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+
+  await page.getByRole('link', { name: 'Découvrir la filière' }).click();
+
+  await expect(page).toHaveURL(/#filiere-cartes$/);
+  await expect(page.locator('#filiere [data-card]').last()).toBeInViewport();
+  expect(exceptions).toEqual([]);
+});
