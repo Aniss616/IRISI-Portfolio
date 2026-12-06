@@ -19,6 +19,12 @@ test('home page renders its main content without runtime exceptions', async ({ p
 });
 
 test('module routes support internal navigation, back, forward, and refresh', { tag: '@smoke' }, async ({ page }) => {
+  // Two full page loads plus the WebGL backdrop take far longer on a GPU-less CI
+  // runner than locally. On 2026-12-06 the history assertions never got a fair
+  // chance: the run reached this point with only a few seconds of the default 30s
+  // budget left, so the URL poll was cut off by the test timeout rather than its
+  // own 7s budget. The assertions are unchanged; only the budget is.
+  test.setTimeout(90000);
   const exceptions = captureRuntimeExceptions(page);
   const module = FEATURED_MODULES[0];
   const modulePath = `/modules/${module.slug}`;
