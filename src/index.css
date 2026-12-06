@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Geist Serif ships as a single 400 weight (OFL, self-hosted in public/fonts).
+   Hierarchy comes from scale, tracking and colour — never from weight. */
+@font-face {
+  font-family: "Geist Serif";
+  src: url("/fonts/GeistSerifVF.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Light-first semantic tokens: the UCA palette (cream FDF0D5 / deep brown 61210F)
    is the default theme, and every value below is the light one. The dark theme
    only overrides colours in the `:root[data-theme="dark"]` block further down.
@@ -35,7 +45,7 @@
   --color-saffron: var(--color-accent-ink);
   --color-verdant: var(--color-accent-secondary);
 
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Geist Serif", Georgia, "Times New Roman", serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-pixel: "Geist Pixel", "Geist Mono", ui-monospace, monospace;
 
@@ -164,7 +174,7 @@
 
   .body-light {
     font-size: 18px;
-    font-weight: 200;
+    font-weight: 400;
     line-height: 1.6;
     color: var(--color-mist);
   }
