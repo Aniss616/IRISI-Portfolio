@@ -122,6 +122,45 @@ export const SEMESTERS = [
   },
 ];
 
+// Sigles affichés sur les cartes fermées, où le titre complet ne tient pas.
+const SHORT_LABELS = {
+  "Stage initiation": "Init",
+  "Stage technicien": "Tech",
+  "Projet de fin d’études": "PFE",
+};
+
+// Frise du parcours : chaque semestre, suivi de son stage quand la brochure en
+// prévoit un (S2, S4 et S6). Neuf entrées, dans l’ordre chronologique.
+export function buildParcours(semesters = SEMESTERS) {
+  return semesters.flatMap(semester => {
+    const semesterItem = {
+      id: `semestre-${semester.n}`,
+      kicker: semester.n,
+      title: semester.title,
+      label: `S${Number(semester.n)}`,
+      detail: semester.modules,
+      colorToken: semester.colorToken,
+      tone: "fill",
+    };
+    if (!semester.stage) return [semesterItem];
+
+    const [title, duration] = semester.stage.split(" · ");
+    return [
+      semesterItem,
+      {
+        id: `stage-${semester.n}`,
+        kicker: "Stage",
+        title,
+        label: SHORT_LABELS[title] ?? title,
+        meta: duration,
+        detail: [],
+        colorToken: semester.colorToken,
+        tone: "outline",
+      },
+    ];
+  });
+}
+
 export const CAREERS = [
   { title: "Ingénieur réseaux", desc: "Conçoit, déploie et exploite les infrastructures." },
   { title: "Administrateur systèmes et réseaux", desc: "Garantit la disponibilité et la sécurité du SI." },
