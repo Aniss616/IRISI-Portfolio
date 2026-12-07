@@ -86,10 +86,10 @@ export default function ModulesSection() {
             squeeze={0.22}
             focusOnClick
             captions={false}
-            autoplay={false}
-            interval={4}
-            captureWheel={false}
-            onFocus={index => setFocused(index)}
+             autoplay={false}
+             interval={4}
+             captureWheel={true}
+             onFocus={index => setFocused(index)}
           >
             {target && (
               <a

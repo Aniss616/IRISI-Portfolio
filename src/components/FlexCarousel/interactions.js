@@ -172,14 +172,16 @@ export function attachCarouselInteractions(container, state) {
       dx = dy;
       dy = 0;
     }
-    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? getHeight() : 1;
     const horizontal = Math.abs(dx) > Math.abs(dy);
-    if (!horizontal && !settings.captureWheel) return;
+    if (!horizontal || !settings.captureWheel) {
+      return;
+    }
     event.preventDefault();
     skipIntro();
     setInteractedAt(performance.now());
     if (closeFocus()) return;
-    const delta = Math.max(-120, Math.min(120, (horizontal ? dx : dy) * unit));
+    const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? getHeight() : 1;
+    const delta = Math.max(-120, Math.min(120, dx * unit));
     setGoal(getGoal() + delta * 1.25);
     setMode('wheel');
     setWheelAt(performance.now());
