@@ -24,16 +24,49 @@ export const CSC_DATA = {
     { value: "300+", label: "Membres actifs" },
     { value: "5+", label: "Hackathons gagnés" },
   ],
-  quote: "« Code, Create, Collaborate. Ensemble, repoussons les limites du possible. »",
+  socials: [
+    {
+      name: "Instagram",
+      url: "https://www.instagram.com/csc.club_",
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+          <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+        </svg>
+      ),
+    },
+    {
+      name: "LinkedIn",
+      url: "https://www.linkedin.com/company/club-csc",
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+          <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+          <rect width="4" height="12" x="2" y="9" />
+          <circle cx="4" cy="4" r="2" />
+        </svg>
+      ),
+    },
+    {
+      name: "YouTube",
+      url: "https://www.youtube.com/@csc.club_fstg",
+      icon: (
+        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
+          <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58 2.78 2.78 0 0 0 1.95 1.96C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" />
+          <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor" />
+        </svg>
+      ),
+    },
+  ],
 };
 
 export default function ClubSection() {
   return (
-    <section id="club" className="mx-auto max-w-[1280px] px-6 py-20 md:py-28">
+    <section id="club" className="mx-auto max-w-7xl px-6 py-20 md:py-28">
       <div className="grid gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-24 items-center">
         <div>
           <SectionHeading label="Vie Associative" title="Computer Science Club (CSC)" />
-          <p className="body-light mt-6 max-w-[540px]">
+          <p className="body-light mt-6 max-w-135">
             {CSC_DATA.description}
           </p>
           <div className="mt-10 grid gap-6 sm:grid-cols-3">
@@ -64,10 +97,22 @@ export default function ClubSection() {
               </p>
             </article>
           ))}
-          <div className="rounded-xl border border-bone/10 bg-bone/[0.02] p-6 mt-2">
-            <p className="text-[14px] font-light italic text-mist">
-              {CSC_DATA.quote}
-            </p>
+          <div className="rounded-xl border border-bone/10 bg-bone/2 p-6 mt-2 flex flex-wrap items-center justify-between gap-4">
+            <span className="text-[14px] font-light text-mist">Suivre le club :</span>
+            <div className="flex items-center gap-5">
+              {CSC_DATA.socials.map(social => (
+                <a
+                  key={social.name}
+                  href={social.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={social.name}
+                  className="p-2 rounded-lg border border-bone/10 bg-bone/2 text-bone transition-all duration-200 hover:border-saffron/40 hover:text-saffron hover:bg-bone/5"
+                >
+                  {social.icon}
+                </a>
+              ))}
+            </div>
           </div>
         </div>
       </div>

@@ -49,22 +49,22 @@ const CARDS = PILLARS.map(pillar => ({
 
 export default function OverviewSection() {
   return (
-    <section id="filiere" className="relative mx-auto max-w-[1280px] px-6">
+    <section id="filiere" className="relative mx-auto max-w-7xl px-6">
       {/* Landing target for the hero CTA: with the deck pinned, the fully dealt
           state is one viewport before the section's end. */}
       <span
         id="filiere-cartes"
         aria-hidden="true"
-        className="block scroll-mt-[88px] lg:absolute lg:top-[calc(100%-100svh)] lg:scroll-mt-0"
+        className="block scroll-mt-22 lg:absolute lg:top-[calc(100%-100svh)] lg:scroll-mt-0"
       />
 
       {/* Narrow screens: the same content, plain and unpinned. */}
       <div className="py-20 lg:hidden">
         <SectionHeading label="La filière en bref" title={TITLE} />
-        <p className="body-light mt-8 max-w-[560px]">{INTRO}</p>
+        <p className="body-light mt-8 max-w-140">{INTRO}</p>
         <div className="mt-12 grid gap-4 sm:grid-cols-3">
           {PILLARS.map(pillar => (
-            <div key={pillar.title} className="grid min-h-[190px] overflow-hidden rounded-[24px]">
+            <div key={pillar.title} className="grid min-h-47.5 overflow-hidden rounded-[24px]">
               <PillarContent pillar={pillar} />
             </div>
           ))}
@@ -75,7 +75,7 @@ export default function OverviewSection() {
         <div className="absolute inset-0 flex">
           <div className="flex w-[46%] flex-col justify-center pr-10 pb-20">
             <SectionHeading label="La filière en bref" title={TITLE} />
-            <p className="body-light mt-8 max-w-[520px]">{INTRO}</p>
+            <p className="body-light mt-8 max-w-130">{INTRO}</p>
           </div>
         </div>
       </CardDeal>
