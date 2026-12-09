@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import LineSidebar from "../LineSidebar.jsx";
 import ThemeToggle from './ThemeToggle.jsx';
 import { NAV_ITEMS } from "../../data/site.js";
@@ -68,66 +68,72 @@ function LineNav() {
   const hrefs = NAV_ITEMS.map(({ id }) => `#${id}`);
   const { active, progress } = useScrollStatus();
   const index = NAV_ITEMS.findIndex(item => item.id === active);
+  const scrollerRef = useRef(null);
+
+  // Quand la règle dépasse l'écran, elle défile seule pour garder la section
+  // en cours au centre. On écrit scrollLeft sur ce seul conteneur : un
+  // scrollIntoView interromprait le défilement doux de la page.
+  useEffect(() => {
+    const scroller = scrollerRef.current;
+    const item = scroller?.querySelector(`[data-line-item="${index}"]`);
+    if (!item) return;
+    const box = scroller.getBoundingClientRect();
+    const target = item.getBoundingClientRect();
+    scroller.scrollTo({
+      left: scroller.scrollLeft + target.left + target.width / 2 - box.left - box.width / 2,
+    });
+  }, [index]);
 
   return (
-    <LineSidebar
-      items={labels}
-      hrefs={hrefs}
-      ariaLabel="Navigation principale"
-      itemWidth={84}
-      itemGap={null}
-      itemPadding={8}
-      accentColor="var(--color-text-primary)"
-      textColor="var(--color-text-secondary)"
-      markerColor="var(--color-marker)"
-      showIndex
-      showMarker
-      proximityRadius={70}
-      maxShift={0}
-      falloff="smooth"
-      markerLength={18}
-      markerGap={8}
-      tickScale={0.8}
-      minors={3}
-      minorInset={4}
-      fontSize={0.66}
-      smoothing={140}
-      vertical={false}
-      active={index < 0 ? null : index}
-      progress={progress}
-      className="hidden font-mono uppercase tracking-[0.1em] md:flex [--item-gap:12px] lg:[--item-gap:34px]"
-    />
+    // Le padding laisse la place à l'anneau de focus, que overflow rognerait.
+    <div
+      ref={scrollerRef}
+      className="-m-2 min-w-0 overflow-x-auto scroll-smooth p-2 [scrollbar-width:none] motion-reduce:scroll-auto"
+    >
+      <LineSidebar
+        items={labels}
+        hrefs={hrefs}
+        ariaLabel="Navigation principale"
+        itemWidth={84}
+        itemGap={null}
+        accentColor="var(--color-text-primary)"
+        textColor="var(--color-text-secondary)"
+        markerColor="var(--color-marker)"
+        showIndex
+        showMarker
+        proximityRadius={70}
+        maxShift={0}
+        falloff="smooth"
+        markerLength={18}
+        markerGap={8}
+        tickScale={0.8}
+        minors={3}
+        minorInset={4}
+        fontSize={0.66}
+        smoothing={140}
+        vertical={false}
+        active={index < 0 ? null : index}
+        progress={progress}
+        className="w-max font-mono uppercase tracking-[0.1em] [--item-gap:12px] lg:[--item-gap:34px]"
+      />
+    </div>
   );
 }
 
 export default function SiteHeader({ internal = false }) {
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 ${internal ? "[&_.theme-toggle]:top-[18px]" : ""}`}
+      className="fixed inset-x-0 top-0 z-40"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-void from-55% to-transparent"
       />
-      <div className="relative flex justify-center px-6 pb-3 pt-6">
+      {/* Sous xl, la marge droite réserve la place du bouton de thème. */}
+      <div className="relative flex justify-center pb-3 pl-6 pr-[76px] pt-6 xl:pr-6">
         {/* Les sections numérotées de l'accueil n'ont pas de sens sur les
             pages internes (module, 404) : seul le thème y reste. */}
-        {!internal && (
-          <>
-            <LineNav />
-            <nav aria-label="Navigation principale" className="-mx-6 overflow-x-auto px-6 md:hidden">
-              <ul className="flex w-max list-none items-center gap-6 py-1">
-                {NAV_ITEMS.map(({ id, label }) => (
-                  <li key={id}>
-                    <a className="nav-link" href={`#${id}`}>
-                      {label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </>
-        )}
+        {!internal && <LineNav />}
         <ThemeToggle />
       </div>
     </header>

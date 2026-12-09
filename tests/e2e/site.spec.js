@@ -82,6 +82,30 @@ test('mobile navigation works and the page fits common viewport widths', { tag: 
   expect(exceptions).toEqual([]);
 });
 
+test('navigation tracks the scroll position and stays clickable at every width', { tag: '@smoke' }, async ({ page }) => {
+  const exceptions = captureRuntimeExceptions(page);
+  const navigation = page.getByRole('navigation', { name: 'Navigation principale' });
+
+  for (const width of [320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await expect(navigation).toHaveCount(1);
+
+    // Scrolling the page marks the section and keeps its entry fully on screen.
+    await page.evaluate(() => document.getElementById('admission').scrollIntoView());
+    const current = navigation.getByRole('link', { name: 'Admission' });
+    await expect(current).toHaveAttribute('aria-current', 'location');
+    await expect(current).toBeInViewport({ ratio: 1 });
+
+    // A real pointer click must reach the link, not an overlay or the theme toggle.
+    await navigation.getByRole('link', { name: 'Modules' }).click();
+    await expect(page).toHaveURL(/#modules$/);
+    await expect(page.locator('#modules')).toBeInViewport();
+  }
+
+  expect(exceptions).toEqual([]);
+});
+
 test('home content and module links remain usable when WebGL is unavailable', { tag: '@smoke' }, async ({ page }) => {
   const exceptions = captureRuntimeExceptions(page);
   await page.addInitScript(() => {

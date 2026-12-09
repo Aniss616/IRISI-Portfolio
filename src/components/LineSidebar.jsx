@@ -25,7 +25,6 @@ const LineSidebar = ({
   scaleTick = true,
   itemGap = 20,
   itemWidth = null,
-  itemPadding = 0,
   minors = 3,
   minorInset = 4,
   fontSize = 1.1,
@@ -145,7 +144,6 @@ const LineSidebar = ({
         "--tick-space": vertical ? "0px" : "2px",
         "--minor-inset": `${minorInset}px`,
         "--item-width": itemWidth ? `${itemWidth}px` : "auto",
-        "--item-padding": `${itemPadding}px`,
         "--max-shift": `${maxShift}px`,
         "--item-gap": itemGap == null ? undefined : `${itemGap}px`,
         "--font-size": `${fontSize}rem`,
@@ -168,10 +166,10 @@ const LineSidebar = ({
               ref={el => {
                 itemRefs.current[index] = el;
               }}
-              className={`relative cursor-pointer after:absolute after:content-[''] ${
+              className={`relative cursor-pointer ${
                 vertical
-                  ? `after:-inset-x-12 after:-inset-y-[6px] ${tickClass}`
-                  : "flex flex-col items-center after:inset-y-0 after:inset-x-[var(--item-padding)]"
+                  ? `after:absolute after:content-[''] after:-inset-x-12 after:-inset-y-[6px] ${tickClass}`
+                  : "shrink-0"
               }`}
               style={vertical ? undefined : { width: "var(--item-width)" }}
             >
@@ -193,7 +191,9 @@ const LineSidebar = ({
                   event.preventDefault();
                   onItemClick(index, label, event);
                 }}
-                className="relative block outline-none focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
+                // À l'horizontale, le lien occupe toute l'entrée : c'est lui la
+                // zone de clic, et le grand trait reste centré sur le libellé.
+                className={`relative ${vertical ? "block" : "flex flex-col items-center"} focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]`}
               >
                 {showMarker && vertical && (
                   <span
