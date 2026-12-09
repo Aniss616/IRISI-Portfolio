@@ -5,6 +5,7 @@ export const NAV_ITEMS = [
   { id: "metiers", label: "Métiers" },
   { id: "faq", label: "FAQ" },
   { id: "admission", label: "Admission" },
+  { id: "club", label: "Club CSC" },
   { id: "contact", label: "Contact" },
 ];
 
