@@ -20,9 +20,9 @@ export const CSC_DATA = {
     },
   ],
   stats: [
-    { value: "15+", label: "Événements par an" },
-    { value: "300+", label: "Membres actifs" },
-    { value: "5+", label: "Hackathons gagnés" },
+    { value: "11", label: "Chefs de pôles et responsables" },
+    { value: "300+", label: "Membres" },
+    { value: "∞", label: "Opportunités d'apprentissage" },
   ],
   socials: [
     {
