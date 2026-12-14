@@ -50,7 +50,7 @@ export default function ModulesSection() {
         }}
       >
         {items === null || posterError ? (
-          <ul aria-label="Modules" className="mx-auto grid max-w-[1280px] list-none gap-x-10 gap-y-5 px-6 py-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ul aria-label={t.listLabel} className="mx-auto grid max-w-[1280px] list-none gap-x-10 gap-y-5 px-6 py-6 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURED_MODULES.map(module => (
               <li key={module.slug} className="border-t border-bone/15 pt-4">
                 <a className="ghost-link" {...linkProps(`/modules/${module.slug}`)}>
@@ -65,6 +65,7 @@ export default function ModulesSection() {
         ) : (
           <FlexCarousel
             items={items}
+            listLabel={t.listLabel}
             preset="ribbon"
             intro="deal"
             cardHeight={0.68}
@@ -92,7 +93,7 @@ export default function ModulesSection() {
             {target && (
               <a
                 {...linkProps(`/modules/${target.slug}`)}
-                aria-label={`Open module ${target.name}`}
+                aria-label={`${t.openModule} ${target.name}`}
                 ref={linkRef}
                 className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] outline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-iris"
                 style={{
@@ -100,7 +101,7 @@ export default function ModulesSection() {
                   height: "var(--flex-carousel-card, 0px)",
                 }}
               >
-                <span className="sr-only">Open module {target.name}</span>
+                <span className="sr-only">{`${t.openModule} ${target.name}`}</span>
               </a>
             )}
           </FlexCarousel>

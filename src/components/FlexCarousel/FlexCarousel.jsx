@@ -14,7 +14,7 @@ export default function FlexCarousel(props) {
     current,
     label
   } = useFlexCarouselEngine(props);
-  const { cardHeight = 0.5, captions = true, children, className = '', style } = props;
+  const { cardHeight = 0.5, captions = true, children, className = '', style, listLabel } = props;
 
   return (
     <div
@@ -27,7 +27,7 @@ export default function FlexCarousel(props) {
       tabIndex={webglUnavailable ? undefined : 0}
     >
       {webglUnavailable ? (
-        <CarouselFallback items={list} />
+        <CarouselFallback items={list} label={listLabel} />
       ) : (
         <>
           {captions && current && revealed && (

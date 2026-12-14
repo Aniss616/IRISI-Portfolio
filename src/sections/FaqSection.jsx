@@ -44,7 +44,7 @@ export default function FaqSection() {
           <div ref={folderContainerRef} className="mt-14 w-full">
             <div className="flex w-full justify-center">
               <Folder
-                label="IRISI FAQ"
+                label={t.folderLabel}
                 items={t.items.map(item => ({ title: item.q, description: item.a }))}
                 mode="book"
                 variant="solid"

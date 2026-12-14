@@ -61,6 +61,8 @@ export const TRANSLATIONS = {
       title: "Modules à la une.",
       description: "Les huit modules qui portent le métier, du back-end à l’IA générative. Glissez la rangée, cliquez une carte pour l’ouvrir.",
       swipeHint: "glisser · ← → · clic",
+      listLabel: "Modules disponibles",
+      openModule: "Ouvrir le module",
       allModules: "Liens vers les huit modules",
     },
     formationSection: {
@@ -87,6 +89,7 @@ export const TRANSLATIONS = {
       title: "Les questions\nqui reviennent.",
       description: "Cinq réponses tirées de la brochure. Ouvrez la pochette, chaque fiche répond à une question.",
       hint: "ouvrir · cliquer une fiche · la glisser hors de la pochette",
+      folderLabel: "FAQ IRISI",
       items: [
         {
           q: "Quel est le rythme de la formation ?",
@@ -226,6 +229,8 @@ export const TRANSLATIONS = {
       title: "Featured Modules.",
       description: "The eight core modules covering the profession, from back-end to generative AI. Swipe the row, click a card to open it.",
       swipeHint: "swipe · ← → · click",
+      listLabel: "Available modules",
+      openModule: "Open module",
       allModules: "Links to all eight modules",
     },
     formationSection: {
@@ -252,6 +257,7 @@ export const TRANSLATIONS = {
       title: "Frequently\nasked questions.",
       description: "Five answers from the brochure. Open the folder, each card answers a question.",
       hint: "open · click a card · drag it out of the folder",
+      folderLabel: "IRISI FAQ",
       items: [
         {
           q: "What is the schedule of the program?",
