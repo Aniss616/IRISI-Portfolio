@@ -35,6 +35,7 @@ export default function App() {
 
   useEffect(() => {
     if (location.navigationType === "load" && !location.hash) return undefined;
+    if (location.navigationType === "push" && location.preserveScroll) return undefined;
 
     const frame = requestAnimationFrame(() => {
       const id = getHashTarget(location.hash);
@@ -47,7 +48,7 @@ export default function App() {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [location.pathname, location.hash, location.navigationType, location.scrollY]);
+  }, [location.pathname, location.hash, location.navigationType, location.preserveScroll, location.scrollY]);
 
   useEffect(() => {
     if (!isHome) {

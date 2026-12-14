@@ -11,12 +11,13 @@ const readLocation = navigationType => ({
   scrollY: Number.isFinite(window.history.state?.irisiScrollY)
     ? window.history.state.irisiScrollY
     : 0,
+  preserveScroll: Boolean(window.history.state?.irisiPreserveScroll),
 });
 
 export function useLocation() {
   const [location, setLocation] = useState(() =>
     typeof window === "undefined"
-      ? { pathname: "/fr/", search: "", hash: "", navigationType: "load", scrollY: 0 }
+      ? { pathname: "/fr/", search: "", hash: "", navigationType: "load", scrollY: 0, preserveScroll: false }
       : readLocation("load")
   );
 
@@ -33,7 +34,7 @@ export function useLocation() {
   return location;
 }
 
-export function navigate(to) {
+export function navigate(to, { preserveScroll = false } = {}) {
   if (typeof window === "undefined") return;
   const target = localizePath(to, window.location.pathname);
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
@@ -47,7 +48,14 @@ export function navigate(to) {
     "",
     current
   );
-  window.history.pushState({ irisiScrollY: 0 }, "", target);
+  window.history.pushState(
+    {
+      irisiScrollY: preserveScroll ? window.scrollY : 0,
+      irisiPreserveScroll: preserveScroll,
+    },
+    "",
+    target
+  );
   window.dispatchEvent(new Event(NAVIGATE_EVENT));
 }
 

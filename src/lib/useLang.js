@@ -52,7 +52,7 @@ export function useLang() {
     const targetPath = pathForLang(currentPath, next);
     const target = `${targetPath}${window.location.search}${window.location.hash}`;
     const current = `${currentPath}${window.location.search}${window.location.hash}`;
-    if (target !== current) navigate(target);
+    if (target !== current) navigate(target, { preserveScroll: true });
   };
 
   return { lang, toggleLang };
