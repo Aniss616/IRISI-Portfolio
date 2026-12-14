@@ -1,9 +1,9 @@
 import TechHeading from "../components/TechHeading.jsx";
 import { SITE_CONTACT } from "../data/site.js";
-import { getTranslations } from "../lib/useTranslation.js";
+import { useTranslation } from "../lib/useTranslation.js";
 
 export default function ContactSection() {
-  const t = getTranslations().contactSection;
+  const t = useTranslation().contactSection;
 
   return (
     <section id="contact" className="mx-auto max-w-[1280px] px-6 py-20 md:py-28">

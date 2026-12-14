@@ -1,5 +1,5 @@
 import SectionHeading from "../components/SectionHeading.jsx";
-import { getTranslations } from "../lib/useTranslation.js";
+import { useTranslation } from "../lib/useTranslation.js";
 
 const SOCIALS = [
   {
@@ -37,7 +37,7 @@ const SOCIALS = [
 ];
 
 export default function ClubSection() {
-  const t = getTranslations().clubSection;
+  const t = useTranslation().clubSection;
 
   return (
     <section id="club" className="mx-auto max-w-7xl px-6 py-20 md:py-28">

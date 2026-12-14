@@ -1,6 +1,6 @@
 import CardDeal from "../components/CardDeal/CardDeal.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
-import { getTranslations } from "../lib/useTranslation.js";
+import { useTranslation } from "../lib/useTranslation.js";
 
 function PillarContent({ pillar }) {
   return (
@@ -33,7 +33,7 @@ function PillarContent({ pillar }) {
 }
 
 export default function OverviewSection() {
-  const t = getTranslations().overview;
+  const t = useTranslation().overview;
 
   const CARDS = t.pillars.map(pillar => ({
     label: `${pillar.title} : ${pillar.items.join(", ")}.`,

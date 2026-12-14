@@ -4,14 +4,13 @@ import SectionHeading from "../components/SectionHeading.jsx";
 import { FEATURED_MODULES } from "../data/modules.js";
 import { linkProps } from "../router.js";
 import { useModulePosters } from "./ModulesSection/useModulePosters.js";
-import { getTranslations } from "../lib/useTranslation.js";
+import { useTranslation } from "../lib/useTranslation.js";
 
 export default function ModulesSection() {
   const [focused, setFocused] = useState(-1);
   const linkRef = useRef(null);
   const { items, posterError, sectionRef } = useModulePosters();
-  const t = getTranslations().modulesSection;
-  const isEn = typeof window !== 'undefined' && window.location.pathname.startsWith('/en');
+  const t = useTranslation().modulesSection;
 
   useEffect(() => {
     const link = linkRef.current;

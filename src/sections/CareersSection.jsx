@@ -1,8 +1,8 @@
 import SectionHeading from "../components/SectionHeading.jsx";
-import { getTranslations } from "../lib/useTranslation.js";
+import { useTranslation } from "../lib/useTranslation.js";
 
 export default function CareersSection() {
-  const t = getTranslations().careersSection;
+  const t = useTranslation().careersSection;
 
   return (
     <section id="metiers" className="mx-auto max-w-[1280px] px-6 py-20 md:py-28">

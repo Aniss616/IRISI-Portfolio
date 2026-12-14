@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import Folder from "../components/Folder.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { useTheme } from "../lib/useTheme.js";
-import { getTranslations } from "../lib/useTranslation.js";
+import { useTranslation } from "../lib/useTranslation.js";
 
 export default function FaqSection() {
   const { colors: theme, resolved } = useTheme();
   const folderContainerRef = useRef(null);
   const [folderWidth, setFolderWidth] = useState(0);
-  const t = getTranslations().faqSection;
+  const t = useTranslation().faqSection;
 
   useEffect(() => {
     const container = folderContainerRef.current;

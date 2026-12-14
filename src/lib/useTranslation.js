@@ -1,6 +1,11 @@
 import { TRANSLATIONS } from "../data/translations.js";
+import { useLang } from "./useLang.js";
 
-export function getTranslations(pathname) {
-  const isEn = typeof window !== 'undefined' ? window.location.pathname.startsWith('/en') : pathname?.startsWith('/en');
-  return isEn ? TRANSLATIONS.en : TRANSLATIONS.fr;
+export function getTranslations(lang = 'fr') {
+  return lang === 'en' ? TRANSLATIONS.en : TRANSLATIONS.fr;
+}
+
+export function useTranslation() {
+  const { lang } = useLang();
+  return getTranslations(lang);
 }

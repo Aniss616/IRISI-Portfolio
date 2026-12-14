@@ -7,6 +7,7 @@ import SiteHeader from "./components/layout/SiteHeader.jsx";
 import CustomCursor from "./components/CustomCursor/CustomCursor.jsx";
 import { findModule } from "./data/modules.js";
 import { getHashTarget, resolveRoute, useLocation } from "./router.js";
+import { useLang } from "./lib/useLang.js";
 import { useTheme } from "./lib/useTheme.js";
 
 // La page d'accueil reste dans le bundle initial (elle porte les ancres) ; les
@@ -25,7 +26,12 @@ export default function App() {
   const route = resolveRoute(location.pathname);
   const currentModule = route.type === "module" ? findModule(route.slug) : null;
   const { colors: theme, resolved } = useTheme();
+  const { lang } = useLang();
   const isHome = route.type === "home";
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
 
   useEffect(() => {
     if (location.navigationType === "load" && !location.hash) return undefined;

@@ -1,8 +1,8 @@
 import TechHeading from "../components/TechHeading.jsx";
-import { getTranslations } from "../lib/useTranslation.js";
+import { useTranslation } from "../lib/useTranslation.js";
 
 export default function HeroSection() {
-  const t = getTranslations().hero;
+  const t = useTranslation().hero;
 
   return (
     <section className="mx-auto max-w-[1280px] px-6 pt-28 pb-14 sm:pt-36 md:pb-20">
