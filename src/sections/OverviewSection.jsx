@@ -2,6 +2,8 @@ import CardDeal from "../components/CardDeal/CardDeal.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { useTranslation } from "../lib/useTranslation.js";
 
+// The card face is drawn twice by the deck (plain, then filled with the light),
+// so its colours come from the --deal-* variables it sets, with theme fallbacks.
 function PillarContent({ pillar }) {
   return (
     <div
@@ -42,12 +44,15 @@ export default function OverviewSection() {
 
   return (
     <section id="filiere" className="relative mx-auto max-w-7xl px-6">
+      {/* Landing target for the hero CTA: with the deck pinned, the fully dealt
+          state is one viewport before the section's end. */}
       <span
         id="filiere-cartes"
         aria-hidden="true"
         className="block scroll-mt-22 lg:absolute lg:top-[calc(100%-100svh)] lg:scroll-mt-0"
       />
 
+      {/* Narrow screens: the same content, plain and unpinned. */}
       <div className="py-20 lg:hidden">
         <SectionHeading label={t.eyebrow} title={t.title} />
         <p className="body-light mt-8 max-w-140">{t.intro}</p>

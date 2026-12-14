@@ -29,6 +29,8 @@ export default function FaqSection() {
     return () => observer.disconnect();
   }, []);
 
+  // The open book uses a 2.5× scene width. Scale only when its containing
+  // column is narrower, so the desktop size remains unchanged.
   const folderSize = folderWidth ? Math.min(1.2, folderWidth / 450) : 1.2;
 
   return (

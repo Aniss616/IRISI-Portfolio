@@ -15,6 +15,8 @@ export default function ModulesSection() {
   const modules = localizeModules(lang);
   const t = useTranslation().modulesSection;
 
+  // Le clic sur la carte ouverte ne doit pas être capté par la rangée (elle le
+  // prendrait pour un clic extérieur et refermerait la carte avant le lien).
   useEffect(() => {
     const link = linkRef.current;
     if (!link) return;
@@ -44,6 +46,7 @@ export default function ModulesSection() {
         </div>
       </div>
 
+      {/* Pleine largeur : les cartes sont coupées par les bords et fondues. */}
       <div
         data-posters={items === null ? 'pending' : posterError ? 'error' : 'ready'}
         className={`relative mt-12 w-full ${items === null || posterError ? 'min-h-[440px]' : 'h-[440px] sm:h-[540px] lg:h-[640px]'}`}

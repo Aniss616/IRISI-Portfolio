@@ -1,3 +1,5 @@
+import { FACTS, PILLARS, CAREERS, FAQ, ADMISSIONS } from "./program.js";
+
 export const TRANSLATIONS = {
   fr: {
     skipLink: "Aller au contenu",
@@ -43,46 +45,13 @@ export const TRANSLATIONS = {
       title: "Ingénierie en Réseaux\nInformatique & Systèmes\nd’Information",
       description: "Concevoir, déployer et sécuriser les infrastructures réseau, le cloud et les systèmes d’information de demain.",
       cta: "Découvrir la filière",
-      facts: [
-        { value: "6", label: "semestres" },
-        { value: "30+", label: "modules" },
-        { value: "3", label: "stages & PFE" },
-        { value: "6", label: "métiers visés" },
-      ],
+      facts: FACTS,
     },
     overview: {
       eyebrow: "La filière en bref",
       title: "Former des ingénieurs\nqui relient les systèmes\naux usages.",
       intro: "Le programme IRISI forme des ingénieurs spécialisés dans les réseaux informatiques et les systèmes d’information : concevoir et administrer des infrastructures complexes, maîtriser les technologies de pointe — réseaux, bases de données, cloud, middleware — et piloter des projets en méthodes agiles et DevOps.",
-      pillars: [
-        {
-          title: "Objectifs",
-          items: [
-            "Concevoir et administrer des infrastructures complexes",
-            "Maîtriser réseaux, cloud et systèmes d’information",
-            "Développer des applications web et mobiles",
-            "Piloter des projets en mode agile et DevOps",
-          ],
-        },
-        {
-          title: "Compétences",
-          items: [
-            "Administration systèmes et réseaux",
-            "Bases de données et cloud computing",
-            "Développement full-stack",
-            "Sécurité des applications et des services",
-          ],
-        },
-        {
-          title: "Débouchés",
-          items: [
-            "Ingénieur réseaux",
-            "Architecte cloud",
-            "Consultant systèmes d’information",
-            "Data / Big Data engineer",
-          ],
-        },
-      ],
+      pillars: PILLARS,
     },
     modulesSection: {
       eyebrow: "Sélection",
@@ -103,14 +72,7 @@ export const TRANSLATIONS = {
     careersSection: {
       eyebrow: "Débouchés",
       title: "Six métiers,\nun même socle technique.",
-      careers: [
-        { title: "Ingénieur réseaux", desc: "Conçoit, déploie et exploite les infrastructures." },
-        { title: "Administrateur systèmes et réseaux", desc: "Garantit la disponibilité et la sécurité du SI." },
-        { title: "Architecte cloud", desc: "Dimensionne des plateformes virtualisées et élastiques." },
-        { title: "Consultant systèmes d’information", desc: "Accompagne la transformation numérique des organisations." },
-        { title: "Développeur full-stack", desc: "Réalise des applications web complètes et sécurisées." },
-        { title: "Data / Big Data engineer", desc: "Industrialise la collecte et le traitement des données." },
-      ],
+      careers: CAREERS,
     },
     faqSection: {
       eyebrow: "FAQ",
@@ -118,44 +80,12 @@ export const TRANSLATIONS = {
       description: "Cinq réponses tirées de la brochure. Ouvrez la pochette, chaque fiche répond à une question.",
       hint: "ouvrir · cliquer une fiche · la glisser hors de la pochette",
       folderLabel: "FAQ IRISI",
-      items: [
-        {
-          q: "Quel est le rythme de la formation ?",
-          a: "Trois ans, six semestres, avec des modules techniques, des langues et des Power Skills à chaque semestre.",
-        },
-        {
-          q: "Quels stages sont prévus ?",
-          a: "Un stage d’initiation de 30 jours fin S2, un stage technicien de 60 jours fin S4, puis le projet de fin d’études au S6.",
-        },
-        {
-          q: "Quels diplômes sont acceptés ?",
-          a: "Deux années préparatoires, un DEUG, un DEUST ou une licence en informatique. Des passerelles existent vers la deuxième année.",
-        },
-        {
-          q: "Comment se passe la sélection ?",
-          a: "Sur dossier, puis un test écrit (programmation, bases de données, réseaux, logique) et un entretien.",
-        },
-        {
-          q: "Quel métier à la sortie ?",
-          a: "Ingénieur réseaux, architecte cloud, développeur full-stack ou data engineer, selon les modules et les stages choisis.",
-        },
-      ],
+      items: FAQ,
     },
     admissionSection: {
       eyebrow: "Admission",
       title: "Deux portes d’entrée.",
-      admissions: [
-        {
-          title: "Première année",
-          body: "Ouverte aux titulaires de deux années préparatoires, d’un DEUG, d’un DEUST ou d’une licence en informatique.",
-          detail: "Sélection : dossier, test écrit et entretien.",
-        },
-        {
-          title: "Passerelles en deuxième année",
-          body: "Licence en sécurité, cybersécurité ou développement ; ou validation de la première année du cycle ingénieur SIT.",
-          detail: "Sélection : dossier, test et entretien.",
-        },
-      ],
+      admissions: ADMISSIONS,
     },
     clubSection: {
       eyebrow: "Vie Associative",

@@ -1,4 +1,5 @@
 import SectionHeading from "../components/SectionHeading.jsx";
+import { TRANSLATIONS } from "../data/translations.js";
 import { useTranslation } from "../lib/useTranslation.js";
 
 const SOCIALS = [
@@ -35,6 +36,14 @@ const SOCIALS = [
     ),
   },
 ];
+
+// Export historique conservé pour les consommateurs existants du bloc club.
+export const CSC_DATA = {
+  ...TRANSLATIONS.fr.clubSection,
+  title: "Computer Science Club",
+  tagline: "Le pôle étudiant de l’innovation, du code et du partage à la FST de Marrakech.",
+  socials: SOCIALS,
+};
 
 export default function ClubSection() {
   const t = useTranslation().clubSection;
