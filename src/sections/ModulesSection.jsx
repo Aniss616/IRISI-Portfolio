@@ -4,14 +4,15 @@ import SectionHeading from "../components/SectionHeading.jsx";
 import { FEATURED_MODULES } from "../data/modules.js";
 import { linkProps } from "../router.js";
 import { useModulePosters } from "./ModulesSection/useModulePosters.js";
+import { getTranslations } from "../lib/useTranslation.js";
 
 export default function ModulesSection() {
   const [focused, setFocused] = useState(-1);
   const linkRef = useRef(null);
   const { items, posterError, sectionRef } = useModulePosters();
+  const t = getTranslations().modulesSection;
+  const isEn = typeof window !== 'undefined' && window.location.pathname.startsWith('/en');
 
-  // Le clic sur la carte ouverte ne doit pas être capté par la rangée (elle le
-  // prendrait pour un clic extérieur et refermerait la carte avant le lien).
   useEffect(() => {
     const link = linkRef.current;
     if (!link) return;
@@ -30,19 +31,17 @@ export default function ModulesSection() {
     <section id="modules" ref={sectionRef} className="relative py-20 md:py-28">
       <div className="mx-auto max-w-[1280px] px-6">
         <div className="flex flex-wrap items-end justify-between gap-8">
-          <SectionHeading label="Sélection" title={"Modules à la une."}>
+          <SectionHeading label={t.eyebrow} title={t.title}>
             <p className="body-light mt-6 max-w-[430px]">
-              Les huit modules qui portent le métier, du back-end à l&rsquo;IA générative. Glissez la
-              rangée, cliquez une carte pour l&rsquo;ouvrir.
+              {t.description}
             </p>
           </SectionHeading>
           <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ash">
-            glisser · ← → · clic
+            {t.swipeHint}
           </p>
         </div>
       </div>
 
-      {/* Pleine largeur : les cartes sont coupées par les bords et fondues. */}
       <div
         data-posters={items === null ? 'pending' : posterError ? 'error' : 'ready'}
         className={`relative mt-12 w-full ${items === null || posterError ? 'min-h-[440px]' : 'h-[440px] sm:h-[540px] lg:h-[640px]'}`}
@@ -52,7 +51,7 @@ export default function ModulesSection() {
         }}
       >
         {items === null || posterError ? (
-          <ul aria-label="Modules disponibles" className="mx-auto grid max-w-[1280px] list-none gap-x-10 gap-y-5 px-6 py-6 sm:grid-cols-2 lg:grid-cols-4">
+          <ul aria-label="Modules" className="mx-auto grid max-w-[1280px] list-none gap-x-10 gap-y-5 px-6 py-6 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURED_MODULES.map(module => (
               <li key={module.slug} className="border-t border-bone/15 pt-4">
                 <a className="ghost-link" {...linkProps(`/modules/${module.slug}`)}>
@@ -94,7 +93,7 @@ export default function ModulesSection() {
             {target && (
               <a
                 {...linkProps(`/modules/${target.slug}`)}
-                aria-label={`Ouvrir le module ${target.name}`}
+                aria-label={`Open module ${target.name}`}
                 ref={linkRef}
                 className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[10px] outline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-iris"
                 style={{
@@ -102,7 +101,7 @@ export default function ModulesSection() {
                   height: "var(--flex-carousel-card, 0px)",
                 }}
               >
-                <span className="sr-only">Ouvrir le module {target.name}</span>
+                <span className="sr-only">Open module {target.name}</span>
               </a>
             )}
           </FlexCarousel>
@@ -111,7 +110,7 @@ export default function ModulesSection() {
 
       {items !== null && !posterError && (
         <details className="mx-auto mt-6 max-w-[1280px] px-6">
-          <summary className="ghost-link">Liens vers les huit modules</summary>
+          <summary className="ghost-link">{t.allModules}</summary>
           <ul className="mt-5 grid list-none gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {FEATURED_MODULES.map(module => (
               <li key={module.slug}>

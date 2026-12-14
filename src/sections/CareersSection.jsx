@@ -1,13 +1,15 @@
 import SectionHeading from "../components/SectionHeading.jsx";
-import { CAREERS } from "../data/program.js";
+import { getTranslations } from "../lib/useTranslation.js";
 
 export default function CareersSection() {
+  const t = getTranslations().careersSection;
+
   return (
     <section id="metiers" className="mx-auto max-w-[1280px] px-6 py-20 md:py-28">
       <div className="grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-24">
-        <SectionHeading label="Débouchés" title={"Six métiers,\nun même socle technique."} />
+        <SectionHeading label={t.eyebrow} title={t.title} />
         <div className="grid gap-x-16 sm:grid-cols-2">
-          {CAREERS.map((career, index) => (
+          {t.careers.map((career, index) => (
             <article key={career.title} className="group border-t border-bone/10 py-6">
               <div className="flex items-baseline gap-4">
                 <span className="num text-[11px] tracking-[0.14em] text-iris">

@@ -15,7 +15,7 @@ const readLocation = navigationType => ({
 export function useLocation() {
   const [location, setLocation] = useState(() =>
     typeof window === "undefined"
-      ? { pathname: "/", search: "", hash: "", navigationType: "load", scrollY: 0 }
+      ? { pathname: "/fr/", search: "", hash: "", navigationType: "load", scrollY: 0 }
       : readLocation("load")
   );
 
@@ -50,9 +50,16 @@ export function navigate(to) {
 }
 
 export function resolveRoute(pathname) {
-  if (pathname === "/" || pathname === "/index.html") return { type: "home" };
+  let clean = pathname;
+  if (clean.startsWith('/fr')) {
+    clean = clean.replace(/^\/fr/, '') || '/';
+  } else if (clean.startsWith('/en')) {
+    clean = clean.replace(/^\/en/, '') || '/';
+  }
 
-  const match = pathname.match(/^\/modules\/([^/]+)\/?$/);
+  if (clean === "/" || clean === "/index.html") return { type: "home" };
+
+  const match = clean.match(/^\/modules\/([^/]+)\/?$/);
   if (!match) return { type: "not-found" };
 
   let slug;

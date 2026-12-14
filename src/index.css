@@ -307,6 +307,30 @@
     outline-offset: 3px;
   }
 
+  .lang-toggle {
+    position: absolute;
+    right: 72px;
+    top: 18px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    background: var(--color-background);
+    border: 1px solid var(--color-ghost-border);
+    border-radius: 10px;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+  .lang-toggle:hover {
+    color: var(--color-text-primary);
+    border-color: var(--color-ghost-border-hover);
+  }
+  .lang-toggle:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
   /* Terminal caret cursor */
   .cursor-layer {
     position: fixed;
