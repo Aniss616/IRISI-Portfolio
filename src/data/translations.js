@@ -1,5 +1,33 @@
 export const TRANSLATIONS = {
   fr: {
+    skipLink: "Aller au contenu",
+    loading: "Chargement de la page…",
+    navLabel: "Navigation principale",
+    themeToggle: {
+      label: "Thème sombre",
+      toLight: "Passer au thème clair",
+      toDark: "Passer au thème sombre",
+    },
+    footer: {
+      navLabel: "Liens de pied de page",
+      disclaimer: "Portfolio étudiant — non officiel",
+    },
+    notFoundPage: {
+      eyebrow: "Page introuvable",
+      title: "Cette page n’existe pas.",
+      backHome: "← Retour à l’accueil",
+    },
+    modulePage: {
+      notFoundEyebrow: "Module introuvable",
+      notFoundTitle: "Ce module n’existe pas.",
+      backToModules: "← Retour aux modules",
+      featuredLink: "← Modules à la une",
+      syllabus: "Au programme",
+      seeSemesters: "Voir les six semestres",
+      posterGenerated: "poster généré",
+      simplifiedPreview: "aperçu simplifié",
+      nextModule: "Module suivant",
+    },
     nav: [
       { id: "filiere", label: "La filière" },
       { id: "formation", label: "Formation" },
@@ -168,6 +196,34 @@ export const TRANSLATIONS = {
     },
   },
   en: {
+    skipLink: "Skip to content",
+    loading: "Loading page…",
+    navLabel: "Main navigation",
+    themeToggle: {
+      label: "Dark theme",
+      toLight: "Switch to light theme",
+      toDark: "Switch to dark theme",
+    },
+    footer: {
+      navLabel: "Footer links",
+      disclaimer: "Student portfolio — unofficial",
+    },
+    notFoundPage: {
+      eyebrow: "Page not found",
+      title: "This page does not exist.",
+      backHome: "← Back to home",
+    },
+    modulePage: {
+      notFoundEyebrow: "Module not found",
+      notFoundTitle: "This module does not exist.",
+      backToModules: "← Back to modules",
+      featuredLink: "← Featured modules",
+      syllabus: "Syllabus",
+      seeSemesters: "View the six semesters",
+      posterGenerated: "generated poster",
+      simplifiedPreview: "simplified preview",
+      nextModule: "Next module",
+    },
     nav: [
       { id: "filiere", label: "Program" },
       { id: "formation", label: "Curriculum" },

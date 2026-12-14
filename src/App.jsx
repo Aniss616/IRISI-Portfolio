@@ -8,6 +8,7 @@ import CustomCursor from "./components/CustomCursor/CustomCursor.jsx";
 import { findModule } from "./data/modules.js";
 import { getHashTarget, resolveRoute, useLocation } from "./router.js";
 import { useLang } from "./lib/useLang.js";
+import { getTranslations } from "./lib/useTranslation.js";
 import { useTheme } from "./lib/useTheme.js";
 
 // La page d'accueil reste dans le bundle initial (elle porte les ancres) ; les
@@ -27,6 +28,7 @@ export default function App() {
   const currentModule = route.type === "module" ? findModule(route.slug) : null;
   const { colors: theme, resolved } = useTheme();
   const { lang } = useLang();
+  const t = getTranslations(lang);
   const isHome = route.type === "home";
 
   useEffect(() => {
@@ -108,7 +110,7 @@ export default function App() {
       </div>
 
       <a href="#top" className="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-20 focus:z-50 focus:bg-void focus:p-4 focus:text-bone">
-        Aller au contenu
+        {t.skipLink}
       </a>
 
       <SiteHeader internal={!isHome} />

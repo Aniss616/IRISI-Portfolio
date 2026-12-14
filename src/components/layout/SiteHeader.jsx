@@ -4,6 +4,7 @@ import ThemeToggle from './ThemeToggle.jsx';
 import LangToggle from './LangToggle.jsx';
 import { NAV_ITEMS } from "../../data/site.js";
 import { NAVIGATE_EVENT } from "../../router.js";
+import { useTranslation } from "../../lib/useTranslation.js";
 
 function useScrollStatus() {
   const [status, setStatus] = useState({ active: "", progress: 0 });
@@ -65,7 +66,8 @@ function useScrollStatus() {
 }
 
 function LineNav() {
-  const labels = NAV_ITEMS.map(item => item.label);
+  const t = useTranslation();
+  const labels = t.nav.map(item => item.label);
   const hrefs = NAV_ITEMS.map(({ id }) => `#${id}`);
   const { active, progress } = useScrollStatus();
   const index = NAV_ITEMS.findIndex(item => item.id === active);
@@ -94,7 +96,7 @@ function LineNav() {
       <LineSidebar
         items={labels}
         hrefs={hrefs}
-        ariaLabel="Navigation principale"
+        ariaLabel={t.navLabel}
         itemWidth={84}
         itemGap={null}
         accentColor="var(--color-text-primary)"

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { FRAME_SEQUENCE, frameIntervalMs, opacityAt } from "./frames.js";
+import { useTranslation } from "../../lib/useTranslation.js";
 
 const DOTS = Array.from({ length: 25 }, (_, index) => index);
 const REDUCED_FRAME = 4; // fully settled grid, no stepping
@@ -9,6 +10,7 @@ const prefersReducedMotion = () =>
   Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
 export default function DotLoader() {
+  const t = useTranslation();
   const [reduced] = useState(prefersReducedMotion);
   const [frame, setFrame] = useState(0);
 
@@ -38,7 +40,7 @@ export default function DotLoader() {
           />
         ))}
       </div>
-      <span className="sr-only">Chargement de la page…</span>
+      <span className="sr-only">{t.loading}</span>
     </div>
   );
 }

@@ -2,6 +2,7 @@ import TechHeading from "../components/TechHeading.jsx";
 import { FEATURED_MODULES } from "../data/modules.js";
 import { getPoster } from "../lib/poster.js";
 import { linkProps } from "../router.js";
+import { useTranslation } from "../lib/useTranslation.js";
 
 // Les titres passent par un canvas qui rétrécit pour tenir sur une ligne : on
 // coupe les noms longs en deux pour qu'ils restent grands sur mobile.
@@ -23,18 +24,20 @@ const splitTitle = name => {
 };
 
 export default function ModulePage({ module }) {
+  const t = useTranslation().modulePage;
+
   if (!module) {
     return (
       <section className="mx-auto max-w-[1280px] px-6 pt-36 pb-24 md:pt-44">
-        <p className="eyebrow">Module introuvable</p>
+        <p className="eyebrow">{t.notFoundEyebrow}</p>
         <TechHeading
           as="h1"
-          text={"Ce module n’existe pas."}
+          text={t.notFoundTitle}
           size="clamp(2rem, 4.6vw, 3.4rem)"
           className="mt-6 max-w-[760px] text-bone"
         />
         <a className="ghost-link mt-10 inline-flex" {...linkProps("/#modules")}>
-          ← Retour aux modules
+          {t.backToModules}
         </a>
       </section>
     );
@@ -51,7 +54,7 @@ export default function ModulePage({ module }) {
     <article className="module-reveal mx-auto flex h-dvh max-w-[1280px] flex-col overflow-y-auto px-6 pt-24 pb-5 md:pb-7">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <a className="ghost-link" {...linkProps("/#modules")}>
-          ← Modules à la une
+          {t.featuredLink}
         </a>
         <p className="eyebrow">
           {module.code} · {module.semester}
@@ -70,7 +73,7 @@ export default function ModulePage({ module }) {
 
       <div className="mt-5 grid min-h-0 flex-1 gap-8 sm:mt-6 lg:grid-cols-[1fr_0.6fr] lg:gap-16">
         <div className="flex min-h-0 flex-col">
-          <h2 className="eyebrow text-ash">Au programme</h2>
+          <h2 className="eyebrow text-ash">{t.syllabus}</h2>
           <ul className="mt-2 flex min-h-0 flex-1 flex-col justify-center">
             {module.topics.map(topic => (
               <li
@@ -86,7 +89,7 @@ export default function ModulePage({ module }) {
           </ul>
 
           <a className="pill mt-4 self-start" {...linkProps("/#formation")}>
-            Voir les six semestres
+            {t.seeSemesters}
           </a>
         </div>
 
@@ -108,13 +111,13 @@ export default function ModulePage({ module }) {
             )}
           </div>
           <figcaption className="mt-3 shrink-0 font-mono text-[11px] uppercase tracking-[0.08em] text-ash">
-            {module.code} · {poster ? "poster généré" : "aperçu simplifié"}
+            {module.code} · {poster ? t.posterGenerated : t.simplifiedPreview}
           </figcaption>
         </figure>
       </div>
 
       <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-bone/10 pt-4">
-        <p className="eyebrow text-ash">Module suivant</p>
+        <p className="eyebrow text-ash">{t.nextModule}</p>
         <a
           className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[20px] font-normal tracking-[-0.02em] text-bone transition-colors hover:text-saffron"
           {...linkProps(`/modules/${next.slug}`)}
