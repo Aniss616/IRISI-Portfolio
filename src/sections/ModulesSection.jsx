@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import FlexCarousel from "../components/FlexCarousel.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
-import { FEATURED_MODULES } from "../data/modules.js";
+import { localizeModules } from "../data/modules.js";
 import { linkProps } from "../router.js";
 import { useModulePosters } from "./ModulesSection/useModulePosters.js";
+import { useLang } from "../lib/useLang.js";
 import { useTranslation } from "../lib/useTranslation.js";
 
 export default function ModulesSection() {
   const [focused, setFocused] = useState(-1);
   const linkRef = useRef(null);
   const { items, posterError, sectionRef } = useModulePosters();
+  const { lang } = useLang();
+  const modules = localizeModules(lang);
   const t = useTranslation().modulesSection;
 
   useEffect(() => {
@@ -24,7 +27,7 @@ export default function ModulesSection() {
     };
   }, [focused]);
 
-  const target = FEATURED_MODULES[focused];
+  const target = modules[focused];
 
   return (
     <section id="modules" ref={sectionRef} className="relative py-20 md:py-28">
@@ -51,7 +54,7 @@ export default function ModulesSection() {
       >
         {items === null || posterError ? (
           <ul aria-label={t.listLabel} className="mx-auto grid max-w-[1280px] list-none gap-x-10 gap-y-5 px-6 py-6 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURED_MODULES.map(module => (
+            {modules.map(module => (
               <li key={module.slug} className="border-t border-bone/15 pt-4">
                 <a className="ghost-link" {...linkProps(`/modules/${module.slug}`)}>
                   {module.name}
@@ -112,7 +115,7 @@ export default function ModulesSection() {
         <details className="mx-auto mt-6 max-w-[1280px] px-6">
           <summary className="ghost-link">{t.allModules}</summary>
           <ul className="mt-5 grid list-none gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURED_MODULES.map(module => (
+            {modules.map(module => (
               <li key={module.slug}>
                 <a className="ghost-link" {...linkProps(`/modules/${module.slug}`)}>{module.name}</a>
               </li>

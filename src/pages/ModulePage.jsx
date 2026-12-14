@@ -1,7 +1,8 @@
 import TechHeading from "../components/TechHeading.jsx";
-import { FEATURED_MODULES } from "../data/modules.js";
+import { FEATURED_MODULES, localizeModule } from "../data/modules.js";
 import { getPoster } from "../lib/poster.js";
 import { linkProps } from "../router.js";
+import { useLang } from "../lib/useLang.js";
 import { useTranslation } from "../lib/useTranslation.js";
 
 // Les titres passent par un canvas qui rétrécit pour tenir sur une ligne : on
@@ -24,6 +25,7 @@ const splitTitle = name => {
 };
 
 export default function ModulePage({ module }) {
+  const { lang } = useLang();
   const t = useTranslation().modulePage;
 
   if (!module) {
@@ -44,7 +46,7 @@ export default function ModulePage({ module }) {
   }
 
   const position = FEATURED_MODULES.findIndex(item => item.slug === module.slug);
-  const next = FEATURED_MODULES[(position + 1) % FEATURED_MODULES.length];
+  const next = localizeModule(FEATURED_MODULES[(position + 1) % FEATURED_MODULES.length], lang);
   const poster = getPoster(module, position, { cta: false });
 
   // Une seule hauteur d'écran (dvh : barres mobiles comprises) : la fiche se

@@ -42,6 +42,7 @@ export const SEMESTERS = [
     n: "01",
     colorToken: "semester1",
     title: "Semestre 1",
+    titleEn: "Semester 1",
     stage: null,
     modules: [
       "Mathématique pour l’ingénieur",
@@ -52,12 +53,23 @@ export const SEMESTERS = [
       "Systèmes de gestion de contenu (CMS)",
       "Langues étrangères (anglais / français)",
     ],
+    modulesEn: [
+      "Mathematics for Engineers",
+      "Object-Oriented Programming in Java",
+      "Operating Systems",
+      "Networks and Standardization",
+      "Information Systems",
+      "Content Management Systems (CMS)",
+      "Foreign Languages (English / French)",
+    ],
   },
   {
     n: "02",
     colorToken: "semester2",
     title: "Semestre 2",
+    titleEn: "Semester 2",
     stage: "Stage initiation · 30 jours",
+    stageEn: "Initiation internship · 30 days",
     modules: [
       "Génie logiciel et UML",
       { slug: "developpement-web-back-end" },
@@ -67,11 +79,21 @@ export const SEMESTERS = [
       "Power Skills : art et culture",
       "Langues étrangères (anglais / français)",
     ],
+    modulesEn: [
+      "Software Engineering and UML",
+      { slug: "developpement-web-back-end" },
+      { slug: "bases-de-donnees" },
+      "Networks and Protocols",
+      "System and Network Administration",
+      "Power Skills: Art and Culture",
+      "Foreign Languages (English / French)",
+    ],
   },
   {
     n: "03",
     colorToken: "semester3",
     title: "Semestre 3",
+    titleEn: "Semester 3",
     stage: null,
     modules: [
       { slug: "machine-learning" },
@@ -82,12 +104,23 @@ export const SEMESTERS = [
       "Power Skills : intelligence artificielle et IoT",
       "Langues étrangères (français / anglais)",
     ],
+    modulesEn: [
+      { slug: "machine-learning" },
+      { slug: "developpement-web-front-end" },
+      { slug: "programmation-mobile" },
+      "Java Programming and Security",
+      "Computer Vision",
+      "Power Skills: Artificial Intelligence and IoT",
+      "Foreign Languages (French / English)",
+    ],
   },
   {
     n: "04",
     colorToken: "semester4",
     title: "Semestre 4",
+    titleEn: "Semester 4",
     stage: "Stage technicien · 60 jours",
+    stageEn: "Technician internship · 60 days",
     modules: [
       "Conduite de projet informatique et méthodes agiles",
       "Génie logiciel et DevOps",
@@ -97,11 +130,21 @@ export const SEMESTERS = [
       "Power Skills : management de projets et entreprise",
       "Langues étrangères (français / anglais)",
     ],
+    modulesEn: [
+      "IT Project Management and Agile Methods",
+      "Software Engineering and DevOps",
+      "Business Intelligence and Data Warehousing",
+      "Concurrent Programming",
+      { slug: "virtualisation-et-cloud" },
+      "Power Skills: Project Management and Business",
+      "Foreign Languages (English / French)",
+    ],
   },
   {
     n: "05",
     colorToken: "semester5",
     title: "Semestre 5",
+    titleEn: "Semester 5",
     stage: null,
     modules: [
       "NLP et web analytics",
@@ -112,13 +155,25 @@ export const SEMESTERS = [
       "Power Skills : employment skills",
       "Langues étrangères (français / anglais)",
     ],
+    modulesEn: [
+      "NLP and Web Analytics",
+      { slug: "deep-learning-ia-generative" },
+      "Data Governance and Big Data",
+      { slug: "securite-des-applications" },
+      "Innovation and Technological Advances in Projects",
+      "Power Skills: Employment Skills",
+      "Foreign Languages (English / French)",
+    ],
   },
   {
     n: "06",
     colorToken: "semester6",
     title: "Semestre 6",
+    titleEn: "Semester 6",
     stage: "Projet de fin d’études",
+    stageEn: "Final year project",
     modules: ["Projet de fin d’études (PFE) — sujet, encadrement, soutenance."],
+    modulesEn: ["Final Year Project (PFE) — topic, supervision, defense."],
   },
 ];
 
@@ -127,29 +182,34 @@ const SHORT_LABELS = {
   "Stage initiation": "Init",
   "Stage technicien": "Tech",
   "Projet de fin d’études": "PFE",
+  "Initiation internship": "Init",
+  "Technician internship": "Tech",
+  "Final year project": "PFE",
 };
 
 // Frise du parcours : chaque semestre, suivi de son stage quand la brochure en
 // prévoit un (S2, S4 et S6). Neuf entrées, dans l’ordre chronologique.
-export function buildParcours(semesters = SEMESTERS) {
+export function buildParcours(semesters = SEMESTERS, lang = "fr") {
+  const isEn = lang === "en";
   return semesters.flatMap(semester => {
     const semesterItem = {
       id: `semestre-${semester.n}`,
       kicker: semester.n,
-      title: semester.title,
+      title: isEn ? semester.titleEn ?? semester.title : semester.title,
       label: `S${Number(semester.n)}`,
-      detail: semester.modules,
+      detail: isEn ? semester.modulesEn ?? semester.modules : semester.modules,
       colorToken: semester.colorToken,
       tone: "fill",
     };
-    if (!semester.stage) return [semesterItem];
+    const stage = isEn ? semester.stageEn ?? semester.stage : semester.stage;
+    if (!stage) return [semesterItem];
 
-    const [title, duration] = semester.stage.split(" · ");
+    const [title, duration] = stage.split(" · ");
     return [
       semesterItem,
       {
         id: `stage-${semester.n}`,
-        kicker: "Stage",
+        kicker: isEn ? "Internship" : "Stage",
         title,
         label: SHORT_LABELS[title] ?? title,
         meta: duration,

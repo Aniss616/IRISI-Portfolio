@@ -25,9 +25,9 @@ export default function App() {
   const backdrop = useRef(null);
   const location = useLocation();
   const route = resolveRoute(location.pathname);
-  const currentModule = route.type === "module" ? findModule(route.slug) : null;
   const { colors: theme, resolved } = useTheme();
   const { lang } = useLang();
+  const currentModule = route.type === "module" ? findModule(route.slug, lang) : null;
   const t = getTranslations(lang);
   const isHome = route.type === "home";
 
