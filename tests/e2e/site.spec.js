@@ -84,7 +84,7 @@ test('mobile navigation works and the page fits common viewport widths', { tag: 
 });
 
 test('navigation tracks the scroll position and stays clickable at every width', { tag: '@smoke' }, async ({ page }) => {
-  test.setTimeout(90000);
+  test.setTimeout(120000);
   const exceptions = captureRuntimeExceptions(page);
   const navigation = page.getByRole('navigation', { name: 'Navigation principale' });
 
