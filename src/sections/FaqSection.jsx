@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import Folder from "../components/Folder.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
-import { FAQ } from "../data/program.js";
 import { useTheme } from "../lib/useTheme.js";
+import { useTranslation } from "../lib/useTranslation.js";
 
 export default function FaqSection() {
   const { colors: theme, resolved } = useTheme();
   const folderContainerRef = useRef(null);
   const [folderWidth, setFolderWidth] = useState(0);
+  const t = useTranslation().faqSection;
 
   useEffect(() => {
     const container = folderContainerRef.current;
@@ -36,18 +37,17 @@ export default function FaqSection() {
     <section id="faq" className="mx-auto max-w-[1280px] px-6 py-20 md:py-28">
       <div className="grid gap-16 lg:grid-cols-2 lg:gap-24">
         <div>
-          <SectionHeading label="FAQ" title={"Les questions\nqui reviennent."}>
+          <SectionHeading label={t.eyebrow} title={t.title}>
             <p className="body-light mt-6 max-w-[420px]">
-              Cinq réponses tirées de la brochure. Ouvrez la pochette, chaque fiche répond à une
-              question.
+              {t.description}
             </p>
           </SectionHeading>
 
           <div ref={folderContainerRef} className="mt-14 w-full">
             <div className="flex w-full justify-center">
               <Folder
-                label="FAQ IRISI"
-                items={FAQ.map(item => ({ title: item.q, description: item.a }))}
+                label={t.folderLabel}
+                items={t.items.map(item => ({ title: item.q, description: item.a }))}
                 mode="book"
                 variant="solid"
                 layout="spread"
@@ -68,13 +68,13 @@ export default function FaqSection() {
               />
             </div>
             <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.08em] text-ash">
-              ouvrir · cliquer une fiche · la glisser hors de la pochette
+              {t.hint}
             </p>
           </div>
         </div>
 
         <ol className="w-full self-start border-t border-bone/10">
-          {FAQ.map((item, index) => (
+          {t.items.map((item, index) => (
             <li key={item.q} className="border-b border-bone/10 py-5">
               <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-ash">
                 {String(index + 1).padStart(2, "0")}

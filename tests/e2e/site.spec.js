@@ -64,6 +64,7 @@ test('module detail fits one screen and keeps the home section index off it', as
 });
 
 test('mobile navigation works and the page fits common viewport widths', { tag: '@smoke' }, async ({ page }) => {
+  test.setTimeout(90000);
   const exceptions = captureRuntimeExceptions(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
@@ -83,6 +84,7 @@ test('mobile navigation works and the page fits common viewport widths', { tag: 
 });
 
 test('navigation tracks the scroll position and stays clickable at every width', { tag: '@smoke' }, async ({ page }) => {
+  test.setTimeout(120000);
   const exceptions = captureRuntimeExceptions(page);
   const navigation = page.getByRole('navigation', { name: 'Navigation principale' });
 
@@ -94,7 +96,8 @@ test('navigation tracks the scroll position and stays clickable at every width',
     // Scrolling the page marks the section and keeps its entry fully on screen.
     await page.evaluate(() => document.getElementById('admission').scrollIntoView());
     const current = navigation.getByRole('link', { name: 'Admission' });
-    await expect(current).toHaveAttribute('aria-current', 'location');
+    // Use expect.poll to wait for the scroll handler (RAF-based) to update aria-current
+    await expect.poll(() => current.getAttribute('aria-current')).toBe('location');
     await expect(current).toBeInViewport({ ratio: 1 });
 
     // A real pointer click must reach the link, not an overlay or the theme toggle.

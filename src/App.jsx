@@ -7,6 +7,8 @@ import SiteHeader from "./components/layout/SiteHeader.jsx";
 import CustomCursor from "./components/CustomCursor/CustomCursor.jsx";
 import { findModule } from "./data/modules.js";
 import { getHashTarget, resolveRoute, useLocation } from "./router.js";
+import { useLang } from "./lib/useLang.js";
+import { getTranslations } from "./lib/useTranslation.js";
 import { useTheme } from "./lib/useTheme.js";
 
 // La page d'accueil reste dans le bundle initial (elle porte les ancres) ; les
@@ -23,12 +25,19 @@ export default function App() {
   const backdrop = useRef(null);
   const location = useLocation();
   const route = resolveRoute(location.pathname);
-  const currentModule = route.type === "module" ? findModule(route.slug) : null;
   const { colors: theme, resolved } = useTheme();
+  const { lang } = useLang();
+  const currentModule = route.type === "module" ? findModule(route.slug, lang) : null;
+  const t = getTranslations(lang);
   const isHome = route.type === "home";
 
   useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  useEffect(() => {
     if (location.navigationType === "load" && !location.hash) return undefined;
+    if (location.navigationType === "push" && location.preserveScroll) return undefined;
 
     const frame = requestAnimationFrame(() => {
       const id = getHashTarget(location.hash);
@@ -41,7 +50,7 @@ export default function App() {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [location.pathname, location.hash, location.navigationType, location.scrollY]);
+  }, [location.pathname, location.hash, location.navigationType, location.preserveScroll, location.scrollY]);
 
   useEffect(() => {
     if (!isHome) {
@@ -101,7 +110,7 @@ export default function App() {
       </div>
 
       <a href="#top" className="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-20 focus:z-50 focus:bg-void focus:p-4 focus:text-bone">
-        Aller au contenu
+        {t.skipLink}
       </a>
 
       <SiteHeader internal={!isHome} />

@@ -81,6 +81,7 @@ export function getPoster(module, index = 0, { theme = resolveTheme(), cta = tru
     WIDTH,
     HEIGHT,
     cta,
+    module.lang,
   ]);
   if (cache.has(key)) return cache.get(key);
 
@@ -228,7 +229,7 @@ export function getPoster(module, index = 0, { theme = resolveTheme(), cta = tru
     } catch {
       /* ignore */
     }
-    ctx.fillText("VOIR LE MODULE  →", pad, ctaBaseline);
+    ctx.fillText(module.lang === "en" ? "VIEW MODULE  →" : "VOIR LE MODULE  →", pad, ctaBaseline);
   }
 
   let url;

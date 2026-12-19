@@ -1,7 +1,7 @@
-export default function CarouselFallback({ items }) {
+export default function CarouselFallback({ items, label = "Modules disponibles" }) {
   return (
     <ul
-      aria-label="Modules disponibles"
+      aria-label={label}
       className="absolute inset-0 m-0 flex list-none items-center gap-5 overflow-x-auto px-6 py-4"
     >
       {items.map((item, index) => {

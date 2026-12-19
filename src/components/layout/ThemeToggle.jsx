@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { useTheme } from '../../lib/useTheme.js';
+import { useTranslation } from '../../lib/useTranslation.js';
 
 // The mark is a developer at a computer, and the screen carries the mode: a sun
 // in light, a crescent in dark. Keeping the sky out of the scene is what makes
@@ -32,6 +33,7 @@ function Crescent({ maskId }) {
 
 export default function ThemeToggle() {
   const { resolved, setPreference } = useTheme();
+  const t = useTranslation().themeToggle;
   const dark = resolved === 'dark';
   // useId emits colons, which url(#…) cannot reference safely.
   const maskId = `theme-moon-${useId().replace(/:/g, '')}`;
@@ -39,9 +41,9 @@ export default function ThemeToggle() {
   return (
     <button
       type="button"
-      aria-label="Thème sombre"
+      aria-label={t.label}
       aria-pressed={dark}
-      title={dark ? 'Passer au thème clair' : 'Passer au thème sombre'}
+      title={dark ? t.toLight : t.toDark}
       onClick={() => setPreference(dark ? 'light' : 'dark')}
       className="theme-toggle"
     >

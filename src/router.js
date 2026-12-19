@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { localizePath, stripLangPrefix } from "./lib/lang.js";
 
 export const NAVIGATE_EVENT = "irisi:navigate";
 
@@ -10,12 +11,13 @@ const readLocation = navigationType => ({
   scrollY: Number.isFinite(window.history.state?.irisiScrollY)
     ? window.history.state.irisiScrollY
     : 0,
+  preserveScroll: Boolean(window.history.state?.irisiPreserveScroll),
 });
 
 export function useLocation() {
   const [location, setLocation] = useState(() =>
     typeof window === "undefined"
-      ? { pathname: "/", search: "", hash: "", navigationType: "load", scrollY: 0 }
+      ? { pathname: "/fr/", search: "", hash: "", navigationType: "load", scrollY: 0, preserveScroll: false }
       : readLocation("load")
   );
 
@@ -32,10 +34,11 @@ export function useLocation() {
   return location;
 }
 
-export function navigate(to) {
+export function navigate(to, { preserveScroll = false } = {}) {
   if (typeof window === "undefined") return;
+  const target = localizePath(to, window.location.pathname);
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-  if (to === current) return;
+  if (target === current) return;
   const currentState = window.history.state;
   window.history.replaceState(
     {
@@ -45,14 +48,23 @@ export function navigate(to) {
     "",
     current
   );
-  window.history.pushState({ irisiScrollY: 0 }, "", to);
+  window.history.pushState(
+    {
+      irisiScrollY: preserveScroll ? window.scrollY : 0,
+      irisiPreserveScroll: preserveScroll,
+    },
+    "",
+    target
+  );
   window.dispatchEvent(new Event(NAVIGATE_EVENT));
 }
 
 export function resolveRoute(pathname) {
-  if (pathname === "/" || pathname === "/index.html") return { type: "home" };
+  const clean = stripLangPrefix(pathname);
 
-  const match = pathname.match(/^\/modules\/([^/]+)\/?$/);
+  if (clean === "/" || clean === "/index.html") return { type: "home" };
+
+  const match = clean.match(/^\/modules\/([^/]+)\/?$/);
   if (!match) return { type: "not-found" };
 
   let slug;
@@ -75,22 +87,25 @@ export function getHashTarget(hash) {
   }
 }
 
-export const linkProps = to => ({
-  href: to,
-  onClick: event => {
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      event.currentTarget.target === "_blank" ||
-      event.currentTarget.hasAttribute("download")
-    ) {
-      return;
-    }
-    event.preventDefault();
-    navigate(to);
-  },
-});
+export const linkProps = to => {
+  const href = typeof window === "undefined" ? to : localizePath(to, window.location.pathname);
+  return {
+    href,
+    onClick: event => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey ||
+        event.currentTarget.target === "_blank" ||
+        event.currentTarget.hasAttribute("download")
+      ) {
+        return;
+      }
+      event.preventDefault();
+      navigate(href);
+    },
+  };
+};

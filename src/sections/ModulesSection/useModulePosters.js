@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { FEATURED_MODULES } from '../../data/modules.js';
+import { localizeModules } from '../../data/modules.js';
+import { localizePath } from '../../lib/lang.js';
 import { preparePosters } from '../../lib/poster.js';
+import { useLang } from '../../lib/useLang.js';
 import { useTheme } from '../../lib/useTheme.js';
 
 export function useModulePosters() {
   const { resolved } = useTheme();
+  const { lang } = useLang();
   const [items, setItems] = useState(null);
   const [posterError, setPosterError] = useState(false);
   const sectionRef = useRef(null);
@@ -17,31 +20,32 @@ export function useModulePosters() {
     let timeoutHandle = null;
     const controller = new AbortController();
 
+    const modules = localizeModules(lang);
     const build = () => {
       const run = () => {
         idleHandle = null;
         timeoutHandle = null;
-        preparePosters(FEATURED_MODULES, { signal: controller.signal })
+        preparePosters(modules, { signal: controller.signal })
           .then(posters => {
             if (!alive) return;
-            setPosterError(posters.length !== FEATURED_MODULES.length || posters.some(poster => !poster));
+            setPosterError(posters.length !== modules.length || posters.some(poster => !poster));
             setItems(
-              FEATURED_MODULES.map((module, index) => ({
+              modules.map((module, index) => ({
                 src: posters[index],
                 alt: module.name,
                 title: module.name,
                 subtitle: module.semester,
-                href: `/modules/${module.slug}`
+                href: localizePath(`/modules/${module.slug}`, window.location.pathname)
               }))
             );
           })
           .catch(() => {
             if (!alive) return;
             setPosterError(true);
-            setItems(FEATURED_MODULES.map(module => ({
+            setItems(modules.map(module => ({
               title: module.name,
               subtitle: module.semester,
-              href: `/modules/${module.slug}`
+              href: localizePath(`/modules/${module.slug}`, window.location.pathname)
             })));
           });
       };
@@ -75,7 +79,7 @@ export function useModulePosters() {
       observer.disconnect();
       cleanup();
     };
-  }, [resolved]);
+  }, [resolved, lang]);
 
   return { items, posterError, sectionRef };
 }

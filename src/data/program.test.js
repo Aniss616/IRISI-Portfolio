@@ -41,3 +41,14 @@ test('closed cards use short labels', () => {
     ['S1', 'S2', 'Init', 'S3', 'S4', 'Tech', 'S5', 'S6', 'PFE'],
   );
 });
+
+test('English parcours translates semesters, stages and module lists', () => {
+  const english = buildParcours(SEMESTERS, 'en');
+  assert.equal(english.length, 9);
+  assert.equal(english[0].title, 'Semester 1');
+  assert.ok(english[0].detail.includes('Operating Systems'));
+  assert.equal(english[2].kicker, 'Internship');
+  assert.equal(english[2].title, 'Initiation internship');
+  assert.equal(english[2].meta, '30 days');
+  assert.equal(english[5].title, 'Technician internship');
+});

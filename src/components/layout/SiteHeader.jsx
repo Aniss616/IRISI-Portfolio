@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import LineSidebar from "../LineSidebar.jsx";
 import ThemeToggle from './ThemeToggle.jsx';
+import LangToggle from './LangToggle.jsx';
 import { NAV_ITEMS } from "../../data/site.js";
 import { NAVIGATE_EVENT } from "../../router.js";
+import { useTranslation } from "../../lib/useTranslation.js";
 
 function useScrollStatus() {
   const [status, setStatus] = useState({ active: "", progress: 0 });
@@ -64,7 +66,8 @@ function useScrollStatus() {
 }
 
 function LineNav() {
-  const labels = NAV_ITEMS.map(item => item.label);
+  const t = useTranslation();
+  const labels = t.nav.map(item => item.label);
   const hrefs = NAV_ITEMS.map(({ id }) => `#${id}`);
   const { active, progress } = useScrollStatus();
   const index = NAV_ITEMS.findIndex(item => item.id === active);
@@ -93,7 +96,7 @@ function LineNav() {
       <LineSidebar
         items={labels}
         hrefs={hrefs}
-        ariaLabel="Navigation principale"
+        ariaLabel={t.navLabel}
         itemWidth={84}
         itemGap={null}
         accentColor="var(--color-text-primary)"
@@ -129,11 +132,12 @@ export default function SiteHeader({ internal = false }) {
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-void from-55% to-transparent"
       />
-      {/* Sous xl, la marge droite réserve la place du bouton de thème. */}
-      <div className="relative flex justify-center pb-3 pl-6 pr-[76px] pt-6 xl:pr-6">
+      {/* Sous xl, la marge droite réserve la place des boutons de thème et de langue. */}
+      <div className="relative flex justify-center pb-3 pl-6 pr-[124px] pt-6 xl:pr-6">
         {/* Les sections numérotées de l'accueil n'ont pas de sens sur les
             pages internes (module, 404) : seul le thème y reste. */}
         {!internal && <LineNav />}
+        <LangToggle />
         <ThemeToggle />
       </div>
     </header>
