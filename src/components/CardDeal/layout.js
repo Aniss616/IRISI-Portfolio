@@ -1,13 +1,13 @@
 // Deck geometry. Cards are always one column deep and deal from the lower right;
 // on wide panels they occupy the right column, leaving the left for the section text.
 export const DECK = {
-  aspect: 0.62,
-  gap: 18,
-  headroom: 0.16,
-  footroom: 0.12,
+  aspect: 0.45,
+  gap: 8,
+  headroom: 0.05,
+  footroom: 0.05,
   // Share of the panel width the deck gets: the right column, or the middle 90% on phones.
   narrow: 640,
-  fieldLeft: 0.52,
+  fieldLeft: 0.50,
   fieldWidth: 0.44,
   phoneWidth: 0.9,
 };
