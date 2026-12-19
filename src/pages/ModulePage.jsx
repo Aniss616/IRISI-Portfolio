@@ -49,11 +49,8 @@ export default function ModulePage({ module }) {
   const next = localizeModule(FEATURED_MODULES[(position + 1) % FEATURED_MODULES.length], lang);
   const poster = getPoster(module, position, { cta: false });
 
-  // Une seule hauteur d'écran (dvh : barres mobiles comprises) : la fiche se
-  // partage l'espace restant au lieu de défiler. Le défilement interne n'est
-  // qu'un filet de sécurité pour les écrans vraiment courts.
   return (
-    <article className="module-reveal mx-auto flex h-dvh max-w-[1280px] flex-col overflow-y-auto px-6 pt-24 pb-5 md:pb-7">
+    <article className="module-reveal mx-auto flex min-h-dvh max-w-[1280px] flex-col px-6 pt-24 pb-12">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <a className="ghost-link" {...linkProps("/#modules")}>
           {t.featuredLink}
@@ -66,21 +63,21 @@ export default function ModulePage({ module }) {
       <TechHeading
         as="h1"
         text={splitTitle(module.name)}
-        size="clamp(1.9rem, 4.4vw, 3.6rem)"
+        size="clamp(1.8rem, 4vw, 3.4rem)"
         className="mt-5 max-w-[900px] text-bone"
       />
       <p className="body-light mt-3 max-w-[560px] max-sm:text-[15px]">
         {module.description}
       </p>
 
-      <div className="mt-5 grid min-h-0 flex-1 gap-8 sm:mt-6 lg:grid-cols-[1fr_0.6fr] lg:gap-16">
-        <div className="flex min-h-0 flex-col">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_0.6fr] lg:gap-16">
+        <div className="flex flex-col">
           <h2 className="eyebrow text-ash">{t.syllabus}</h2>
-          <ul className="mt-2 flex min-h-0 flex-1 flex-col justify-center">
+          <ul className="mt-3 flex flex-col">
             {module.topics.map(topic => (
               <li
                 key={topic}
-                className="flex gap-3 border-t border-bone/10 py-2.5 text-[16px] font-extralight text-mist last:border-b sm:py-3"
+                className="flex gap-3 border-t border-bone/10 py-3 text-[16px] font-extralight text-mist last:border-b sm:py-3.5"
               >
                 <span aria-hidden="true" className="text-iris">
                   &gt;
@@ -90,23 +87,23 @@ export default function ModulePage({ module }) {
             ))}
           </ul>
 
-          <a className="pill mt-4 self-start" {...linkProps("/#formation")}>
+          <a className="pill mt-6 self-start" {...linkProps("/#formation")}>
             {t.seeSemesters}
           </a>
         </div>
 
-        <figure className="hidden min-h-0 flex-col lg:flex [@media(max-height:700px)]:hidden">
-          <div className="flex min-h-0 flex-1 items-start">
+        <figure className="hidden flex-col lg:flex">
+          <div className="flex items-start">
             {poster ? (
               <img
                 src={poster}
                 alt=""
-                className="max-h-full w-auto max-w-full rounded-[24px] border border-bone/10"
+                className="max-h-[450px] w-auto max-w-full rounded-[24px] border border-bone/10"
               />
             ) : (
               <div
                 aria-hidden="true"
-                className="flex h-full w-full items-center justify-center rounded-[24px] border border-bone/10 px-6 text-center text-[22px] text-mist"
+                className="flex h-[450px] w-full items-center justify-center rounded-[24px] border border-bone/10 px-6 text-center text-[22px] text-mist"
               >
                 {module.name}
               </div>
@@ -118,7 +115,7 @@ export default function ModulePage({ module }) {
         </figure>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-bone/10 pt-4">
+      <div className="mt-12 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-bone/10 pt-6">
         <p className="eyebrow text-ash">{t.nextModule}</p>
         <a
           className="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[20px] font-normal tracking-[-0.02em] text-bone transition-colors hover:text-saffron"
