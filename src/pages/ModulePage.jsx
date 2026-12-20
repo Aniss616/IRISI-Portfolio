@@ -1,5 +1,7 @@
 import TechHeading from "../components/TechHeading.jsx";
+import ModuleQuizCard from "../components/ModuleQuiz/ModuleQuizCard.jsx";
 import { FEATURED_MODULES, localizeModule } from "../data/modules.js";
+import { getModuleQuiz } from "../data/moduleQuizzes.js";
 import { getPoster } from "../lib/poster.js";
 import { linkProps } from "../router.js";
 import { useLang } from "../lib/useLang.js";
@@ -48,6 +50,7 @@ export default function ModulePage({ module }) {
   const position = FEATURED_MODULES.findIndex(item => item.slug === module.slug);
   const next = localizeModule(FEATURED_MODULES[(position + 1) % FEATURED_MODULES.length], lang);
   const poster = getPoster(module, position, { cta: false });
+  const quiz = getModuleQuiz(module.slug, lang);
 
   return (
     <article className="module-reveal mx-auto flex min-h-dvh max-w-[1280px] flex-col px-6 pt-24 pb-12">
@@ -114,6 +117,8 @@ export default function ModulePage({ module }) {
           </figcaption>
         </figure>
       </div>
+
+      {quiz ? <ModuleQuizCard quiz={quiz} t={t} /> : null}
 
       <div className="mt-12 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-bone/10 pt-6">
         <p className="eyebrow text-ash">{t.nextModule}</p>
