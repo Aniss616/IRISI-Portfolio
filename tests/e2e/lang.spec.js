@@ -1,5 +1,24 @@
 import { expect, test } from '@playwright/test';
 import { findModule } from '../../src/data/modules.js';
+import { TRANSLATIONS } from '../../src/data/translations.js';
+
+test('document title and description follow the active language', async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem('irisi-lang', 'fr'));
+  await page.goto('/');
+  await expect(page).toHaveTitle(TRANSLATIONS.fr.meta.title);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    TRANSLATIONS.fr.meta.description,
+  );
+
+  await page.getByRole('button', { name: 'Passer en anglais' }).click();
+  await expect(page).toHaveURL(/\/en\/$/);
+  await expect(page).toHaveTitle(TRANSLATIONS.en.meta.title);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    TRANSLATIONS.en.meta.description,
+  );
+});
 
 test('language toggle keeps the current section and moves to the English route', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

@@ -1,4 +1,12 @@
-export default function CarouselFallback({ items, label = "Modules disponibles" }) {
+import { COMPONENT_DEFAULTS } from '../../data/translations.js';
+import { fillTemplate } from '../../lib/template.js';
+
+export default function CarouselFallback({
+  items,
+  label = COMPONENT_DEFAULTS.carousel.fallbackListLabel,
+  imageLabel = COMPONENT_DEFAULTS.carousel.fallbackImageLabel,
+  moduleLabel = COMPONENT_DEFAULTS.carousel.fallbackModuleLabel
+}) {
   return (
     <ul
       aria-label={label}
@@ -10,12 +18,12 @@ export default function CarouselFallback({ items, label = "Modules disponibles" 
             {item.src && !item.href ? (
               <img
                 src={item.src}
-                alt={item.alt || item.title || `Image ${index + 1}`}
+                alt={item.alt || item.title || fillTemplate(imageLabel, { index: index + 1 })}
                 className="aspect-[3/4] w-full rounded-[10px] object-cover"
               />
             ) : (
               <div className="flex aspect-[3/4] w-full items-center justify-center rounded-[10px] border border-bone/15 px-6 text-center text-[18px] text-bone">
-                {item.title || item.alt || `Module ${index + 1}`}
+                {item.title || item.alt || fillTemplate(moduleLabel, { index: index + 1 })}
               </div>
             )}
             <figcaption className="mt-3 font-mono text-[11px] uppercase tracking-[0.08em] text-ash">

@@ -1,4 +1,6 @@
 import { useFlexCarouselEngine } from './useFlexCarouselEngine.js';
+import { COMPONENT_DEFAULTS } from '../../data/translations.js';
+import { fillTemplate } from '../../lib/template.js';
 import CarouselCaption from './CarouselCaption.jsx';
 import CarouselFallback from './CarouselFallback.jsx';
 import './styles.css';
@@ -14,7 +16,21 @@ export default function FlexCarousel(props) {
     current,
     label
   } = useFlexCarouselEngine(props);
-  const { cardHeight = 0.5, captions = true, children, className = '', style, listLabel } = props;
+  const {
+    cardHeight = 0.5,
+    captions = true,
+    children,
+    className = '',
+    style,
+    listLabel,
+    regionLabel = COMPONENT_DEFAULTS.carousel.regionLabel,
+    statusTemplate = COMPONENT_DEFAULTS.carousel.statusTemplate
+  } = props;
+  const status = fillTemplate(statusTemplate, {
+    label,
+    current: active + 1,
+    total: list.length
+  });
 
   return (
     <div
@@ -23,7 +39,7 @@ export default function FlexCarousel(props) {
       style={{ ...style, '--flex-carousel-half': `${Math.min(Math.max(cardHeight, 0.05), 1) * 50}%` }}
       role="region"
       aria-roledescription="carousel"
-      aria-label="Image carousel"
+      aria-label={regionLabel}
       tabIndex={webglUnavailable ? undefined : 0}
     >
       {webglUnavailable ? (
@@ -39,7 +55,7 @@ export default function FlexCarousel(props) {
             />
           )}
           <div className="sr-only" aria-live="polite" aria-atomic="true">
-            {`${label}, ${active + 1} of ${list.length}`}
+            {status}
           </div>
           {children}
         </>

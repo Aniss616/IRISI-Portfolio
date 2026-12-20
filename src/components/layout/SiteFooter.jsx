@@ -8,8 +8,7 @@ export default function SiteFooter({ internal = false }) {
     <footer className="relative border-t border-bone/10">
       <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-6 py-10 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[12px] font-extralight text-ash">
-          <span className="font-normal text-bone">IRISI</span> — FST Marrakech, Université Cadi
-          Ayyad.
+          <span className="font-normal text-bone">{t.footer.brand}</span> — {t.footer.institution}
         </p>
         <nav aria-label={t.footer.navLabel} className="flex flex-wrap gap-6">
           {t.nav.map(({ id, label }) => {

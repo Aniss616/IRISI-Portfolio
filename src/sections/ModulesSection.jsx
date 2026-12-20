@@ -72,6 +72,9 @@ export default function ModulesSection() {
           <FlexCarousel
             items={items}
             listLabel={t.listLabel}
+            regionLabel={t.carouselLabel}
+            itemLabel={t.carouselItemLabel}
+            statusTemplate={t.carouselStatus}
             preset="ribbon"
             intro="deal"
             cardHeight={0.68}

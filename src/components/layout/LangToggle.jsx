@@ -1,20 +1,22 @@
 import { useLang } from '../../lib/useLang.js';
+import { getTranslations } from '../../lib/useTranslation.js';
 
 export default function LangToggle() {
   const { lang, toggleLang } = useLang();
   const isEn = lang === 'en';
+  const t = getTranslations(lang).langToggle;
 
   return (
     <button
       type="button"
-      aria-label={isEn ? 'Switch to French' : 'Passer en anglais'}
+      aria-label={t.label}
       aria-pressed={isEn}
-      title={isEn ? 'Switch to FR' : 'Passer à EN'}
+      title={t.title}
       onClick={toggleLang}
       className="lang-toggle font-mono uppercase"
     >
       <span className="text-[11px] font-medium tracking-[0.08em]">
-        {isEn ? 'FR' : 'EN'}
+        {t.text}
       </span>
     </button>
   );

@@ -1,4 +1,6 @@
 import { Children, isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { COMPONENT_DEFAULTS } from '../../data/translations.js';
+import { fillTemplate } from '../../lib/template.js';
 import { DEFAULT_ITEMS, MAX_ITEMS } from './constants.js';
 import { backPath, clamp, luma, measureFolder, mixRgb, parseColor, rgbString } from './geometry.js';
 import {
@@ -22,6 +24,7 @@ const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : us
 const Folder = ({
   items,
   label,
+  ariaLabel,
   mode = 'flap',
   variant = 'solid',
   color = '#3d8bff',
@@ -247,6 +250,11 @@ const Folder = ({
   };
 
   const shape = backPath(g);
+  const folderLabel = ariaLabel || (
+    label
+      ? fillTemplate(COMPONENT_DEFAULTS.folder.ariaLabelTemplate, { label })
+      : COMPONENT_DEFAULTS.folder.fallbackLabel
+  );
 
   return (
     <div
@@ -269,7 +277,7 @@ const Folder = ({
         role="button"
         tabIndex={0}
         aria-expanded={isOpen}
-        aria-label={label ? `${label} folder` : 'Folder'}
+        aria-label={folderLabel}
         onClick={toggle}
         onKeyDown={event => {
           if (event.target !== event.currentTarget) return;

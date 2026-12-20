@@ -2,9 +2,8 @@ import SectionHeading from "../components/SectionHeading.jsx";
 import { TRANSLATIONS } from "../data/translations.js";
 import { useTranslation } from "../lib/useTranslation.js";
 
-const SOCIALS = [
-  {
-    name: "Instagram",
+const SOCIAL_LINKS = {
+  instagram: {
     url: "https://www.instagram.com/csc.club_",
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
@@ -14,8 +13,7 @@ const SOCIALS = [
       </svg>
     ),
   },
-  {
-    name: "LinkedIn",
+  linkedin: {
     url: "https://www.linkedin.com/company/club-csc",
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
@@ -25,8 +23,7 @@ const SOCIALS = [
       </svg>
     ),
   },
-  {
-    name: "YouTube",
+  youtube: {
     url: "https://www.youtube.com/@csc.club_fstg",
     icon: (
       <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24">
@@ -35,18 +32,25 @@ const SOCIALS = [
       </svg>
     ),
   },
-];
+};
+
+const buildSocials = entries => entries.flatMap(({ id, name }) => {
+  const link = SOCIAL_LINKS[id];
+  return link ? [{ name, ...link }] : [];
+});
 
 // Export historique conservé pour les consommateurs existants du bloc club.
+const { cscTitle, tagline, socials: socialEntries, ...clubCopy } = TRANSLATIONS.fr.clubSection;
 export const CSC_DATA = {
-  ...TRANSLATIONS.fr.clubSection,
-  title: "Computer Science Club",
-  tagline: "Le pôle étudiant de l’innovation, du code et du partage à la FST de Marrakech.",
-  socials: SOCIALS,
+  ...clubCopy,
+  title: cscTitle,
+  tagline,
+  socials: buildSocials(socialEntries),
 };
 
 export default function ClubSection() {
   const t = useTranslation().clubSection;
+  const socials = buildSocials(t.socials);
 
   return (
     <section id="club" className="mx-auto max-w-7xl px-6 py-20 md:py-28">
@@ -87,7 +91,7 @@ export default function ClubSection() {
           <div className="rounded-xl border border-bone/10 bg-bone/2 p-6 mt-2 flex flex-wrap items-center justify-between gap-4">
             <span className="text-[14px] font-light text-mist">{t.follow}</span>
             <div className="flex items-center gap-5">
-              {SOCIALS.map(social => (
+              {socials.map(social => (
                 <a
                   key={social.name}
                   href={social.url}

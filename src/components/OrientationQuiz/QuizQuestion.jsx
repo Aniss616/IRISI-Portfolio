@@ -1,16 +1,21 @@
+import { useTranslation } from '../../lib/useTranslation.js';
+import { fillTemplate } from '../../lib/template.js';
+
 export default function QuizQuestion({ question, step, total, onChoose, onPrevious }) {
+  const t = useTranslation().orientationQuiz.question;
+
   return (
     <div>
       <div className="flex items-center justify-between gap-4">
         <p className="eyebrow num">
-          Question {step + 1} / {total}
+          {fillTemplate(t.counter, { current: step + 1, total })}
         </p>
         {step > 0 ? (
           <button type="button" className="nav-link" onClick={onPrevious}>
-            Précédent
+            {t.previous}
           </button>
         ) : (
-          <span className="text-[11px] uppercase tracking-[0.12em] text-ash">≈ 2 min</span>
+          <span className="text-[11px] uppercase tracking-[0.12em] text-ash">{t.duration}</span>
         )}
       </div>
 
@@ -36,7 +41,7 @@ export default function QuizQuestion({ question, step, total, onChoose, onPrevio
       </ul>
 
       <p className="mt-6 text-[11px] uppercase tracking-[0.12em] text-ash">
-        Résultat conservé localement dans le navigateur
+        {t.storageNote}
       </p>
     </div>
   );

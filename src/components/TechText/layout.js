@@ -1,4 +1,7 @@
 import { LINE_STEP } from './utils.js';
+import { COMPONENT_DEFAULTS } from '../../data/translations.js';
+
+const GUIDE_LABELS = COMPONENT_DEFAULTS.techText.guideLabels;
 
 export function createTechTextLayout(state, { container, scratchCtx, refreshFonts }) {
   const family = settings => settings.fontFamily || getComputedStyle(container).fontFamily || 'sans-serif';
@@ -116,11 +119,11 @@ export function createTechTextLayout(state, { container, scratchCtx, refreshFont
       left: margin,
       right: margin + inkWidth,
       lines: [
-        { y: baselines[0], label: 'baseline' },
-        { y: xHeight, label: 'x-height' },
-        { y: capHeight, label: 'cap height' },
-        ...(capHeight - ascender > Math.max(11, size * 0.06) ? [{ y: ascender, label: 'ascender' }] : []),
-        { y: descender, label: 'descender' }
+        { y: baselines[0], label: GUIDE_LABELS.baseline },
+        { y: xHeight, label: GUIDE_LABELS.xHeight },
+        { y: capHeight, label: GUIDE_LABELS.capHeight },
+        ...(capHeight - ascender > Math.max(11, size * 0.06) ? [{ y: ascender, label: GUIDE_LABELS.ascender }] : []),
+        { y: descender, label: GUIDE_LABELS.descender }
       ],
       bands: [
         { y0: xHeight, y1: baselines[0], up: true, order: 0 },

@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
-import { PROFILES, QUIZ } from '../../data/program.js';
+import { useEffect, useMemo, useState } from 'react';
 import { calculateQuizResult, isValidQuizResult } from './scoring.js';
+import { useTranslation } from '../../lib/useTranslation.js';
 
 const STORAGE_KEY = 'irisi.profil';
-const profileKeys = Object.keys(PROFILES);
 
 export function useOrientationQuiz() {
+  const { quiz, profiles } = useTranslation().orientationQuiz;
+  const profileKeys = useMemo(() => Object.keys(profiles), [profiles]);
   const [answers, setAnswers] = useState([]);
   const [result, setResult] = useState(null);
 
@@ -16,12 +17,12 @@ export function useOrientationQuiz() {
     } catch {
       // Storage can be unavailable; the quiz remains usable without persistence.
     }
-  }, []);
+  }, [profileKeys]);
 
   const choose = profile => {
     const nextAnswers = [...answers, profile];
     setAnswers(nextAnswers);
-    if (nextAnswers.length < QUIZ.length) return;
+    if (nextAnswers.length < quiz.length) return;
 
     const nextResult = calculateQuizResult(nextAnswers, profileKeys);
     setResult(nextResult);

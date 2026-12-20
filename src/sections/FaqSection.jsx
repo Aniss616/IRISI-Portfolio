@@ -47,6 +47,7 @@ export default function FaqSection() {
             <div className="flex w-full justify-center">
               <Folder
                 label={t.folderLabel}
+                ariaLabel={t.folderAriaLabel}
                 items={t.items.map(item => ({ title: item.q, description: item.a }))}
                 mode="book"
                 variant="solid"

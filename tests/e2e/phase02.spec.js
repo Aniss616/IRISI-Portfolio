@@ -31,7 +31,7 @@ for (const failure of ['canvas export', 'canvas context', 'fonts pending', 'imag
       failure === 'fonts pending' ? 'pending' : failure === 'image decoding' ? 'ready' : 'error', { timeout: 20000 });
     const links = section.getByRole('list', { name: 'Modules disponibles' });
     await expect(links).toBeVisible();
-    if (failure === 'image decoding') await expect(section.getByRole('region', { name: 'Image carousel' })).toBeVisible();
+    if (failure === 'image decoding') await expect(section.getByRole('region', { name: 'Carrousel d’images' })).toBeVisible();
     for (const module of FEATURED_MODULES) {
       await expect(links.getByRole('link', { name: module.name, exact: true })).toHaveAttribute('href', `/modules/${module.slug}`);
     }
