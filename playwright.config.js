@@ -47,7 +47,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium-production',
-      testMatch: ['**/site.spec.js', '**/lang.spec.js', '**/black-screen.spec.js', '**/phase02.spec.js', '**/theme.spec.js', '**/cursor.spec.js'],
+      testMatch: ['**/site.spec.js', '**/lang.spec.js', '**/black-screen.spec.js', '**/phase02.spec.js', '**/theme.spec.js', '**/cursor.spec.js', '**/issues-12-14.spec.js'],
       use: { ...devices['Desktop Chrome'], baseURL: previewUrl }
     },
     {

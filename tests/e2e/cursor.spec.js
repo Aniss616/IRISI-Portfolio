@@ -78,7 +78,8 @@ test('mirrors the affordance each target declares', async ({ page }) => {
   }, probes);
 
   for (const [name, expected] of probes) {
-    await page.locator(`[data-probe="${name}"]`).hover();
+    const box = await page.locator(`[data-probe="${name}"] > div`).boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await expect.poll(() => state(page)).toBe(expected);
   }
 });
@@ -107,8 +108,11 @@ test('shows the held state while the folder is dragged', async ({ page }) => {
   await page.goto('/');
   await page.locator('#faq').scrollIntoViewIfNeeded();
   // The FAQ folder is always rendered, unlike the font-gated carousel posters.
-  const folder = page.locator('#faq [data-mode]').first();
-  const box = await folder.boundingBox();
+  // Dragging begins on a folder item, not on the empty folder surface.
+  await page.locator('#faq [role="button"]').first().click();
+  const item = page.locator('#faq [data-folder-item]').first();
+  await expect(item).toBeVisible();
+  const box = await item.boundingBox();
   const centre = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
 
   await page.mouse.move(centre.x, centre.y);

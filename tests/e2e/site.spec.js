@@ -47,7 +47,7 @@ test('module routes support internal navigation, back, forward, and refresh', { 
   expect(exceptions).toEqual([]);
 });
 
-test('module detail fits one screen and keeps the home section index off it', async ({ page }) => {
+test('module detail and quiz remain scrollable and keep the home section index off it', async ({ page }) => {
   const exceptions = captureRuntimeExceptions(page);
   const module = FEATURED_MODULES[0];
 
@@ -57,7 +57,7 @@ test('module detail fits one screen and keeps the home section index off it', as
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByText(module.description)).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Navigation principale' })).toHaveCount(0);
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+    await expect(page.getByRole('region', { name: 'Mini quiz' })).toBeVisible();
   }
 
   expect(exceptions).toEqual([]);

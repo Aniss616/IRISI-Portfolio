@@ -4,6 +4,8 @@ import { getPoster } from "../lib/poster.js";
 import { linkProps } from "../router.js";
 import { useLang } from "../lib/useLang.js";
 import { useTranslation } from "../lib/useTranslation.js";
+import ModuleQuiz from "../components/ModuleQuiz.jsx";
+import { getModuleQuestions } from "../data/moduleQuizzes.js";
 
 // Les titres passent par un canvas qui rétrécit pour tenir sur une ligne : on
 // coupe les noms longs en deux pour qu'ils restent grands sur mobile.
@@ -49,11 +51,10 @@ export default function ModulePage({ module }) {
   const next = localizeModule(FEATURED_MODULES[(position + 1) % FEATURED_MODULES.length], lang);
   const poster = getPoster(module, position, { cta: false });
 
-  // Une seule hauteur d'écran (dvh : barres mobiles comprises) : la fiche se
-  // partage l'espace restant au lieu de défiler. Le défilement interne n'est
-  // qu'un filet de sécurité pour les écrans vraiment courts.
+  // The module summary fills the first screen; the quiz follows in normal
+  // document flow so all questions remain reachable on short screens.
   return (
-    <article className="module-reveal mx-auto flex h-dvh max-w-[1280px] flex-col overflow-y-auto px-6 pt-24 pb-5 md:pb-7">
+    <article className="module-reveal mx-auto flex min-h-dvh max-w-[1280px] flex-col px-6 pt-24 pb-5 md:pb-7">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <a className="ghost-link" {...linkProps("/#modules")}>
           {t.featuredLink}
@@ -130,6 +131,8 @@ export default function ModulePage({ module }) {
           </span>
         </a>
       </div>
+
+      <ModuleQuiz key={module.slug} questions={getModuleQuestions(module, lang)} lang={lang} />
     </article>
   );
 }
