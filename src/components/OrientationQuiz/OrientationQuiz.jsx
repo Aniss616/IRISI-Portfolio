@@ -1,17 +1,18 @@
-import { PROFILES, QUIZ } from '../../data/program.js';
 import QuizQuestion from './QuizQuestion.jsx';
 import QuizResult from './QuizResult.jsx';
 import { useOrientationQuiz } from './useOrientationQuiz.js';
+import { useTranslation } from '../../lib/useTranslation.js';
 
 export default function OrientationQuiz() {
+  const { quiz, profiles } = useTranslation().orientationQuiz;
   const { step, result, choose, previous, reset } = useOrientationQuiz();
-  if (result) return <QuizResult result={result} profiles={PROFILES} onReset={reset} />;
+  if (result) return <QuizResult result={result} profiles={profiles} onReset={reset} />;
 
   return (
     <QuizQuestion
-      question={QUIZ[step]}
+      question={quiz[step]}
       step={step}
-      total={QUIZ.length}
+      total={quiz.length}
       onChoose={choose}
       onPrevious={previous}
     />

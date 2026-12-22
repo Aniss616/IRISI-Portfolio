@@ -1,20 +1,14 @@
-export const NAV_ITEMS = [
-  { id: "filiere", label: "La filière" },
-  { id: "formation", label: "Formation" },
-  { id: "modules", label: "Modules" },
-  { id: "metiers", label: "Métiers" },
-  { id: "faq", label: "FAQ" },
-  { id: "admission", label: "Admission" },
-  { id: "club", label: "Club CSC" },
-  { id: "contact", label: "Contact" },
-];
+import { TRANSLATIONS } from "./translations.js";
+
+const fr = TRANSLATIONS.fr;
+
+// Les libellés de navigation vivent dans translations.js ; seuls les ids
+// (ancres de section) font partie de la structure du site.
+export const NAV_ITEMS = fr.nav;
 
 export const SITE_CONTACT = {
-  institution: "FST Marrakech — Département informatique, Université Cadi Ayyad.",
-  address: [
-    "Faculté des Sciences et Techniques",
-    "Boulevard Prince Moulay Abdellah, Marrakech",
-  ],
+  institution: fr.contactSection.institution,
+  address: fr.contactSection.address,
   email: "contact@fstg-marrakech.ac.ma",
   brochure: "/brochure-irisi.pdf",
 };

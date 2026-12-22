@@ -1,7 +1,9 @@
+import { COMPONENT_DEFAULTS } from '../../data/translations.js';
+
 export const TAU = Math.PI * 2;
 export const STEP = 1 / 240;
 export const MAX_ITEMS = 6;
-export const DEFAULT_ITEMS = [{ title: 'Brand guidelines' }, { title: 'Launch plan' }, { title: 'Moodboard' }];
+export const DEFAULT_ITEMS = COMPONENT_DEFAULTS.folder.defaultItems;
 
 export const PILE_TURN = [0.5, -1.1, 1.5, -0.7, 1.2, -1.6];
 export const BOOK_REST = [

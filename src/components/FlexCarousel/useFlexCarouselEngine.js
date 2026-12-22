@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { DEFAULT_ITEMS, BEND_PRESETS, PIXEL_BUDGET, INTRO_DURATION } from "./config.js";
+import { COMPONENT_DEFAULTS } from "../../data/translations.js";
 import { wrap, clamp01, easeInOut } from "./math.js";
 import { attachCarouselInteractions } from "./interactions.js";
 import { createImageSlot } from "./imageSlot.js";
@@ -33,7 +34,8 @@ export function useFlexCarouselEngine({
   captureWheel = true,
   onChange,
   onSelect,
-  onFocus
+  onFocus,
+  itemLabel = COMPONENT_DEFAULTS.carousel.itemLabel
 }) {
   const containerRef = useRef(null);
   const settingsRef = useRef(null);
@@ -559,6 +561,6 @@ export function useFlexCarouselEngine({
   }, []);
 
   const current = list[active] || list[0];
-  const label = current ? current.title || current.alt || `Image ${active + 1}` : "";
+  const label = current ? current.title || current.alt || `${itemLabel} ${active + 1}` : "";
   return { containerRef, active, revealed, focusOpen, webglUnavailable, list, current, label };
 }

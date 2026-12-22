@@ -7,19 +7,19 @@ import { useTranslation } from "../lib/useTranslation.js";
 function PillarContent({ pillar }) {
   return (
     <div
-      className="flex h-full flex-col justify-center p-5"
+      className="flex h-full flex-col justify-center px-5 py-3.5"
       style={{
         background: "var(--deal-bg, var(--color-stack-surface))",
         color: "var(--deal-ink, var(--color-text-primary))",
         boxShadow: "inset 0 0 0 1px var(--color-border)",
       }}
     >
-      <h3 className="eyebrow" style={{ color: "var(--deal-mute, var(--color-text-tertiary))" }}>
+      <h3 className="eyebrow text-[13px]" style={{ color: "var(--deal-mute, var(--color-text-tertiary))" }}>
         {pillar.title}
       </h3>
-      <ul className="mt-3 space-y-1.5">
+      <ul className="mt-2 space-y-1">
         {pillar.items.map(item => (
-          <li key={item} className="flex gap-2 text-[14px] font-extralight leading-snug">
+          <li key={item} className="flex gap-2 text-[13px] font-extralight leading-tight">
             <span
               aria-hidden="true"
               style={{ color: "var(--deal-mute, var(--color-text-tertiary))" }}

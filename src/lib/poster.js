@@ -1,4 +1,5 @@
 import { resolveTheme } from "./theme.js";
+import { TRANSLATIONS } from "../data/translations.js";
 
 // Posters des cartes : un dégradé par module, généré en canvas (aucune image à
 // téléverser, aucun réseau). Même composition pour tous, seules les teintes
@@ -229,7 +230,8 @@ export function getPoster(module, index = 0, { theme = resolveTheme(), cta = tru
     } catch {
       /* ignore */
     }
-    ctx.fillText(module.lang === "en" ? "VIEW MODULE  →" : "VOIR LE MODULE  →", pad, ctaBaseline);
+    const ctaText = TRANSLATIONS[module.lang === "en" ? "en" : "fr"].poster.cta;
+    ctx.fillText(ctaText, pad, ctaBaseline);
   }
 
   let url;

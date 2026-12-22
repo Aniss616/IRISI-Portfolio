@@ -33,7 +33,10 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-  }, [lang]);
+    document.title = t.meta.title;
+    const description = document.querySelector('meta[name="description"]');
+    if (description) description.setAttribute("content", t.meta.description);
+  }, [lang, t]);
 
   useEffect(() => {
     if (location.navigationType === "load" && !location.hash) return undefined;
