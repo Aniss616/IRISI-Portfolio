@@ -61,6 +61,18 @@ export const TRANSLATIONS = {
       posterGenerated: "poster généré",
       simplifiedPreview: "aperçu simplifié",
       nextModule: "Module suivant",
+      quiz: {
+        label: "Mini quiz",
+        title: "Quiz d'exercice",
+        hint: "5 questions · le score s'affiche à la fin",
+        open: "Ouvrir le quiz",
+        close: "Fermer le quiz",
+        questionPrefix: "Question",
+        previous: "Précédent",
+        resultEyebrow: "Résultat",
+        correctAnswer: "Réponse correcte :",
+        restart: "Refaire le quiz",
+      },
     },
     // Appel à l’action dessiné sur les posters canvas des modules.
     poster: {
@@ -719,6 +731,18 @@ export const TRANSLATIONS = {
       posterGenerated: "generated poster",
       simplifiedPreview: "simplified preview",
       nextModule: "Next module",
+      quiz: {
+        label: "Mini quiz",
+        title: "Exercise quiz",
+        hint: "5 questions · the score is shown at the end",
+        open: "Open the quiz",
+        close: "Close the quiz",
+        questionPrefix: "Question",
+        previous: "Previous",
+        resultEyebrow: "Result",
+        correctAnswer: "Correct answer:",
+        restart: "Retake the quiz",
+      },
     },
     // Appel à l’action dessiné sur les posters canvas des modules.
     poster: {
