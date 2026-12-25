@@ -137,7 +137,7 @@
   }
 \end{textblock*}
 
-\begin{textblock*}{4cm}(15.5cm,1.6cm) % shifted down from 1.0cm to 1.6cm
+\begin{textblock*}{4cm}(15.5cm,1.0cm)
   \IfFileExists{images/logo_filiere.png}{%
     \includegraphics[width=3.5cm]{images/logo_filiere.png}%
   }{%
@@ -205,7 +205,7 @@ Les objectifs assignés à ce projet se divisent en plusieurs volets complément
 \begin{enumerate}
   \item \textbf{Excellence technique et architecturale :} Mettre en pratique les concepts avancés de React, de la composition de composants, de la gestion d'état locale et du routage côté client.
   \item \textbf{Innovation visuelle et interactive :} Intégrer des shaders WebGL / OGL personnalisés, des animations fluides et des carrousels dynamiques pour dynamiser l'expérience utilisateur.
-  \item \textbf{Richesse fonctionnelle et autonomie des données :} Structurer l'ensemble des contenus académiques (semestres, modules, syllabus) et interactifs (quiz d'orientation, formulaires) dans des bases de données statiques au format JSON.
+  \item \textbf{Richesse fonctionnelle et autonomie des données :} Structurer l'ensemble des contenus académiques (semestres, modules, syllabus) et interactifs (quiz intégrés aux pages de modules, formulaires) dans des bases de données statiques au format JSON.
   \item \textbf{Accessibilité et Internationalisation :} Garantir une navigation inclusive (respect des normes d'accessibilité web et gestion du bilinguisme Français / Anglais).
 \end{enumerate}
 
@@ -227,7 +227,7 @@ L'architecture repose sur des technologies web de pointe, permettant d'exécuter
 \midrule
 HTML5 sémantique & Garantit la structure logique des pages, le référencement naturel (SEO) et la compatibilité avec les technologies d'assistance (WAI-ARIA). \\
 \alt CSS3 / Tailwind CSS v4 & Offre un système de design hautement cohérent, une grille flexible (Flexbox / Grid), des variables dynamiques et une gestion native du responsive design. \\
-JavaScript (ES6+) & Assure le traitement des événements, les calculs algorithmiques des quiz, le filtrage des modules et la gestion du stockage local (\textit{localStorage}). \\
+JavaScript (ES6+) & Assure le traitement des événements, les calculs algorithmiques des quiz de modules, le filtrage des matières et la gestion du stockage local (\textit{localStorage}). \\
 \alt React (v18+) & Bibliothèque centrale permettant le découpage modulaire de l'interface en composants réutilisables, isolés et faciles à tester. \\
 WebGL / OGL & Permet le rendu d'effets graphiques 3D et de shaders de dégradés cinématiques pour les sections d'en-tête (Hero) et les carrousels interactifs. \\
 Git / GitHub & Outil de contrôle de version garantissant le travail d'équipe collaboratif, la revue de code et la traçabilité des modifications. \\
@@ -243,7 +243,7 @@ Le répertoire du projet est rigoureusement structuré selon une architecture pa
   \item \texttt{src/components/} : Contient les composants visuels réutilisables (carrousels, modales, loader, éléments graphiques WebGL).
   \item \texttt{src/sections/} : Regroupe les grands blocs fonctionnels de la page d'accueil (Hero, Overview, Formation, Careers, Club, Admission, Contact).
   \item \texttt{src/pages/} : Héberge les vues principales et les pages de routage de l'application (\texttt{HomePage.jsx}, \texttt{ModulePage.jsx}, \texttt{NotFoundPage.jsx}).
-  \item \texttt{src/data/} : Centralise les bases de données textuelles et structurées (programmes des semestres, quiz, dictionnaires de traduction FR/EN).
+  \item \texttt{src/data/} : Centralise les bases de données textuelles et structurées (programmes des semestres, quiz de modules, dictionnaires de traduction FR/EN).
   \item \texttt{src/lib/} : Rassemble les fonctions utilitaires transverses (gestion de l'internationalisation, calculs de score, helpers de rendu).
 \end{itemize}
 
@@ -255,7 +255,7 @@ Le répertoire du projet est rigoureusement structuré selon une architecture pa
 La section d'accueil (Hero) constitue le premier point de contact visuel entre le visiteur et la plateforme. Elle a pour rôle de capturer immédiatement l'attention et de transmettre l'identité technologique et l'excellence de la filière IRISI.
 
 \subsection{Conception et expérience utilisateur}
-Dès l'arrivée sur le site, l'utilisateur découvre le titre officiel de la formation, un sous-titre explicatif ainsi que des boutons d'appel à l'action (CTA) interactifs permettant d'accéder directement au programme des études ou de lancer le questionnaire d'orientation. L'ambiance visuelle est rehaussée par un shader WebGL / OGL personnalisé générant des vagues de dégradés cinématiques en arrière-plan. Un mécanisme de repli (\textit{fallback}) est intégré pour garantir une fluidité parfaite sur les appareils aux capacités graphiques limitées.
+Dès l'arrivée sur le site, l'utilisateur découvre le titre officiel de la formation, un sous-titre explicatif ainsi que des boutons d'appel à l'action (CTA) interactifs permettant d'accéder directement au programme des études. L'ambiance visuelle est rehaussée par un shader WebGL / OGL personnalisé générant des vagues de dégradés cinématiques en arrière-plan. Un mécanisme de repli (\textit{fallback}) est intégré pour garantir une fluidité parfaite sur les appareils aux capacités graphiques limitées.
 
 \subsection{Implémentation technique}
 Le composant repose sur une structure d'en-tête responsive gérée par Tailwind CSS. Les écouteurs d'événements liés au mouvement de la souris et au redimensionnement de la fenêtre sont rigoureusement nettoyés lors du démontage du composant afin d'éviter toute fuite mémoire.
@@ -317,15 +317,15 @@ L'affichage s'appuie sur une grille adaptative composée de cartes interactives 
 
 Véritable cœur académique du portfolio, cette section offre une exploration détaillée et interactive du plan d'études du cycle ingénieur IRISI, réparti sur six semestres (S1 à S6).
 
-\subsection{Fonctionnalités pédagogiques}
+\subsection{Fonctionnalités pédagogiques et Quiz de modules}
 \begin{itemize}
   \item \textbf{Frise chronologique des semestres :} Navigation intuitive permettant de basculer instantanément d'un semestre à l'autre.
-  \item \textbf{Cartes de modules détaillées :} Chaque module affiche son intitulé officiel, son code de référence (ex. M236), son volume horaire (cours, TP, projets) et ses objectifs pédagogiques.
-  \item \textbf{Quiz d'évaluation intégrés :} Accès direct à des modules de quiz interactifs permettant aux étudiants de tester leurs connaissances sur les notions clés de chaque matière.
+  \item \textbf{Cartes de modules détaillées :} Chaque module affiche son intitulé officiel, son code de référence (ex. M236), son volume horaire et ses objectifs pédagogiques.
+  \item \textbf{Quiz intégrés aux pages de modules :} Chaque page dédiée à un module intègre un système de quiz interactif permettant aux étudiants d'évaluer leurs connaissances techniques sur les notions abordées dans la matière.
 \end{itemize}
 
 \subsection{Architecture des données et routage}
-Les données du programme sont entièrement centralisées dans des fichiers JSON structurés. Le routage côté client permet d'ouvrir une vue dédiée (`ModulePage.jsx`) pour chaque module lors du clic.
+Les données du programme et les questionnaires associés sont entièrement centralisés dans des fichiers JSON structurés. Le routage côté client permet d'ouvrir une vue dédiée (`ModulePage.jsx`) pour chaque module lors du clic.
 
 \begin{figure}[H]
 \centering
@@ -357,6 +357,22 @@ Les données du programme sont entièrement centralisées dans des fichiers JSON
 }
 \caption{Capture d'écran de la page détaillée d'un module.}
 \label{fig:modulepage}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{0pt}
+\IfFileExists{images/quiz.png}{%
+  \fcolorbox{iriLine}{white}{\includegraphics[width=0.88\textwidth]{images/quiz.png}}%
+}{%
+  \fcolorbox{iriLine}{white}{%
+    \begin{minipage}[c]{0.88\textwidth}
+      \centering\color{iriGray}\vspace*{2cm}\textbf{[ Capture d'écran : images/quiz.png introuvable ]}\vspace*{2cm}
+    \end{minipage}%
+  }%
+}
+\caption{Capture d'écran du système de quiz interactif intégré à la page module.}
+\label{fig:quiz}
 \end{figure}
 
 % =====================================================================
@@ -395,21 +411,18 @@ L'interface utilise des composants extensibles (accordéons et cartes dépliable
 \end{figure}
 
 % =====================================================================
-% 7. ADMISSION ET ORIENTATION (ADMISSION & QUIZ)
+% 7. ADMISSION (ADMISSION & FAQ)
 % =====================================================================
-\section{Admission et Orientation (Admission \& Quiz)}
+\section{Admission (Admission \& FAQ)}
 
-Cette section a été conçue pour guider les futurs candidats désireux d'intégrer le cycle ingénieur IRISI, en leur fournissant des informations administratives claires ainsi qu'un outil interactif d'aide à l'orientation.
+Cette section a été conçue pour guider les futurs candidats désireux d'intégrer le cycle ingénieur IRISI, en leur fournissant des informations administratives claires et une foire aux questions dynamique.
 
 \subsection{Modalités d'admission et FAQ}
 \begin{itemize}
   \item \textbf{Conditions d'accès :} Rappel des prérequis académiques (Classes Préparatoires, DUT, DEUST, Licence ou équivalent).
   \item \textbf{Processus de sélection :} Étude de dossier, épreuves écrites et entretien oral.
-  \item \textbf{Foire aux questions (FAQ) :} Accordéon dynamique répondant aux interrogations fréquentes.
+  \item \textbf{Foire aux questions (FAQ) :} Accordéon dynamique répondant aux interrogations fréquentes des candidats.
 \end{itemize}
-
-\subsection{Le questionnaire d'orientation interactif}
-Le module d'orientation propose une série de questions ciblées permettant d'analyser le profil du candidat, de déterminer ses affinités et de lui recommander les parcours et modules les mieux adaptés.
 
 \begin{figure}[H]
 \centering
@@ -423,24 +436,8 @@ Le module d'orientation propose une série de questions ciblées permettant d'an
     \end{minipage}%
   }%
 }
-\caption{Capture d'écran de la section Admission.}
+\caption{Capture d'écran de la section Admission et FAQ.}
 \label{fig:admission}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{0pt}
-\IfFileExists{images/quiz.png}{%
-  \fcolorbox{iriLine}{white}{\includegraphics[width=0.88\textwidth]{images/quiz.png}}%
-}{%
-  \fcolorbox{iriLine}{white}{%
-    \begin{minipage}[c]{0.88\textwidth}
-      \centering\color{iriGray}\vspace*{2cm}\textbf{[ Capture d'écran : images/quiz.png introuvable ]}\vspace*{2cm}
-    \end{minipage}%
-  }%
-}
-\caption{Capture d'écran du Questionnaire d'Orientation Interactif.}
-\label{fig:quiz}
 \end{figure}
 
 % =====================================================================
@@ -520,7 +517,7 @@ L'application web produite est entièrement fonctionnelle, performante et dépou
 À l'avenir, le projet pourra s'enrichir des fonctionnalités suivantes :
 \begin{itemize}
   \item L'intégration d'un espace alumni interactif permettant aux lauréats de partager leurs parcours professionnels.
-  \item L'extension des modules de quiz avec un système de suivi des scores et de certification des compétences.
+  \item L'extension des quiz intégrés aux modules avec un système de suivi des scores et de certification des compétences.
   \item L'optimisation continue des performances d'affichage pour les connexions à faible débit.
 \end{itemize}
 
