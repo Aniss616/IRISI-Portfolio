@@ -1,0 +1,529 @@
+% =====================================================================
+% Rapport Technique Complet — Portfolio Digital de la filière IRISI
+% Faculté des Sciences et Techniques de Marrakech — Université Cadi Ayyad
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+% Informations du rapport
+\newcommand{\anneeUniv}{2026--2027}
+\newcommand{\dateRapport}{Décembre 2026}
+\newcommand{\moduleNom}{M236 : Développement Front-End}
+\newcommand{\filiereNom}{Ingénierie en Réseaux Informatique et Systèmes d'Information (IRISI)}
+\newcommand{\etabNom}{Faculté des Sciences et Techniques, Marrakech}
+\newcommand{\univNom}{Université Cadi Ayyad}
+\newcommand{\titreRapport}{Rapport Technique et Conception Détaillée\\ du Portfolio Digital IRISI}
+\newcommand{\sousTitreRapport}{Architecture, Composants Avancés, Implémentation Front-End et Guide des Sections}
+
+% Membres de l'équipe
+\newcommand{\membreA}{Walid IDRISSI LABKHATI}
+\newcommand{\membreB}{Rayane JAOUHARI}
+\newcommand{\membreC}{Mohamed Aniss HACH}
+\newcommand{\membreD}{Mafuleti LUWI}
+\newcommand{\membreE}{Outmane BELGASSIM}
+
+% Packages nécessaires au document
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{colortbl}
+\usepackage{background}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{tikz}
+\usepackage{float}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{hyperref}
+
+% Palette de couleurs professionnelle
+\definecolor{iriNavy}{RGB}{20, 35, 60}
+\definecolor{iriBlue}{RGB}{30, 80, 140}
+\definecolor{iriBright}{RGB}{0, 120, 215}
+\definecolor{iriSky}{RGB}{245, 248, 252}
+\definecolor{iriGray}{RGB}{100, 110, 120}
+\definecolor{iriLine}{RGB}{210, 220, 230}
+
+% Colonnes utilisées dans les tableaux du rapport
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\hdr}{}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.4em}
+\setlist[itemize]{leftmargin=1.5em, itemsep=0.3em}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=0.3em}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=iriBlue,
+  filecolor=iriBlue,
+  urlcolor=iriBlue,
+  citecolor=iriBlue
+}
+
+% Fond de page de garde
+\IfFileExists{images/background.png}{%
+  \backgroundsetup{
+    scale=1,
+    color=black,
+    opacity=1,
+    angle=0,
+    pages=some,
+    contents={%
+      \includegraphics[width=19cm,height=28.5cm]{images/background.png}%
+    }
+  }%
+}{%
+  \backgroundsetup{pages=some, contents={}}%
+}
+
+% =====================================================================
+% Mise en page des sections et en-têtes
+% =====================================================================
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage[most]{tcolorbox}
+
+% En-têtes et pieds de page
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsf{Portfolio Digital IRISI — Rapport Technique}}
+\fancyhead[R]{\small\textsf{FST Marrakech}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% Style de la page de garde
+\fancypagestyle{titlepage}{
+  \fancyhf{}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% Titres de sections personnalisés (sans filet 0.8pt)
+\titleformat{\section}[block]{\normalfont\Large\bfseries\color{iriNavy}}{\thesection}{0.8em}{}
+\titlespacing*{\section}{0pt}{2ex plus .3ex}{1.2ex}
+
+\titleformat{\subsection}[block]{\normalfont\large\bfseries\color{iriBlue}}{\thesubsection}{0.7em}{}
+\titlespacing*{\subsection}{0pt}{1.5ex plus .2ex}{0.8ex}
+
+\titleformat{\subsubsection}[block]{\normalfont\normalsize\bfseries\color{iriNavy}}{\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{1.2ex plus .1ex}{0.5ex}
+
+\newcommand{\thd}[1]{\textbf{#1}}
+\newcommand{\alt}{\rowcolor{iriSky}}
+
+\begin{document}
+
+% =====================================================================
+% PAGE DE GARDE (Utilisation de logo_universite et logo_filiere)
+% =====================================================================
+\begin{titlepage}
+\thispagestyle{titlepage}
+\IfFileExists{images/background.png}{\BgThispage}{}
+
+\begin{textblock*}{4cm}(1.2cm,1.0cm)
+  \IfFileExists{images/logo_universite.png}{%
+    \includegraphics[width=3.5cm]{images/logo_universite.png}%
+  }{%
+    \includegraphics[width=2.2cm]{images/Universite_Cadi_Ayyad-logo.png}%
+  }
+\end{textblock*}
+
+\begin{textblock*}{4cm}(15.5cm,1.6cm) % shifted down from 1.0cm to 1.6cm
+  \IfFileExists{images/logo_filiere.png}{%
+    \includegraphics[width=3.5cm]{images/logo_filiere.png}%
+  }{%
+    \includegraphics[width=3.0cm]{images/FST-MARRAKECH-logo.png}%
+  }
+\end{textblock*}
+
+\vspace*{2.5cm}
+
+\begin{center}
+  {\Large\bfseries Université Cadi Ayyad}\\[0.3cm]
+  {\large\bfseries Faculté des Sciences et Techniques, Marrakech}\\[0.3cm]
+  {\small Département d'Informatique}\\
+  
+  \vspace{1.8cm}
+  \rule{\linewidth}{0.6mm}\\[0.6cm]
+  {\huge\bfseries\color{iriNavy} \titreRapport}\\[0.4cm]
+  {\Large\color{iriBlue} \sousTitreRapport}\\[0.6cm]
+  \rule{\linewidth}{0.6mm}\\[1.2cm]
+
+  \begin{tabular}{c}
+    \large\textbf{\membreA}\\
+    \large\textbf{\membreB}\\
+    \large\textbf{\membreC}\\
+    \large\textbf{\membreD}\\
+    \large\textbf{\membreE}\\[0.4cm]
+    \small\textit{Filière Ingénierie en Réseaux Informatique et Systèmes d'Information (IRISI2)}
+  \end{tabular}
+\end{center}
+
+\vspace{1.5cm}
+{\centering\emph{Module :} \textbf{\moduleNom}\\[0.25cm]\emph{Date :} \textbf{\dateRapport}\par}
+
+\vfill
+\begin{center}
+  \small Année académique : \anneeUniv
+\end{center}
+\end{titlepage}
+
+\newpage
+
+% =====================================================================
+% TABLE DES MATIÈRES
+% =====================================================================
+\tableofcontents
+\newpage
+
+% =====================================================================
+% 1. INTRODUCTION GÉNÉRALE ET CONTEXTE DU PROJET
+% =====================================================================
+\section{Introduction générale et contexte du projet}
+
+Le présent rapport technique documente de manière exhaustive l'ensemble des aspects liés à la conception, à l'architecture logicielle, au développement et à la validation du \textbf{Portfolio Digital de la filière Ingénierie en Réseaux Informatique et Systèmes d'Information (IRISI)}. Ce projet a été réalisé dans le cadre du module \textbf{M236 : Développement Front-End}, dispensé au sein du département d'informatique de la Faculté des Sciences et Techniques de Marrakech (Université Cadi Ayyad).
+
+\subsection{Problématique et motivation}
+Dans un contexte où la visibilité numérique et la communication institutionnelle revêtent une importance capitale, les formations d'ingénieurs doivent disposer de vitrines en ligne à la hauteur de leur excellence académique. La filière IRISI forme des ingénieurs polyvalents, hautement qualifiés dans les domaines des réseaux informatiques, de la cybersécurité, de l'administration des systèmes, du cloud computing et du génie logiciel. 
+
+Toutefois, la filière manquait d'une plateforme web centralisée, moderne, immersive et interactive permettant de présenter clairement son cursus, ses débouchés, sa vie associative et ses modalités d'admission aux futurs étudiants, aux parents ainsi qu'aux recruteurs professionnels. La problématique centrale qui a guidé notre démarche technique est la suivante :
+\begin{quote}
+\emph{« Comment concevoir et déployer une application web interactive, bilingue, dotée de performances graphiques élevées et d'une ergonomie soignée, fonctionnant entièrement en mode client (sans backend ni base de données distante), tout en respectant les standards stricts du développement front-end moderne ? »}
+\end{quote}
+
+\subsection{Objectifs et portée du projet}
+Les objectifs assignés à ce projet se divisent en plusieurs volets complémentaires :
+\begin{enumerate}
+  \item \textbf{Excellence technique et architecturale :} Mettre en pratique les concepts avancés de React, de la composition de composants, de la gestion d'état locale et du routage côté client.
+  \item \textbf{Innovation visuelle et interactive :} Intégrer des shaders WebGL / OGL personnalisés, des animations fluides et des carrousels dynamiques pour dynamiser l'expérience utilisateur.
+  \item \textbf{Richesse fonctionnelle et autonomie des données :} Structurer l'ensemble des contenus académiques (semestres, modules, syllabus) et interactifs (quiz d'orientation, formulaires) dans des bases de données statiques au format JSON.
+  \item \textbf{Accessibilité et Internationalisation :} Garantir une navigation inclusive (respect des normes d'accessibilité web et gestion du bilinguisme Français / Anglais).
+\end{enumerate}
+
+% =====================================================================
+% 2. ARCHITECTURE TECHNIQUE ET CHOIX DE LA PILE LOGICIELLE
+% =====================================================================
+\section{Architecture technique et choix de la pile logicielle}
+
+Pour satisfaire aux exigences du cahier des charges et garantir une maintenance aisée ainsi qu'une rapidité d'exécution optimale, une pile technologique moderne, standardisée et sans dépendance superflue a été retenue.
+
+\subsection{Justification de la pile technologique}
+L'architecture repose sur des technologies web de pointe, permettant d'exécuter l'intégralité de la logique applicative directement dans le navigateur du client.
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}X@{}}
+\toprule
+\thd{Technologie} & \thd{Rôle et justification technique dans l'architecture} \\
+\midrule
+HTML5 sémantique & Garantit la structure logique des pages, le référencement naturel (SEO) et la compatibilité avec les technologies d'assistance (WAI-ARIA). \\
+\alt CSS3 / Tailwind CSS v4 & Offre un système de design hautement cohérent, une grille flexible (Flexbox / Grid), des variables dynamiques et une gestion native du responsive design. \\
+JavaScript (ES6+) & Assure le traitement des événements, les calculs algorithmiques des quiz, le filtrage des modules et la gestion du stockage local (\textit{localStorage}). \\
+\alt React (v18+) & Bibliothèque centrale permettant le découpage modulaire de l'interface en composants réutilisables, isolés et faciles à tester. \\
+WebGL / OGL & Permet le rendu d'effets graphiques 3D et de shaders de dégradés cinématiques pour les sections d'en-tête (Hero) et les carrousels interactifs. \\
+Git / GitHub & Outil de contrôle de version garantissant le travail d'équipe collaboratif, la revue de code et la traçabilité des modifications. \\
+\bottomrule
+\end{tabularx}
+\caption{Synthèse de la pile technologique et de ses cas d'usage.}
+\label{tab:tech_stack_detailed}
+\end{table}
+
+\subsection{Organisation modulaire du code source}
+Le répertoire du projet est rigoureusement structuré selon une architecture par dossiers fonctionnels et atomiques, favorisant la séparation des préoccupations :
+\begin{itemize}
+  \item \texttt{src/components/} : Contient les composants visuels réutilisables (carrousels, modales, loader, éléments graphiques WebGL).
+  \item \texttt{src/sections/} : Regroupe les grands blocs fonctionnels de la page d'accueil (Hero, Overview, Formation, Careers, Club, Admission, Contact).
+  \item \texttt{src/pages/} : Héberge les vues principales et les pages de routage de l'application (\texttt{HomePage.jsx}, \texttt{ModulePage.jsx}, \texttt{NotFoundPage.jsx}).
+  \item \texttt{src/data/} : Centralise les bases de données textuelles et structurées (programmes des semestres, quiz, dictionnaires de traduction FR/EN).
+  \item \texttt{src/lib/} : Rassemble les fonctions utilitaires transverses (gestion de l'internationalisation, calculs de score, helpers de rendu).
+\end{itemize}
+
+% =====================================================================
+% 3. SECTION HÉROÏQUE (HERO SECTION)
+% =====================================================================
+\section{Section Héroïque (Hero Section)}
+
+La section d'accueil (Hero) constitue le premier point de contact visuel entre le visiteur et la plateforme. Elle a pour rôle de capturer immédiatement l'attention et de transmettre l'identité technologique et l'excellence de la filière IRISI.
+
+\subsection{Conception et expérience utilisateur}
+Dès l'arrivée sur le site, l'utilisateur découvre le titre officiel de la formation, un sous-titre explicatif ainsi que des boutons d'appel à l'action (CTA) interactifs permettant d'accéder directement au programme des études ou de lancer le questionnaire d'orientation. L'ambiance visuelle est rehaussée par un shader WebGL / OGL personnalisé générant des vagues de dégradés cinématiques en arrière-plan. Un mécanisme de repli (\textit{fallback}) est intégré pour garantir une fluidité parfaite sur les appareils aux capacités graphiques limitées.
+
+\subsection{Implémentation technique}
+Le composant repose sur une structure d'en-tête responsive gérée par Tailwind CSS. Les écouteurs d'événements liés au mouvement de la souris et au redimensionnement de la fenêtre sont rigoureusement nettoyés lors du démontage du composant afin d'éviter toute fuite mémoire.
+
+\begin{figure}[H]
+\centering
+\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{0pt}
+\IfFileExists{images/hero.png}{%
+  \fcolorbox{iriLine}{white}{\includegraphics[width=0.88\textwidth]{images/hero.png}}%
+}{%
+  \fcolorbox{iriLine}{white}{%
+    \begin{minipage}[c]{0.88\textwidth}
+      \centering\color{iriGray}\vspace*{2cm}\textbf{[ Capture d'écran : images/hero.png introuvable ]}\vspace*{2cm}
+    \end{minipage}%
+  }%
+}
+\caption{Capture d'écran de la Section Héroïque (Hero Section).}
+\label{fig:hero}
+\end{figure}
+
+% =====================================================================
+% 4. PRÉSENTATION ET VUE D'ENSEMBLE (OVERVIEW)
+% =====================================================================
+\section{Présentation et Vue d'ensemble (Overview)}
+
+La section Vue d'ensemble pose les bases institutionnelles et présente les objectifs pédagogiques fondamentaux de la filière IRISI au sein de l'Université Cadi Ayyad.
+
+\subsection{Structure et contenus informatifs}
+Cette section met en avant :
+\begin{itemize}
+  \item \textbf{La mission de la filière :} Former des ingénieurs polyvalents capables de concevoir, administrer et sécuriser des infrastructures réseaux complexes et des applications distribuées.
+  \item \textbf{Les indicateurs clés :} Volume horaire global, taux d'insertion professionnelle, partenariats industriels et académiques.
+  \item \textbf{Les valeurs fondamentales :} Rigueur scientifique, esprit d'innovation, travail d'équipe et adaptabilité technologique.
+\end{itemize}
+
+\subsection{Implémentation technique}
+L'affichage s'appuie sur une grille adaptative composée de cartes interactives dotées d'effets de survol subtils (transitions de bordures et élévation d'ombre) gérés entièrement en CSS pur.
+
+\begin{figure}[H]
+\centering
+\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{0pt}
+\IfFileExists{images/overview.png}{%
+  \fcolorbox{iriLine}{white}{\includegraphics[width=0.88\textwidth]{images/overview.png}}%
+}{%
+  \fcolorbox{iriLine}{white}{%
+    \begin{minipage}[c]{0.88\textwidth}
+      \centering\color{iriGray}\vspace*{2cm}\textbf{[ Capture d'écran : images/overview.png introuvable ]}\vspace*{2cm}
+    \end{minipage}%
+  }%
+}
+\caption{Capture d'écran de la section Vue d'ensemble (Overview).}
+\label{fig:overview}
+\end{figure}
+
+% =====================================================================
+% 5. PROGRAMME ET FORMATION (FORMATION & MODULES)
+% =====================================================================
+\section{Programme et Formation (Formation \& Modules)}
+
+Véritable cœur académique du portfolio, cette section offre une exploration détaillée et interactive du plan d'études du cycle ingénieur IRISI, réparti sur six semestres (S1 à S6).
+
+\subsection{Fonctionnalités pédagogiques}
+\begin{itemize}
+  \item \textbf{Frise chronologique des semestres :} Navigation intuitive permettant de basculer instantanément d'un semestre à l'autre.
+  \item \textbf{Cartes de modules détaillées :} Chaque module affiche son intitulé officiel, son code de référence (ex. M236), son volume horaire (cours, TP, projets) et ses objectifs pédagogiques.
+  \item \textbf{Quiz d'évaluation intégrés :} Accès direct à des modules de quiz interactifs permettant aux étudiants de tester leurs connaissances sur les notions clés de chaque matière.
+\end{itemize}
+
+\subsection{Architecture des données et routage}
+Les données du programme sont entièrement centralisées dans des fichiers JSON structurés. Le routage côté client permet d'ouvrir une vue dédiée (`ModulePage.jsx`) pour chaque module lors du clic.
+
+\begin{figure}[H]
+\centering
+\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{0pt}
+\IfFileExists{images/programme.png}{%
+  \fcolorbox{iriLine}{white}{\includegraphics[width=0.88\textwidth]{images/programme.png}}%
+}{%
+  \fcolorbox{iriLine}{white}{%
+    \begin{minipage}[c]{0.88\textwidth}
+      \centering\color{iriGray}\vspace*{2cm}\textbf{[ Capture d'écran : images/programme.png introuvable ]}\vspace*{2cm}
+    \end{minipage}%
+  }%
+}
+\caption{Capture d'écran de la section Programme et Formation.}
+\label{fig:programme}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{0pt}
+\IfFileExists{images/modulepage.png}{%
+  \fcolorbox{iriLine}{white}{\includegraphics[width=0.88\textwidth]{images/modulepage.png}}%
+}{%
+  \fcolorbox{iriLine}{white}{%
+    \begin{minipage}[c]{0.88\textwidth}
+      \centering\color{iriGray}\vspace*{2cm}\textbf{[ Capture d'écran : images/modulepage.png introuvable ]}\vspace*{2cm}
+    \end{minipage}%
+  }%
+}
+\caption{Capture d'écran de la page détaillée d'un module.}
+\label{fig:modulepage}
+\end{figure}
+
+% =====================================================================
+% 6. DÉBOUCHÉS ET CARRIÈRES (CAREERS)
+% =====================================================================
+\section{Débouchés et Carrières (Careers)}
+
+La section Carrières fait le pont entre l'apprentissage académique et l'insertion professionnelle en présentant les perspectives d'évolution offertes aux lauréats de la filière IRISI.
+
+\subsection{Panorama des métiers cibles}
+Le portfolio répertorie et détaille les principaux métiers exercés par les diplômés :
+\begin{itemize}
+  \item Ingénieur en Sécurité des Réseaux et des Systèmes d'Information.
+  \item Architecte Cloud et DevOps.
+  \item Ingénieur en Développement Logiciel et Applications Distribuées.
+  \item Consultant en Transformation Numérique et Audit de Sécurité.
+\end{itemize}
+
+\subsection{Implémentation technique}
+L'interface utilise des composants extensibles (accordéons et cartes dépliables) permettant d'afficher les compétences requises, les missions types et les entreprises partenaires.
+
+\begin{figure}[H]
+\centering
+\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{0pt}
+\IfFileExists{images/careers.png}{%
+  \fcolorbox{iriLine}{white}{\includegraphics[width=0.88\textwidth]{images/careers.png}}%
+}{%
+  \fcolorbox{iriLine}{white}{%
+    \begin{minipage}[c]{0.88\textwidth}
+      \centering\color{iriGray}\vspace*{2cm}\textbf{[ Capture d'écran : images/careers.png introuvable ]}\vspace*{2cm}
+    \end{minipage}%
+  }%
+}
+\caption{Capture d'écran de la section Débouchés et Carrières.}
+\label{fig:careers}
+\end{figure}
+
+% =====================================================================
+% 7. ADMISSION ET ORIENTATION (ADMISSION & QUIZ)
+% =====================================================================
+\section{Admission et Orientation (Admission \& Quiz)}
+
+Cette section a été conçue pour guider les futurs candidats désireux d'intégrer le cycle ingénieur IRISI, en leur fournissant des informations administratives claires ainsi qu'un outil interactif d'aide à l'orientation.
+
+\subsection{Modalités d'admission et FAQ}
+\begin{itemize}
+  \item \textbf{Conditions d'accès :} Rappel des prérequis académiques (Classes Préparatoires, DUT, DEUST, Licence ou équivalent).
+  \item \textbf{Processus de sélection :} Étude de dossier, épreuves écrites et entretien oral.
+  \item \textbf{Foire aux questions (FAQ) :} Accordéon dynamique répondant aux interrogations fréquentes.
+\end{itemize}
+
+\subsection{Le questionnaire d'orientation interactif}
+Le module d'orientation propose une série de questions ciblées permettant d'analyser le profil du candidat, de déterminer ses affinités et de lui recommander les parcours et modules les mieux adaptés.
+
+\begin{figure}[H]
+\centering
+\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{0pt}
+\IfFileExists{images/admission.png}{%
+  \fcolorbox{iriLine}{white}{\includegraphics[width=0.88\textwidth]{images/admission.png}}%
+}{%
+  \fcolorbox{iriLine}{white}{%
+    \begin{minipage}[c]{0.88\textwidth}
+      \centering\color{iriGray}\vspace*{2cm}\textbf{[ Capture d'écran : images/admission.png introuvable ]}\vspace*{2cm}
+    \end{minipage}%
+  }%
+}
+\caption{Capture d'écran de la section Admission.}
+\label{fig:admission}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{0pt}
+\IfFileExists{images/quiz.png}{%
+  \fcolorbox{iriLine}{white}{\includegraphics[width=0.88\textwidth]{images/quiz.png}}%
+}{%
+  \fcolorbox{iriLine}{white}{%
+    \begin{minipage}[c]{0.88\textwidth}
+      \centering\color{iriGray}\vspace*{2cm}\textbf{[ Capture d'écran : images/quiz.png introuvable ]}\vspace*{2cm}
+    \end{minipage}%
+  }%
+}
+\caption{Capture d'écran du Questionnaire d'Orientation Interactif.}
+\label{fig:quiz}
+\end{figure}
+
+% =====================================================================
+% 8. VIE ASSOCIATIVE ET CLUB IRISI (CLUB)
+% =====================================================================
+\section{Vie Associative et Club IRISI (Club)}
+
+La dimension parascolaire est essentielle dans la formation de l'ingénieur moderne. La section Club met en lumière l'engagement associatif et les initiatives menées par les étudiants de la filière.
+
+\subsection{Activités et événements phares}
+\begin{itemize}
+  \item Organisation de hackathons et de challenges de programmation / cybersécurité (CTF).
+  \item Ateliers techniques animés par les étudiants et professionnels du secteur (Cloud, Docker, Linux).
+  \item Participation aux compétitions nationales et internationales en ingénierie informatique.
+\end{itemize}
+
+\subsection{Implémentation technique}
+Intégration d'une galerie de réalisations et de cartes d'événements dotées d'animations fluides, conçues dans le respect strict des critères d'accessibilité.
+
+\begin{figure}[H]
+\centering
+\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{0pt}
+\IfFileExists{images/club.png}{%
+  \fcolorbox{iriLine}{white}{\includegraphics[width=0.88\textwidth]{images/club.png}}%
+}{%
+  \fcolorbox{iriLine}{white}{%
+    \begin{minipage}[c]{0.88\textwidth}
+      \centering\color{iriGray}\vspace*{2cm}\textbf{[ Capture d'écran : images/club.png introuvable ]}\vspace*{2cm}
+    \end{minipage}%
+  }%
+}
+\caption{Capture d'écran de la section Vie Associative et Club.}
+\label{fig:club}
+\end{figure}
+
+% =====================================================================
+% 9. CONTACT ET ACCÈS (CONTACT)
+% =====================================================================
+\section{Contact et Accès (Contact)}
+
+La section Contact constitue le point d'échange officiel entre la filière IRISI et ses parties prenantes externes (futurs étudiants, parents, partenaires industriels).
+
+\subsection{Fonctionnalités du module de contact}
+\begin{itemize}
+  \item \textbf{Formulaire interactif :} Saisie sécurisée avec validation instantanée des champs (nom, e-mail, objet, message).
+  \item \textbf{Coordonnées officielles :} Adresse physique de la FST de Marrakech, numéros de téléphone et e-mail institutionnel.
+  \item \textbf{Liens professionnels :} Accès direct aux réseaux sociaux académiques et professionnels.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{0pt}
+\IfFileExists{images/contact.png}{%
+  \fcolorbox{iriLine}{white}{\includegraphics[width=0.88\textwidth]{images/contact.png}}%
+}{%
+  \fcolorbox{iriLine}{white}{%
+    \begin{minipage}[c]{0.88\textwidth}
+      \centering\color{iriGray}\vspace*{2cm}\textbf{[ Capture d'écran : images/contact.png introuvable ]}\vspace*{2cm}
+    \end{minipage}%
+  }%
+}
+\caption{Capture d'écran de la section Contact et Accès.}
+\label{fig:contact}
+\end{figure}
+
+% =====================================================================
+% 10. CONCLUSION ET PERSPECTIVES
+% =====================================================================
+\section{Conclusion et perspectives}
+
+Le développement du \textbf{Portfolio Digital de la filière IRISI} a permis d'atteindre avec succès l'ensemble des objectifs fixés dans le cadre du module \textbf{M236 : Développement Front-End}. En combinant une architecture modulaire sous React, une stylisation moderne avec Tailwind CSS v4, des animations graphiques WebGL et une rigueur constante en matière d'accessibilité et d'internationalisation, l'équipe a su façonner une vitrine numérique hautement professionnelle.
+
+\subsection{Bilan des réalisations}
+L'application web produite est entièrement fonctionnelle, performante et dépourvue de dépendances superflues. Chaque section a été pensée pour offrir une expérience utilisateur immersive et fluide.
+
+\subsection{Perspectives d'évolution}
+À l'avenir, le projet pourra s'enrichir des fonctionnalités suivantes :
+\begin{itemize}
+  \item L'intégration d'un espace alumni interactif permettant aux lauréats de partager leurs parcours professionnels.
+  \item L'extension des modules de quiz avec un système de suivi des scores et de certification des compétences.
+  \item L'optimisation continue des performances d'affichage pour les connexions à faible débit.
+\end{itemize}
+
+Ce projet constitue non seulement un livrable académique abouti, mais également un outil concret et pérenne mis au service du rayonnement de la filière IRISI de la FST de Marrakech.
+
+\end{document}
