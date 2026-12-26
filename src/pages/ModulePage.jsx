@@ -90,9 +90,12 @@ export default function ModulePage({ module }) {
             ))}
           </ul>
 
-          <a className="pill mt-6 self-start" {...linkProps("/#formation")}>
-            {t.seeSemesters}
-          </a>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <a className="pill" {...linkProps("/#formation")}>
+              {t.seeSemesters}
+            </a>
+            {quiz ? <ModuleQuizCard quiz={quiz} t={t} /> : null}
+          </div>
         </div>
 
         <figure className="hidden flex-col lg:flex">
@@ -117,8 +120,6 @@ export default function ModulePage({ module }) {
           </figcaption>
         </figure>
       </div>
-
-      {quiz ? <ModuleQuizCard quiz={quiz} t={t} /> : null}
 
       <div className="mt-12 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-t border-bone/10 pt-6">
         <p className="eyebrow text-ash">{t.nextModule}</p>
