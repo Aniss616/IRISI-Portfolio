@@ -14,7 +14,7 @@
 | #19 | La sélection unique ne conservait pas l’historique. Réponses par identifiant et panneau conservé au changement de langue. | Quiz mobile FR→EN→FR, panneau replié, réponse et résultat | FIXED |
 | #20 | Le score cumulatif empêchait les corrections fiables. Retour borné et score dérivé des réponses validées. | Node, étape zéro, modification après résultat et redémarrage | FIXED |
 | #21 | Seul SiteHeader fournit les liens. Retrait du rappel inutilisé et de la valeur vide par défaut. | Recherche des appels et smoke de navigation | FIXED |
-| #22 | Quatre imports migrés vers les composants directs. Six fichiers de compatibilité conservés en attente d’autorisation de suppression. | Imports et fixtures vérifiés, build avec chunks module et 404 | PARTIALLY RESOLVED |
+| #22 | Tous les consommateurs utilisent les modules réels. Six fichiers de compatibilité inutilisés supprimés avec autorisation explicite. | Imports statiques et dynamiques, fixtures et chargement différé vérifiés ; lint, tests Node, build et smoke de production réussis | FIXED |
 | #23 | Aucun consommateur de CSC_DATA. Export retiré, contenu traduit et réseaux conservés. | Recherche des références, build et liens du club | FIXED |
 | #24 | check_card_sizing.js absent du dépôt local et de son historique disponible. Aucune suppression nécessaire ici. | Aucun appel dans les scripts, outils ou workflows suivis | ALREADY RESOLVED |
 | #25 | ModuleQuiz n’avait pas de panneau repliable. Bouton avec useId, aria-controls, aria-expanded et panneau hidden. | Entrée et Espace, cible persistante et radios masquées | FIXED |
