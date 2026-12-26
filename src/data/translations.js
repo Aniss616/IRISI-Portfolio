@@ -19,12 +19,17 @@
 
 export const TRANSLATIONS = {
   fr: {
+<<<<<<< HEAD
     // Référencement — titre de l’onglet et meta description (voir aussi index.html via vite.config.js).
     meta: {
       title: "IRISI — Ingénierie en Réseaux Informatique et Systèmes d'Information · FST Marrakech",
       description: "Filière du cycle ingénieur IRISI : réseaux, systèmes d'information, cloud, données et intelligence artificielle. FST Marrakech — Université Cadi Ayyad.",
     },
     // Interface générale : accessibilité, chargement, langue et thème.
+=======
+    switchLanguage: "Passer en anglais",
+    folderName: label => label ? `Dossier ${label}` : "Dossier",
+>>>>>>> feature/issues-12-14
     skipLink: "Aller au contenu",
     loading: "Chargement de la page…",
     navLabel: "Navigation principale",
@@ -689,12 +694,17 @@ export const TRANSLATIONS = {
     },
   },
   en: {
+<<<<<<< HEAD
     // Référencement — titre de l’onglet et meta description (voir aussi index.html via vite.config.js).
     meta: {
       title: "IRISI — Networks, Computer Science & Information Systems Engineering · FST Marrakech",
       description: "IRISI engineering cycle program: networks, information systems, cloud, data and artificial intelligence. FST Marrakech — Cadi Ayyad University.",
     },
     // Interface générale : accessibilité, chargement, langue et thème.
+=======
+    switchLanguage: "Switch to French",
+    folderName: label => label ? `${label} folder` : "Folder",
+>>>>>>> feature/issues-12-14
     skipLink: "Skip to content",
     loading: "Loading page…",
     navLabel: "Main navigation",

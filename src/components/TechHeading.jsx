@@ -1,4 +1,4 @@
-import TechText from "./TechText.jsx";
+import TechText from "./TechText/TechText.jsx";
 import { useTheme } from "../lib/useTheme.js";
 
 // 1.45em par ligne : la taille de rendu de TechText (fit sur height*0.66)

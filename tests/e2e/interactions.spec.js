@@ -12,7 +12,7 @@ test('FAQ folder opens with the keyboard and closes on an outside click', async 
   await page.goto('/#faq');
 
   const section = page.locator('#faq');
-  const folder = section.getByRole('button', { name: 'FAQ IRISI folder' });
+  const folder = section.getByRole('button', { name: 'Dossier FAQ IRISI' });
   await expect(folder).toHaveAttribute('aria-expanded', 'false');
   await folder.focus();
   await folder.press('Space');

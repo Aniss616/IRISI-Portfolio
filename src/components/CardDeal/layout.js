@@ -28,7 +28,9 @@ export function computeDeckLayout({
   const phone = width < DECK.narrow;
   const fieldW = width * (phone ? DECK.phoneWidth : DECK.fieldWidth);
   const fieldH = height * (1 - headroom - footroom);
-  const w = Math.min(fieldW, (fieldH - gap * (count - 1)) / count / aspect);
+  // The face clips its contents during the deal. Reserve enough room for the
+  // heading and wrapped list; overflow is handled by the existing deck pan.
+  const w = Math.min(fieldW, Math.max(220 / aspect, (fieldH - gap * (count - 1)) / count / aspect));
   const h = w * aspect;
   const totalH = count * h + gap * (count - 1);
   const top = height * headroom + Math.max(0, (fieldH - totalH) / 2);

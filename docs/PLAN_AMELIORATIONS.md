@@ -2,6 +2,30 @@
 
 > Source de suivi des améliorations. Les contenus institutionnels et choix de palette restent à valider en équipe.
 
+## Suivi GitHub — branche `feature/issues-12-14`
+
+État local à partir de `5e3cd3c`, selon les critères fournis. L’accès GitHub a échoué (404 sur les tickets, 422 sur les PR). Descriptions, commentaires, critères supplémentaires et PR associées restent à vérifier. Les statuts ci-dessous concernent cette branche uniquement.
+
+| Ticket | Constat et intervention | Vérification | Statut |
+|---|---|---|---|
+| #12 | La grille mobile et la hauteur minimale du jeu de cartes existaient déjà. Contrôles étendus aux deux langues. | Chromium, deux thèmes, 320, 375, 390, 768, 1024, 1440 et 1920 px | ALREADY RESOLVED |
+| #14 | Le quiz existait sans retour. Ajout de la navigation arrière et de la révision des réponses. | Parcours bureau et mobile, scores 2/3 et 3/3, reprise à zéro | FIXED |
+| #18 | Le lien localisé ciblait déjà `/#modules`. Le routeur et la marge de défilement sont conservés. | Accès direct, historique et mesure sous l’en-tête fixe | ALREADY RESOLVED |
+| #19 | La sélection unique ne conservait pas l’historique. Réponses par identifiant et panneau conservé au changement de langue. | Quiz mobile FR→EN→FR, panneau replié, réponse et résultat | FIXED |
+| #20 | Le score cumulatif empêchait les corrections fiables. Retour borné et score dérivé des réponses validées. | Node, étape zéro, modification après résultat et redémarrage | FIXED |
+| #21 | Seul SiteHeader fournit les liens. Retrait du rappel inutilisé et de la valeur vide par défaut. | Recherche des appels et smoke de navigation | FIXED |
+| #22 | Tous les consommateurs utilisent les modules réels. Six fichiers de compatibilité inutilisés supprimés avec autorisation explicite. | Imports statiques et dynamiques, fixtures et chargement différé vérifiés ; lint, tests Node, build et smoke de production réussis | FIXED |
+| #23 | Aucun consommateur de CSC_DATA. Export retiré, contenu traduit et réseaux conservés. | Recherche des références, build et liens du club | FIXED |
+| #24 | check_card_sizing.js absent du dépôt local et de son historique disponible. Aucune suppression nécessaire ici. | Aucun appel dans les scripts, outils ou workflows suivis | ALREADY RESOLVED |
+| #25 | ModuleQuiz n’avait pas de panneau repliable. Bouton avec useId, aria-controls, aria-expanded et panneau hidden. | Entrée et Espace, cible persistante et radios masquées | FIXED |
+| #26 | Couverture limitée au parcours linéaire. Ajout de tests purs et extension des scénarios navigateur. | Node et Playwright ciblés | FIXED |
+| #27 | Trois SVG décoratifs exposés. Ajout de aria-hidden et focusable=false. | Trois liens nommés et attributs SVG vérifiés | FIXED |
+| #28 | Libellés locaux du sélecteur remplacés par switchLanguage dans translations.js. | Bascule dans les deux sens et titre anglais | FIXED |
+| #29 | Suffixe anglais fixe remplacé par folderName avec nom dynamique. | Dossier FAQ IRISI au clavier et IRISI FAQ folder en anglais | FIXED |
+| #30 | Clés issues du texte remplacées par les identifiants des sujets et les profils uniques du quiz d’orientation. | Node, doublons et unicité des profils, parcours des deux quiz | FIXED |
+
+Contrôles locaux réussis — lint, 37 tests Node, build, 6 smoke et 6 scénarios Chromium ciblés en plusieurs exécutions. Captures du quiz et styles des ancêtres examinés en développement et en preview. Suite navigateur complète, Firefox et WebKit non exécutés.
+
 ## Qualité CI — Phase 02
 
 - **Deux niveaux :** `npm run build` puis `npm run test:e2e:smoke` exécutent les cinq tests existants marqués `@smoke` en preview de production (pixels/écran noir, routes/historique, mobile, persistance du thème, secours WebGL et exceptions). `npm run test:e2e` conserve les **68 tests** et les trois projets ; `npx playwright test --list` confirme leur découverte.

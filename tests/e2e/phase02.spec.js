@@ -49,7 +49,7 @@ for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/#faq');
     const section = page.locator('#faq');
-    const button = section.getByRole('button', { name: 'FAQ IRISI folder' });
+    const button = section.getByRole('button', { name: 'Dossier FAQ IRISI' });
     await button.focus();
     await expect(button).toHaveCSS('outline-style', 'solid');
     await button.press('Space');

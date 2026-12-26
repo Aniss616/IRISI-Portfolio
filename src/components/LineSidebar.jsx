@@ -32,9 +32,8 @@ const LineSidebar = ({
   vertical = true,
   active = null,
   progress = 0,
-  hrefs = [],
+  hrefs,
   ariaLabel,
-  onItemClick,
   className = ""
 }) => {
   const listRef = useRef(null);
@@ -176,21 +175,6 @@ const LineSidebar = ({
               <a
                 href={hrefs[index]}
                 aria-current={isActive ? "location" : undefined}
-                onClick={event => {
-                  if (
-                    !onItemClick ||
-                    event.defaultPrevented ||
-                    event.button !== 0 ||
-                    event.metaKey ||
-                    event.ctrlKey ||
-                    event.shiftKey ||
-                    event.altKey
-                  ) {
-                    return;
-                  }
-                  event.preventDefault();
-                  onItemClick(index, label, event);
-                }}
                 // À l'horizontale, le lien occupe toute l'entrée : c'est lui la
                 // zone de clic, et le grand trait reste centré sur le libellé.
                 className={`relative ${vertical ? "block" : "flex flex-col items-center"} focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]`}

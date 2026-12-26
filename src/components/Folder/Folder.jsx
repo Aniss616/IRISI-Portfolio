@@ -1,3 +1,4 @@
+import { useTranslation } from '../../lib/useTranslation.js';
 import { Children, isValidElement, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { COMPONENT_DEFAULTS } from '../../data/translations.js';
 import { fillTemplate } from '../../lib/template.js';
@@ -52,6 +53,7 @@ const Folder = ({
   style,
   children
 }) => {
+  const { folderName } = useTranslation();
   const rootRef = useRef(null);
   const backRef = useRef(null);
   const frontRef = useRef(null);
@@ -277,7 +279,11 @@ const Folder = ({
         role="button"
         tabIndex={0}
         aria-expanded={isOpen}
+<<<<<<< HEAD
         aria-label={folderLabel}
+=======
+        aria-label={folderName(label)}
+>>>>>>> feature/issues-12-14
         onClick={toggle}
         onKeyDown={event => {
           if (event.target !== event.currentTarget) return;
