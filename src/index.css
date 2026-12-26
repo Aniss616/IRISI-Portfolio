@@ -137,6 +137,21 @@
   [data-custom-cursor="on"] * {
     cursor: none !important;
   }
+
+  /* A modal dialog is promoted to the browser top layer and paints above the
+     custom cursor element. Restore the native pointer inside that layer. */
+  [data-custom-cursor="on"] dialog[open],
+  [data-custom-cursor="on"] dialog[open] * {
+    cursor: auto !important;
+  }
+
+  [data-custom-cursor="on"] dialog[open] button,
+  [data-custom-cursor="on"] dialog[open] a[href],
+  [data-custom-cursor="on"] dialog[open] input,
+  [data-custom-cursor="on"] dialog[open] label,
+  [data-custom-cursor="on"] dialog[open] [role="button"] {
+    cursor: pointer !important;
+  }
 }
 
 @layer components {

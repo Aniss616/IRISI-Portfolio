@@ -25,6 +25,75 @@ test('replaces the system pointer on a fine pointer', async ({ page }) => {
   expect(offset).toEqual({ x: 620, y: 700 });
 });
 
+test('quiz modal restores the native pointer and returns to the custom cursor after closing', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/fr/modules/developpement-web-front-end');
+  await moveTo(page, 180, 700);
+  await expect(page.locator('body')).toHaveCSS('cursor', 'none');
+
+  let open = page.getByRole('button', { name: 'Ouvrir le quiz' });
+  await open.click();
+  let dialog = page.getByRole('dialog', { name: "Quiz d'exercice" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveJSProperty('open', true);
+
+  const cursorAt = locator => locator.evaluate(node => getComputedStyle(node).cursor);
+  expect(await cursorAt(dialog)).toBe('auto');
+  const firstAnswer = dialog.getByRole('radio').first();
+  expect(await cursorAt(firstAnswer)).toBe('pointer');
+  await firstAnswer.check();
+  await expect(firstAnswer).toBeChecked();
+  await dialog.getByRole('button', { name: 'Valider' }).click();
+  await dialog.getByRole('button', { name: 'Question suivante' }).click();
+  await dialog.getByRole('button', { name: 'Précédent' }).click();
+  await expect(dialog.getByText('Question 1 / 5')).toBeVisible();
+
+  await dialog.getByRole('button', { name: 'Passer en anglais' }).click();
+  await expect(page).toHaveURL(/\/en\/modules\/developpement-web-front-end$/);
+  open = page.getByRole('button', { name: 'Open the quiz' });
+  dialog = page.getByRole('dialog', { name: 'Exercise quiz' });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('radio').first()).toBeChecked();
+  expect(await cursorAt(dialog)).toBe('auto');
+  expect(await cursorAt(dialog.getByRole('button', { name: 'Next question' }))).toBe('pointer');
+  expect(await cursorAt(dialog.getByRole('button', { name: 'Close' }))).toBe('pointer');
+  expect(await cursorAt(dialog.getByRole('button', { name: 'Switch to French' }))).toBe('pointer');
+
+  await dialog.getByRole('button', { name: 'Next question' }).click();
+  expect(await cursorAt(dialog.getByRole('button', { name: 'Submit' }))).toBe('pointer');
+  for (let question = 1; question < 5; question += 1) {
+    const radio = dialog.getByRole('radio').first();
+    if (!(await radio.isChecked())) await radio.check();
+    await dialog.getByRole('button', { name: 'Submit' }).click();
+    await dialog.getByRole('button', {
+      name: question === 4 ? 'Final score' : 'Next question',
+    }).click();
+  }
+  await expect(dialog.getByText('Final score : 5 / 5')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Retake the quiz' }).click();
+  await expect(dialog.getByText('Question 1 / 5')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(open).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('body')).toHaveCSS('cursor', 'none');
+  await moveTo(page, 180, 700);
+  await expect(layer(page)).toHaveCSS('opacity', '1');
+
+  await open.focus();
+  await page.keyboard.press('Enter');
+  dialog = page.getByRole('dialog', { name: 'Exercise quiz' });
+  await expect(dialog).toBeVisible();
+  const box = await dialog.boundingBox();
+  await page.mouse.click(4, 4);
+  await expect(dialog).toBeHidden();
+  await expect(open).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('body')).toHaveCSS('cursor', 'none');
+  expect(box).not.toBeNull();
+  await expect(layer(page)).toHaveCSS('opacity', '1');
+});
+
 test('keeps the system pointer when reduced motion is requested', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
