@@ -5,18 +5,29 @@ test('overview card text fits at common widths in both themes', async ({ page })
   test.setTimeout(180000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const theme of ['light', 'dark']) {
-    await page.addInitScript(value => localStorage.setItem('irisi.theme', value), theme);
-    for (const width of [320, 375, 768, 1024, 1440, 1920]) {
+    await page.goto('/');
+    await page.evaluate(value => localStorage.setItem('irisi.theme', value), theme);
+    for (const width of [320, 375, 390, 768, 1024, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/');
-      const cards = page.locator(width < 1024 ? '#filiere .lg\\:hidden .grid.gap-4 > div' : '#filiere [data-card] [data-flat]');
-      await expect.poll(() => cards.count()).toBe(3);
-      const fits = await cards.evaluateAll(nodes => nodes.every(node => {
-        const content = node.querySelector('ul');
-        return content && content.getBoundingClientRect().bottom <= node.getBoundingClientRect().bottom + 1;
-      }));
-      expect(fits, `${theme} at ${width}px`).toBe(true);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.goto('/fr/');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      for (const lang of ['fr', 'en']) {
+        if (lang === 'en') await page.getByRole('button', { name: 'Passer en anglais' }).click();
+        await expect(page.locator('html')).toHaveAttribute('lang', lang);
+        await page.evaluate(() => document.fonts.ready);
+        const cards = page.locator(width < 1024 ? '#filiere .lg\\:hidden .grid.gap-4 > div' : '#filiere [data-card] [data-flat]');
+        await expect.poll(() => cards.count()).toBe(3);
+        const fits = await cards.evaluateAll(nodes => nodes.every(node => {
+          const content = node.querySelector('ul');
+          const heading = node.querySelector('h3');
+          const rect = node.getBoundingClientRect();
+          return rect.width > 0 && heading.getBoundingClientRect().top >= rect.top - 1 &&
+            node.scrollWidth <= node.clientWidth + 1 &&
+            content && content.getBoundingClientRect().bottom <= node.getBoundingClientRect().bottom + 1;
+        }));
+        expect(fits, `${lang} ${theme} at ${width}px`).toBe(true);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      }
     }
   }
 });
@@ -38,4 +49,75 @@ test('module quiz scores, explains, restarts, and resets on module navigation', 
   await expect(quiz.getByText('Question 1 / 3')).toBeVisible();
   await page.getByRole('link', { name: /Développement web front-end/ }).click();
   await expect(page.getByRole('region', { name: 'Mini quiz' }).getByText('Question 1 / 3')).toBeVisible();
+});
+
+test('mobile quiz preserves edits, disclosure and results across languages', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => localStorage.setItem('irisi.theme', 'dark'));
+  await page.goto(`/fr/modules/${FEATURED_MODULES[0].slug}`);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const quiz = page.getByRole('region', { name: 'Mini quiz' });
+  const button = name => page.getByRole('button', { name, exact: true });
+  const toggle = button('Mini quiz');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const panel = page.locator(`[id="${await toggle.getAttribute('aria-controls')}"]`);
+  await expect(panel).toBeVisible();
+  const radios = quiz.getByRole('radio');
+  await radios.last().check();
+  await button('Valider').click();
+  await button('Question suivante').click();
+  await radios.nth(1).check();
+  await toggle.press('Enter');
+  await expect(panel).toBeHidden();
+  await expect(radios).toHaveCount(0);
+  await button('Passer en anglais').click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(panel).toHaveCount(1);
+  await toggle.press('Space');
+  await expect(quiz.getByText('Question 2 / 3')).toBeVisible();
+  await expect(quiz.getByRole('radio', { name: 'Authentication and sessions' })).toBeChecked();
+  await button('Previous').click();
+  await expect(radios.last()).toBeChecked();
+  await radios.first().check();
+  await button('Submit').click();
+  await button('Next question').click();
+  await expect(radios.nth(1)).toBeChecked();
+  await button('Submit').click();
+  await button('Next question').click();
+  await radios.nth(2).check();
+  await button('Submit').click();
+  await button('Final score').click();
+  await expect(quiz.getByText('Final score : 3 / 3')).toBeVisible();
+  await button('Switch to French').click();
+  await expect(quiz.getByText('Score final : 3 / 3')).toBeVisible();
+});
+
+test('direct English module returns below the fixed header through history', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/en/modules/${FEATURED_MODULES[0].slug}`);
+  const link = page.getByRole('link', { name: '← Featured modules' });
+  await expect(link).toHaveAttribute('href', '/en/#modules');
+  await link.click();
+  const checkAnchor = async () => {
+    await expect(page).toHaveURL(/\/en\/#modules$/);
+    await expect.poll(() => page.locator('#modules').evaluate(section => {
+      const top = section.getBoundingClientRect().top;
+      return top >= document.querySelector('header').getBoundingClientRect().bottom &&
+        Math.abs(top - parseFloat(getComputedStyle(section).scrollMarginTop)) <= 1;
+    })).toBe(true);
+  };
+  await checkAnchor();
+  await page.goBack();
+  await expect(link).toBeVisible();
+  await page.goForward();
+  await checkAnchor();
+  await expect(page.getByRole('button', { name: 'IRISI FAQ folder' })).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Switch to French' })).toHaveAttribute('title', 'Switch to French');
+  for (const name of ['Instagram', 'LinkedIn', 'YouTube']) {
+    const icon = page.locator('#club').getByRole('link', { name }).locator('svg');
+    await expect(icon).toHaveAttribute('aria-hidden', 'true');
+    await expect(icon).toHaveAttribute('focusable', 'false');
+  }
 });

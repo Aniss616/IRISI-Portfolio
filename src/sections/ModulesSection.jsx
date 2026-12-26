@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import FlexCarousel from "../components/FlexCarousel.jsx";
+import FlexCarousel from "../components/FlexCarousel/FlexCarousel.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { localizeModules } from "../data/modules.js";
 import { linkProps } from "../router.js";

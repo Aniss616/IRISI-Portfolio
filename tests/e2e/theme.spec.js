@@ -159,7 +159,7 @@ for (const width of [390, 1440]) {
       }
     }
     await page.locator('#faq').scrollIntoViewIfNeeded();
-    const folder = page.getByRole('button', { name: 'FAQ IRISI folder' });
+    const folder = page.getByRole('button', { name: 'Dossier FAQ IRISI' });
     await folder.focus();
     await folder.press('Space');
     await expect(folder).toHaveAttribute('aria-expanded', 'true');

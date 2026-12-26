@@ -2,6 +2,8 @@ import { FACTS, PILLARS, CAREERS, FAQ, ADMISSIONS } from "./program.js";
 
 export const TRANSLATIONS = {
   fr: {
+    switchLanguage: "Passer en anglais",
+    folderName: label => label ? `Dossier ${label}` : "Dossier",
     skipLink: "Aller au contenu",
     loading: "Chargement de la page…",
     navLabel: "Navigation principale",
@@ -126,6 +128,8 @@ export const TRANSLATIONS = {
     },
   },
   en: {
+    switchLanguage: "Switch to French",
+    folderName: label => label ? `${label} folder` : "Folder",
     skipLink: "Skip to content",
     loading: "Loading page…",
     navLabel: "Main navigation",

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SEMESTERS, buildParcours } from './program.js';
+import { QUIZ, SEMESTERS, buildParcours } from './program.js';
 
 const parcours = buildParcours();
 
@@ -51,4 +51,12 @@ test('English parcours translates semesters, stages and module lists', () => {
   assert.equal(english[2].title, 'Initiation internship');
   assert.equal(english[2].meta, '30 days');
   assert.equal(english[5].title, 'Technician internship');
+});
+
+test('orientation choices have distinct profile keys within each question', () => {
+  for (const { options } of QUIZ) {
+    const keys = options.map(option => option.profile);
+    assert.ok(keys.every(Boolean));
+    assert.equal(new Set(keys).size, options.length);
+  }
 });

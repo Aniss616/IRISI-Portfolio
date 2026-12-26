@@ -18,7 +18,7 @@ export default function QuizQuestion({ question, step, total, onChoose, onPrevio
 
       <ul className="mt-8">
         {question.options.map((option, index) => (
-          <li key={option.label}>
+          <li key={option.profile}>
             <button
               type="button"
               onClick={() => onChoose(option.profile)}

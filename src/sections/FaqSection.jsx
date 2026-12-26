@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import Folder from "../components/Folder.jsx";
+import Folder from "../components/Folder/Folder.jsx";
 import SectionHeading from "../components/SectionHeading.jsx";
 import { useTheme } from "../lib/useTheme.js";
 import { useTranslation } from "../lib/useTranslation.js";

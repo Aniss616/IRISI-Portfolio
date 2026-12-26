@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef } from "react";
-import GradientASCII from "./components/GradientASCII.jsx";
+import GradientASCII from "./components/GradientASCII/GradientASCII.jsx";
 import { DelayedDotLoader } from "./components/DotLoader/DotLoader.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import SiteFooter from "./components/layout/SiteFooter.jsx";
