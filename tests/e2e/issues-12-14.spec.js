@@ -36,19 +36,28 @@ test('module quiz scores, explains, restarts, and resets on module navigation', 
   test.setTimeout(90000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(`/modules/${FEATURED_MODULES[0].slug}`);
-  const quiz = page.getByRole('region', { name: 'Mini quiz' });
-  for (let step = 0; step < 3; step += 1) {
-    await quiz.getByRole('radio').nth(step === 1 ? 3 : step).check();
+  const open = page.getByRole('button', { name: 'Ouvrir le quiz' });
+  await open.click();
+  const quiz = page.getByRole('dialog', { name: "Quiz d'exercice" });
+  for (let step = 0; step < 5; step += 1) {
+    const radios = quiz.getByRole('radio');
+    const correct = await radios.first().evaluate(input => input.parentElement.textContent.trim());
+    await radios.nth(step === 1 ? 3 : 0).check();
     await quiz.getByRole('button', { name: 'Valider' }).click();
     await expect(quiz.getByText(step === 1 ? 'Réponse incorrecte.' : 'Bonne réponse.')).toBeVisible();
-    await expect(quiz.getByText(/est le sujet qui traite/)).toBeVisible();
-    await quiz.getByRole('button', { name: step === 2 ? 'Score final' : 'Question suivante' }).click();
+    await expect(quiz.getByText('Réponse correcte : ' + correct, { exact: true })).toBeVisible();
+    await quiz.getByRole('button', { name: step === 4 ? 'Score final' : 'Question suivante' }).click();
   }
-  await expect(quiz.getByText('Score final : 2 / 3')).toBeVisible();
-  await quiz.getByRole('button', { name: 'Recommencer' }).click();
-  await expect(quiz.getByText('Question 1 / 3')).toBeVisible();
+  await expect(quiz.getByText('Score final : 4 / 5')).toBeVisible();
+  await quiz.getByRole('button', { name: 'Refaire le quiz' }).click();
+  await expect(quiz.getByText('Question 1 / 5')).toBeVisible();
+  await expect(quiz.getByRole('radio', { checked: true })).toHaveCount(0);
+  await quiz.getByRole('radio').first().check();
+  await page.keyboard.press('Escape');
   await page.getByRole('link', { name: /Développement web front-end/ }).click();
-  await expect(page.getByRole('region', { name: 'Mini quiz' }).getByText('Question 1 / 3')).toBeVisible();
+  await open.click();
+  await expect(quiz.getByText('Question 1 / 5')).toBeVisible();
+  await expect(quiz.getByRole('radio', { checked: true })).toHaveCount(0);
 });
 
 test('mobile quiz preserves edits, disclosure and results across languages', async ({ page }) => {
@@ -57,40 +66,46 @@ test('mobile quiz preserves edits, disclosure and results across languages', asy
   await page.addInitScript(() => localStorage.setItem('irisi.theme', 'dark'));
   await page.goto(`/fr/modules/${FEATURED_MODULES[0].slug}`);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  const quiz = page.getByRole('region', { name: 'Mini quiz' });
-  const button = name => page.getByRole('button', { name, exact: true });
-  const toggle = button('Mini quiz');
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  const toggle = page.getByRole('region', { name: 'Mini quiz' }).getByRole('button');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   const panel = page.locator(`[id="${await toggle.getAttribute('aria-controls')}"]`);
+  await expect(panel).toHaveCount(1);
+  await expect(panel).toBeHidden();
+  await toggle.press('Enter');
   await expect(panel).toBeVisible();
-  const radios = quiz.getByRole('radio');
+  const button = name => panel.getByRole('button', { name, exact: true });
+  const radios = panel.getByRole('radio');
   await radios.last().check();
   await button('Valider').click();
   await button('Question suivante').click();
-  await radios.nth(1).check();
-  await toggle.press('Enter');
+  await radios.first().check();
+  await button('Passer en anglais').click();
+  await expect(panel.getByText('Question 2 / 5')).toBeVisible();
+  await expect(panel.getByRole('radio', { name: /Because the server/ })).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(panel).toBeHidden();
   await expect(radios).toHaveCount(0);
-  await button('Passer en anglais').click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await page.getByRole('button', { name: 'Switch to French' }).click();
   await expect(panel).toHaveCount(1);
+  await expect(panel).toBeHidden();
   await toggle.press('Space');
-  await expect(quiz.getByText('Question 2 / 3')).toBeVisible();
-  await expect(quiz.getByRole('radio', { name: 'Authentication and sessions' })).toBeChecked();
+  await expect(radios.first()).toBeChecked();
+  await button('Passer en anglais').click();
   await button('Previous').click();
   await expect(radios.last()).toBeChecked();
   await radios.first().check();
   await button('Submit').click();
   await button('Next question').click();
-  await expect(radios.nth(1)).toBeChecked();
-  await button('Submit').click();
-  await button('Next question').click();
-  await radios.nth(2).check();
-  await button('Submit').click();
-  await button('Final score').click();
-  await expect(quiz.getByText('Final score : 3 / 3')).toBeVisible();
+  await expect(radios.first()).toBeChecked();
+  for (let step = 2; step <= 5; step++) {
+    if (step > 2) await radios.first().check();
+    await button('Submit').click();
+    await button(step === 5 ? 'Final score' : 'Next question').click();
+  }
+  await expect(panel.getByText('Final score : 5 / 5')).toBeVisible();
   await button('Switch to French').click();
-  await expect(quiz.getByText('Score final : 3 / 3')).toBeVisible();
+  await expect(panel.getByText('Score final : 5 / 5')).toBeVisible();
 });
 
 test('direct English module returns below the fixed header through history', async ({ page }) => {

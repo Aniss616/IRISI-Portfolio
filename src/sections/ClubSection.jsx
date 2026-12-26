@@ -38,18 +38,6 @@ const buildSocials = entries => entries.flatMap(({ id, name }) => {
   return link ? [{ name, ...link }] : [];
 });
 
-<<<<<<< HEAD
-// Export historique conservé pour les consommateurs existants du bloc club.
-const { cscTitle, tagline, socials: socialEntries, ...clubCopy } = TRANSLATIONS.fr.clubSection;
-export const CSC_DATA = {
-  ...clubCopy,
-  title: cscTitle,
-  tagline,
-  socials: buildSocials(socialEntries),
-};
-
-=======
->>>>>>> feature/issues-12-14
 export default function ClubSection() {
   const t = useTranslation().clubSection;
   const socials = buildSocials(t.socials);

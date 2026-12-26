@@ -1,13 +1,11 @@
 import TechHeading from "../components/TechHeading.jsx";
-import ModuleQuizCard from "../components/ModuleQuiz/ModuleQuizCard.jsx";
+import ModuleQuiz from "../components/ModuleQuiz.jsx";
 import { FEATURED_MODULES, localizeModule } from "../data/modules.js";
 import { getModuleQuiz } from "../data/moduleQuizzes.js";
 import { getPoster } from "../lib/poster.js";
 import { linkProps } from "../router.js";
 import { useLang } from "../lib/useLang.js";
 import { useTranslation } from "../lib/useTranslation.js";
-import ModuleQuiz from "../components/ModuleQuiz.jsx";
-import { getModuleQuestions } from "../data/moduleQuizzes.js";
 
 // Les titres passent par un canvas qui rétrécit pour tenir sur une ligne : on
 // coupe les noms longs en deux pour qu'ils restent grands sur mobile.
@@ -54,15 +52,8 @@ export default function ModulePage({ module }) {
   const poster = getPoster(module, position, { cta: false });
   const quiz = getModuleQuiz(module.slug, lang);
 
-<<<<<<< HEAD
   return (
     <article className="module-reveal mx-auto flex min-h-dvh max-w-[1280px] flex-col px-6 pt-24 pb-12">
-=======
-  // The module summary fills the first screen; the quiz follows in normal
-  // document flow so all questions remain reachable on short screens.
-  return (
-    <article className="module-reveal mx-auto flex min-h-dvh max-w-[1280px] flex-col px-6 pt-24 pb-5 md:pb-7">
->>>>>>> feature/issues-12-14
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <a className="ghost-link" {...linkProps("/#modules")}>
           {t.featuredLink}
@@ -103,7 +94,7 @@ export default function ModulePage({ module }) {
             <a className="pill" {...linkProps("/#formation")}>
               {t.seeSemesters}
             </a>
-            {quiz ? <ModuleQuizCard quiz={quiz} t={t} /> : null}
+            {quiz ? <ModuleQuiz quiz={quiz} t={t} /> : null}
           </div>
         </div>
 
@@ -143,7 +134,6 @@ export default function ModulePage({ module }) {
         </a>
       </div>
 
-      <ModuleQuiz key={module.slug} questions={getModuleQuestions(module, lang)} lang={lang} />
     </article>
   );
 }

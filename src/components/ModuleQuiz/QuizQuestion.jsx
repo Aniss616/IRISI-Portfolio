@@ -1,4 +1,5 @@
-export default function QuizQuestion({ question, step, total, onChoose, onPrevious, t }) {
+export default function QuizQuestion({ question, step, total, answer, dispatch, t }) {
+  const correct = question.options.find(option => option.correct);
   return (
     <div>
       <div className="flex items-center justify-between gap-4">
@@ -6,7 +7,7 @@ export default function QuizQuestion({ question, step, total, onChoose, onPrevio
           {t.quiz.questionPrefix} {step + 1} / {total}
         </p>
         {step > 0 ? (
-          <button type="button" className="nav-link" onClick={onPrevious}>
+          <button type="button" className="nav-link" onClick={() => dispatch('previous')}>
             {t.quiz.previous}
           </button>
         ) : (
@@ -14,26 +15,29 @@ export default function QuizQuestion({ question, step, total, onChoose, onPrevio
         )}
       </div>
 
-      <h3 className="h-md mt-5 max-w-[420px]">{question.q}</h3>
-
-      <ul className="mt-8">
-        {question.options.map((option, index) => (
-          <li key={option.label}>
-            <button
-              type="button"
-              onClick={() => onChoose(option)}
-              className="group flex w-full items-baseline gap-4 border-t border-bone/10 py-4 text-left transition-colors last:border-b hover:border-iris/40"
-            >
-              <span className="num text-[11px] tracking-[0.12em] text-ash transition-colors group-hover:text-iris">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              <span className="text-[16px] font-extralight leading-snug text-mist transition-colors group-hover:text-bone">
-                {option.label}
-              </span>
-            </button>
-          </li>
+      <fieldset className="mt-5 min-w-0">
+        <legend className="h-md max-w-[420px]">{question.q}</legend>
+        {question.options.map(option => (
+          <label key={option.id} className="flex cursor-pointer items-baseline gap-4 border-t border-bone/10 py-4 text-mist hover:text-bone">
+            <input type="radio" name="answer" value={option.id} checked={answer?.id === option.id}
+              onChange={() => dispatch(option.id)} className="accent-iris" />
+            {option.label}
+          </label>
         ))}
-      </ul>
+      </fieldset>
+      {answer?.submitted ? (
+        <div aria-live="polite">
+          <p>{answer.id === correct.id ? t.quiz.correct : t.quiz.incorrect}</p>
+          <p>{t.quiz.correctAnswer} {correct.label}</p>
+          <button className="pill mt-4" type="button" onClick={() => dispatch("next")}>
+            {step + 1 === total ? t.quiz.score : t.quiz.next}
+          </button>
+        </div>
+      ) : (
+        <button className="pill mt-4 disabled:opacity-50" type="button" disabled={!answer} onClick={() => dispatch("submit")}>
+          {t.quiz.submit}
+        </button>
+      )}
     </div>
   );
 }

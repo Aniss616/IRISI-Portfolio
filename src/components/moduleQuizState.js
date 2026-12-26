@@ -14,15 +14,8 @@ export function quizTransition(state, action, questions) {
     if (!answer || answer.submitted) return state;
     return { step, answers: { ...answers, [question.id]: { ...answer, submitted: true } } };
   }
-  if (question.choices.some(choice => choice.id === action)) {
+  if (question.options.some(choice => choice.id === action)) {
     return { step, answers: { ...answers, [question.id]: { id: action, submitted: false } } };
   }
   return state;
-}
-
-export function quizScore(questions, answers) {
-  return questions.filter(question => {
-    const answer = answers[question.id];
-    return answer?.submitted && answer.id === question.answer;
-  }).length;
 }
