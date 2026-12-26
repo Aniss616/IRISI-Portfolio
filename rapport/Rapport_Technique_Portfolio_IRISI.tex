@@ -6,7 +6,7 @@
 
 % Informations du rapport
 \newcommand{\anneeUniv}{2026--2027}
-\newcommand{\dateRapport}{Décembre 2026}
+\newcommand{\dateRapport}{28 Décembre 2026}
 \newcommand{\moduleNom}{M236 : Développement Front-End}
 \newcommand{\filiereNom}{Ingénierie en Réseaux Informatique et Systèmes d'Information (IRISI)}
 \newcommand{\etabNom}{Faculté des Sciences et Techniques, Marrakech}
@@ -36,6 +36,7 @@
 \usepackage{array}
 \usepackage{tabularx}
 \usepackage{booktabs}
+\usepackage{lmodern}
 \usepackage{multirow}
 \usepackage{makecell}
 \usepackage{enumitem}
@@ -87,7 +88,7 @@
 % =====================================================================
 % Mise en page des sections et en-têtes
 % =====================================================================
-\usepackage{microtype}
+\usepackage[expansion=false]{microtype}
 \usepackage{titlesec}
 \usepackage[most]{tcolorbox}
 
@@ -137,7 +138,7 @@
   }
 \end{textblock*}
 
-\begin{textblock*}{4cm}(15.5cm,1.0cm)
+\begin{textblock*}{4cm}(15.5cm,1.8cm)
   \IfFileExists{images/logo_filiere.png}{%
     \includegraphics[width=3.5cm]{images/logo_filiere.png}%
   }{%
@@ -317,15 +318,8 @@ L'affichage s'appuie sur une grille adaptative composée de cartes interactives 
 
 Véritable cœur académique du portfolio, cette section offre une exploration détaillée et interactive du plan d'études du cycle ingénieur IRISI, réparti sur six semestres (S1 à S6).
 
-\subsection{Fonctionnalités pédagogiques et Quiz de modules}
-\begin{itemize}
-  \item \textbf{Frise chronologique des semestres :} Navigation intuitive permettant de basculer instantanément d'un semestre à l'autre.
-  \item \textbf{Cartes de modules détaillées :} Chaque module affiche son intitulé officiel, son code de référence (ex. M236), son volume horaire et ses objectifs pédagogiques.
-  \item \textbf{Quiz intégrés aux pages de modules :} Chaque page dédiée à un module intègre un système de quiz interactif permettant aux étudiants d'évaluer leurs connaissances techniques sur les notions abordées dans la matière.
-\end{itemize}
-
-\subsection{Architecture des données et routage}
-Les données du programme et les questionnaires associés sont entièrement centralisés dans des fichiers JSON structurés. Le routage côté client permet d'ouvrir une vue dédiée (`ModulePage.jsx`) pour chaque module lors du clic.
+\subsection{Fonctionnalités pédagogiques et structure globale}
+La section Formation présente l'architecture complète du cursus d'ingénieur. Elle permet aux étudiants et recruteurs de naviguer à travers les six semestres et d'accéder aux fiches détaillées de chaque module, incluant les volumes horaires et les compétences visées.
 
 \begin{figure}[H]
 \centering
@@ -339,9 +333,31 @@ Les données du programme et les questionnaires associés sont entièrement cent
     \end{minipage}%
   }%
 }
-\caption{Capture d'écran de la section Programme et Formation.}
+\caption{Vue générale de la frise des semestres dans la section Formation.}
 \label{fig:programme}
 \end{figure}
+
+\subsection{Visualisation et grille des modules}
+La vue des modules offre une classification structurée par domaine technologique (Réseaux, Systèmes, Sécurité, Génie Logiciel). Chaque carte de module fournit un aperçu rapide des prérequis et des livrables pédagogiques.
+
+\begin{figure}[H]
+\centering
+\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{0pt}
+\IfFileExists{images/modules.png}{%
+  \fcolorbox{iriLine}{white}{\includegraphics[width=0.88\textwidth]{images/modules.png}}%
+}{%
+  \fcolorbox{iriLine}{white}{%
+    \begin{minipage}[c]{0.88\textwidth}
+      \centering\color{iriGray}\vspace*{2cm}\textbf{[ Capture d'écran : images/modules.png introuvable ]}\vspace*{2cm}
+    \end{minipage}%
+  }%
+}
+\caption{Grille détaillée des modules d'enseignement de la filière IRISI.}
+\label{fig:modules}
+\end{figure}
+
+\subsection{Pages détaillées des modules}
+En cliquant sur un module spécifique, l'utilisateur accède à une page dédiée contenant l'intégralité du syllabus, les objectifs spécifiques et les ressources documentaires associées.
 
 \begin{figure}[H]
 \centering
@@ -355,9 +371,12 @@ Les données du programme et les questionnaires associés sont entièrement cent
     \end{minipage}%
   }%
 }
-\caption{Capture d'écran de la page détaillée d'un module.}
+\caption{Page détaillée d'un module de formation.}
 \label{fig:modulepage}
 \end{figure}
+
+\subsection{Système de quiz interactifs intégrés}
+Chaque page de module intègre un questionnaire d'évaluation (quiz) dynamique permettant à l'étudiant de valider ses acquis et de tester ses connaissances techniques en temps réel.
 
 \begin{figure}[H]
 \centering
@@ -371,7 +390,7 @@ Les données du programme et les questionnaires associés sont entièrement cent
     \end{minipage}%
   }%
 }
-\caption{Capture d'écran du système de quiz interactif intégré à la page module.}
+\caption{Interface du quiz interactif d'évaluation des compétences du module.}
 \label{fig:quiz}
 \end{figure}
 
@@ -443,7 +462,7 @@ Cette section a été conçue pour guider les futurs candidats désireux d'inté
 % =====================================================================
 % 8. VIE ASSOCIATIVE ET CLUB IRISI (CLUB)
 % =====================================================================
-\section{Vie Associative et Club IRISI (Club)}
+\section{Vie Associative et Computer Science Club}
 
 La dimension parascolaire est essentielle dans la formation de l'ingénieur moderne. La section Club met en lumière l'engagement associatif et les initiatives menées par les étudiants de la filière.
 
@@ -504,11 +523,41 @@ La section Contact constitue le point d'échange officiel entre la filière IRIS
 \end{figure}
 
 % =====================================================================
-% 10. CONCLUSION ET PERSPECTIVES
+% 10. BOUTON DE CHANGEMENT DE LANGUE (FR / ENG)
+% =====================================================================
+\section{Bouton de changement de langue (FR / ENG)}
+
+Afin de garantir une ouverture internationale et de s'adapter aux préférences des utilisateurs, le portfolio intègre un mécanisme de changement de langue fluide et instantané. Le bouton dédié, positionné de manière ergonomique dans l'en-tête de navigation, permet de basculer en un clic entre la version française et la version anglaise du site. L'implémentation repose sur des dictionnaires de traduction centralisés et une persistance de l'état via le stockage local du navigateur, assurant ainsi que la langue choisie est conservée lors de la navigation à travers les différentes pages et sections de la plateforme.
+
+% =====================================================================
+% 11. THÈME CLAIR (LIGHT THEME)
+% =====================================================================
+\section{Thème clair (Light Theme)}
+
+Le confort visuel des utilisateurs est une composante essentielle de l'expérience utilisateur (UX) sur le portfolio. La plateforme propose un mode clair soigneusement conçu pour offrir un contraste optimal, une lisibilité accrue des textes et une esthétique professionnelle en plein jour. Le sélecteur de thème permet de passer instantanément d'un mode à l'autre, tandis que l'état est mémorisé de manière persistante.
+
+\begin{figure}[H]
+\centering
+\setlength{\fboxrule}{0.5pt}\setlength{\fboxsep}{0pt}
+\IfFileExists{images/light.png}{%
+  \fcolorbox{iriLine}{white}{\includegraphics[width=0.88\textwidth]{images/light.png}}%
+}{%
+  \fcolorbox{iriLine}{white}{%
+    \begin{minipage}[c]{0.88\textwidth}
+      \centering\color{iriGray}\vspace*{2cm}\textbf{[ Capture d'écran : images/light.png introuvable ]}\vspace*{2cm}
+    \end{minipage}%
+  }%
+}
+\caption{Aperçu de l'interface en mode clair (Light Theme).}
+\label{fig:light_theme}
+\end{figure}
+
+% =====================================================================
+% 12. CONCLUSION ET PERSPECTIVES
 % =====================================================================
 \section{Conclusion et perspectives}
 
-Le développement du \textbf{Portfolio Digital de la filière IRISI} a permis d'atteindre avec succès l'ensemble des objectifs fixés dans le cadre du module \textbf{M236 : Développement Front-End}. En combinant une architecture modulaire sous React, une stylisation moderne avec Tailwind CSS v4, des animations graphiques WebGL et une rigueur constante en matière d'accessibilité et d'internationalisation, l'équipe a su façonner une vitrine numérique hautement professionnelle.
+Le développement du \textbf{Portfolio Digital de la filière IRISI} a permis d'atteindre avec succès l'ensemble des objectifs fixés dans le cadre du module \textbf{M236 : Développement Front-End}. En combinant une architecture modulaire sous React, une stylisation moderne avec Tailwind CSS v4, des animations graphiques WebGL et une rigueur constante en matière d'accessibilité, d'internationalisation et de thématisation, l'équipe a su façonner une vitrine numérique hautement professionnelle.
 
 \subsection{Bilan des réalisations}
 L'application web produite est entièrement fonctionnelle, performante et dépourvue de dépendances superflues. Chaque section a été pensée pour offrir une expérience utilisateur immersive et fluide.
