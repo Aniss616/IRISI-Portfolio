@@ -131,14 +131,14 @@ function LineNav() {
 export default function SiteHeader({ internal = false }) {
   return (
     <header
-      className="fixed inset-x-0 top-0 z-40"
+      className="fixed inset-x-0 top-0 z-40 overflow-visible"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-void from-55% to-transparent"
       />
       {/* Sous xl, la marge droite réserve la place des boutons de thème et de langue. */}
-      <div className="relative flex justify-center pb-3 pl-6 pr-[124px] pt-6 overflow-x-hidden xl:pr-6">
+      <div className="relative flex justify-center pb-3 pl-6 pr-[124px] pt-6 overflow-visible xl:pr-6">
         {/* Les sections numérotées de l'accueil n'ont pas de sens sur les
             pages internes (module, 404) : seul le thème y reste. */}
         {!internal && <LineNav />}
