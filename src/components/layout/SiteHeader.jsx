@@ -5,6 +5,7 @@ import LangToggle from './LangToggle.jsx';
 import { NAV_ITEMS } from "../../data/site.js";
 import { NAVIGATE_EVENT } from "../../router.js";
 import { useTranslation } from "../../lib/useTranslation.js";
+import { computeNavScrollState } from "./navScroll.js";
 
 function useScrollStatus() {
   const [status, setStatus] = useState({ active: "", progress: 0 });
@@ -21,18 +22,21 @@ function useScrollStatus() {
     };
     const measure = () => {
       frame = 0;
-      let current = "";
       const scrollY = window.scrollY;
-      const atEnd = scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-      for (const node of nodes) {
-        if (node.getBoundingClientRect().top <= 160 || atEnd) current = node.id;
-      }
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-      if (current === lastActive && Math.abs(progress - lastProgress) < 0.002) return;
-      lastActive = current;
+      const sections = nodes.map(node => ({
+        id: node.id,
+        top: node.getBoundingClientRect().top + scrollY
+      }));
+      const { active, progress } = computeNavScrollState(
+        sections,
+        scrollY,
+        window.innerHeight,
+        document.documentElement.scrollHeight
+      );
+      if (active === lastActive && Math.abs(progress - lastProgress) < 0.002) return;
+      lastActive = active;
       lastProgress = progress;
-      setStatus({ active: current, progress });
+      setStatus({ active, progress });
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -116,6 +120,7 @@ function LineNav() {
         smoothing={140}
         vertical={false}
         active={index < 0 ? null : index}
+        keepPassedActive
         progress={progress}
         className="w-max font-mono uppercase tracking-[0.1em] [--item-gap:12px] lg:[--item-gap:34px]"
       />

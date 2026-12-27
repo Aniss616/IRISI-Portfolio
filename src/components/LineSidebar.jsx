@@ -31,6 +31,7 @@ const LineSidebar = ({
   smoothing = 100,
   vertical = true,
   active = null,
+  keepPassedActive = false,
   progress = 0,
   hrefs,
   ariaLabel,
@@ -43,9 +44,11 @@ const LineSidebar = ({
   const rafRef = useRef(null);
   const lastRef = useRef(0);
   const activeRef = useRef(active);
+  const keepPassedRef = useRef(keepPassedActive);
   const smoothingRef = useRef(smoothing);
 
   activeRef.current = active;
+  keepPassedRef.current = keepPassedActive;
   smoothingRef.current = smoothing;
 
   // Boucle rAF unique : chaque item glisse vers sa cible avec un lissage
@@ -58,10 +61,12 @@ const LineSidebar = ({
 
     let moving = false;
     const els = itemRefs.current;
+    const active = activeRef.current;
     for (let i = 0; i < els.length; i++) {
       const el = els[i];
       if (!el) continue;
-      const target = Math.max(targetsRef.current[i] || 0, activeRef.current === i ? 1 : 0);
+      const passed = keepPassedRef.current && active != null && i <= active;
+      const target = Math.max(targetsRef.current[i] || 0, active === i || passed ? 1 : 0);
       const cur = currentRef.current[i] || 0;
       const next = cur + (target - cur) * k;
       const settled = Math.abs(target - next) < 0.0015;

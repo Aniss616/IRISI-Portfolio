@@ -109,6 +109,76 @@ test('navigation tracks the scroll position and stays clickable at every width',
   expect(exceptions).toEqual([]);
 });
 
+test('navigation minor ticks follow the real section spans', async ({ page }) => {
+  test.setTimeout(90000);
+  const exceptions = captureRuntimeExceptions(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+
+  const navigation = page.getByRole('navigation', { name: 'Navigation principale' });
+  await expect(navigation).toBeVisible();
+
+  // Modules (03) and Métiers (04) have different real scroll spans; land in the
+  // middle of the Modules span and check its three graduation ticks.
+  const spans = await page.evaluate(() => {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const startOf = id => {
+      const node = document.getElementById(id);
+      const top = node.getBoundingClientRect().top + window.scrollY;
+      return Math.min(maxScroll, Math.max(0, top - 160));
+    };
+    return { from: startOf('modules'), to: startOf('metiers') };
+  });
+  await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), (spans.from + spans.to) / 2);
+
+  await expect.poll(
+    () => navigation.getByRole('link', { name: 'Modules' }).getAttribute('aria-current')
+  ).toBe('location');
+
+  const heights = index => page.evaluate(index => {
+    const item = document.querySelector(`[data-line-item="${index}"]`);
+    return [...item.querySelectorAll('a > span.pointer-events-none > span')]
+      .map(node => parseFloat(node.style.height));
+  }, index);
+
+  const effect = index => page.evaluate(index => {
+    const item = document.querySelector(`[data-line-item="${index}"]`);
+    return parseFloat(item.style.getPropertyValue('--effect') || '0');
+  }, index);
+
+  await expect.poll(async () => {
+    const [first, second, third] = await heights(2);
+    return first > 90 && second > 74 && second < 85 && third < 68;
+  }).toBe(true);
+
+  const previous = await heights(1);
+  const next = await heights(3);
+  expect(previous[2]).toBeGreaterThan(90);
+  expect(next[0]).toBeLessThan(68);
+  await expect.poll(() => effect(2)).toBeGreaterThan(0.95);
+  await expect.poll(() => effect(3)).toBeLessThan(0.05);
+
+  // At the next section boundary the last small tick has reached the next big
+  // tick, and only then does that big tick light up. Earlier big ticks stay lit.
+  const boundary = await page.evaluate(() => {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const node = document.getElementById('metiers');
+    const top = node.getBoundingClientRect().top + window.scrollY;
+    return Math.min(maxScroll, Math.max(0, top - 160)) + 2;
+  });
+  await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), boundary);
+  await expect.poll(
+    () => navigation.getByRole('link', { name: 'Métiers' }).getAttribute('aria-current')
+  ).toBe('location');
+  await expect.poll(async () => (await heights(2))[2]).toBeGreaterThan(94);
+  expect((await heights(3))[0]).toBeLessThan(63);
+  await expect.poll(() => effect(3)).toBeGreaterThan(0.95);
+  await expect.poll(() => effect(2)).toBeGreaterThan(0.95);
+  await expect.poll(() => effect(4)).toBeLessThan(0.05);
+
+  expect(exceptions).toEqual([]);
+});
+
 test('home content and module links remain usable when WebGL is unavailable', { tag: '@smoke' }, async ({ page }) => {
   const exceptions = captureRuntimeExceptions(page);
   await page.addInitScript(() => {
