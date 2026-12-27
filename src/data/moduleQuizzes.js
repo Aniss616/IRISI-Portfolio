@@ -896,5 +896,13 @@ export const MODULE_QUIZZES = [
 export const getModuleQuiz = (slug, lang = "fr") => {
   const entry = MODULE_QUIZZES.find(item => item.slug === slug);
   if (!entry || !entry[lang]) return null;
-  return { slug: entry.slug, questions: entry[lang].questions };
+  const shuffledQuestions = entry[lang].questions.map(q => {
+    const optionsCopy = [...q.options];
+    for (let i = optionsCopy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [optionsCopy[i], optionsCopy[j]] = [optionsCopy[j], optionsCopy[i]];
+    }
+    return { ...q, options: optionsCopy };
+  });
+  return { slug: entry.slug, questions: shuffledQuestions };
 };
