@@ -67,10 +67,10 @@ const wrap = (ctx, text, maxWidth) => {
   return lines;
 };
 
-export function getPoster(module, index = 0, { theme = resolveTheme(), cta = true } = {}) {
+const posterKey = (module, index, { theme = resolveTheme(), cta = true } = {}) => {
   const palette = module.colorTokens?.map(token => theme[token]) ?? module.colors;
   const [first, second] = palette || [];
-  const key = JSON.stringify([
+  return JSON.stringify([
     module.slug,
     index,
     module.code,
@@ -84,6 +84,17 @@ export function getPoster(module, index = 0, { theme = resolveTheme(), cta = tru
     cta,
     module.lang,
   ]);
+};
+
+export function getCachedPoster(module, index = 0, options = {}) {
+  return cache.get(posterKey(module, index, options));
+}
+
+export function getPoster(module, index = 0, options = {}) {
+  const { theme = resolveTheme(), cta = true } = options;
+  const palette = module.colorTokens?.map(token => theme[token]) ?? module.colors;
+  const [first, second] = palette || [];
+  const key = posterKey(module, index, { theme, cta });
   if (cache.has(key)) return cache.get(key);
 
   let canvas;

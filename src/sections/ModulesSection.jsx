@@ -10,7 +10,7 @@ import { useTranslation } from "../lib/useTranslation.js";
 export default function ModulesSection() {
   const [focused, setFocused] = useState(-1);
   const linkRef = useRef(null);
-  const { items, posterError, sectionRef } = useModulePosters();
+  const { items, posterError, fromCache, sectionRef } = useModulePosters();
   const { lang } = useLang();
   const modules = localizeModules(lang);
   const t = useTranslation().modulesSection;
@@ -76,7 +76,7 @@ export default function ModulesSection() {
             itemLabel={t.carouselItemLabel}
             statusTemplate={t.carouselStatus}
             preset="ribbon"
-            intro="deal"
+            intro={fromCache ? "none" : "deal"}
             cardHeight={0.68}
             gap={22}
             radius={10}

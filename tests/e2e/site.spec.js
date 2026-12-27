@@ -179,6 +179,41 @@ test('navigation minor ticks follow the real section spans', async ({ page }) =>
   expect(exceptions).toEqual([]);
 });
 
+test('module cards render immediately when returning from a module page', async ({ page }) => {
+  test.setTimeout(90000);
+  const exceptions = captureRuntimeExceptions(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#modules');
+
+  const section = page.locator('#modules');
+  await expect(section.locator('[data-posters]')).toHaveAttribute('data-posters', 'ready', { timeout: 20000 });
+  const carousel = section.getByRole('region', { name: 'Carrousel d’images' });
+  await expect(carousel).toBeVisible();
+
+  // Watch for the text fallback after the cards are ready once.
+  await page.evaluate(() => {
+    window.__moduleFallbackSeen = false;
+    new MutationObserver(() => {
+      if (document.querySelector('#modules ul[aria-label="Modules disponibles"]')) {
+        window.__moduleFallbackSeen = true;
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+
+  await section.locator('summary').click();
+  await section.getByRole('link', { name: FEATURED_MODULES[0].name, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/modules/${FEATURED_MODULES[0].slug}/?$`));
+  await expect(page.getByText(FEATURED_MODULES[0].description)).toBeVisible();
+
+  await page.getByRole('link', { name: '← Modules à la une' }).click();
+  await expect(page).toHaveURL(/\/#modules$/);
+  await expect(section.locator('[data-posters]')).toHaveAttribute('data-posters', 'ready');
+  await expect(carousel).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.__moduleFallbackSeen)).toBe(false);
+
+  expect(exceptions).toEqual([]);
+});
+
 test('home content and module links remain usable when WebGL is unavailable', { tag: '@smoke' }, async ({ page }) => {
   const exceptions = captureRuntimeExceptions(page);
   await page.addInitScript(() => {

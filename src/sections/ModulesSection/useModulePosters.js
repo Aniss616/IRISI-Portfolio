@@ -1,54 +1,85 @@
 import { useEffect, useRef, useState } from 'react';
 import { localizeModules } from '../../data/modules.js';
 import { localizePath } from '../../lib/lang.js';
-import { preparePosters } from '../../lib/poster.js';
+import { getCachedPoster, preparePosters } from '../../lib/poster.js';
+import { resolveTheme } from '../../lib/theme.js';
 import { useLang } from '../../lib/useLang.js';
 import { useTheme } from '../../lib/useTheme.js';
+
+const currentPathname = () =>
+  typeof window === 'undefined' ? '/' : window.location.pathname;
+
+const buildItems = (modules, posters, pathname) =>
+  modules.map((module, index) => ({
+    ...(posters ? { src: posters[index] } : {}),
+    alt: module.name,
+    title: module.name,
+    subtitle: module.semester,
+    href: localizePath(`/modules/${module.slug}`, pathname)
+  }));
+
+const readCachedItems = (modules, theme) => {
+  if (typeof window === 'undefined') return null;
+  const posters = modules.map((module, index) => getCachedPoster(module, index, { theme }));
+  if (!modules.length || !posters.every(Boolean)) return null;
+  return buildItems(modules, posters, currentPathname());
+};
 
 export function useModulePosters() {
   const { resolved } = useTheme();
   const { lang } = useLang();
-  const [items, setItems] = useState(null);
-  const [posterError, setPosterError] = useState(false);
   const sectionRef = useRef(null);
+  const [state, setState] = useState(() => {
+    const key = `${lang}:${resolved}`;
+    const items = readCachedItems(localizeModules(lang), resolveTheme());
+    return { key, items, posterError: false, cached: Boolean(items) };
+  });
 
   useEffect(() => {
+    const key = `${lang}:${resolved}`;
+    const modules = localizeModules(lang);
+    const cached = readCachedItems(modules, resolveTheme());
+    if (cached) {
+      setState(previous =>
+        previous.key === key && previous.cached ? previous : {
+          key,
+          items: cached,
+          posterError: false,
+          cached: true
+        }
+      );
+      return undefined;
+    }
+
     const section = sectionRef.current;
     if (!section) return undefined;
     let alive = true;
     let idleHandle = null;
     let timeoutHandle = null;
     const controller = new AbortController();
+    const pathname = currentPathname();
 
-    const modules = localizeModules(lang);
+    const apply = (posters, failed) => {
+      if (!alive) return;
+      setState({
+        key,
+        items: buildItems(modules, failed ? null : posters, pathname),
+        posterError: failed,
+        cached: false
+      });
+    };
+
+    const run = () => {
+      idleHandle = null;
+      timeoutHandle = null;
+      preparePosters(modules, { signal: controller.signal })
+        .then(posters => {
+          apply(posters, posters.length !== modules.length || posters.some(poster => !poster));
+        })
+        .catch(() => apply([], true));
+    };
+
     const build = () => {
-      const run = () => {
-        idleHandle = null;
-        timeoutHandle = null;
-        preparePosters(modules, { signal: controller.signal })
-          .then(posters => {
-            if (!alive) return;
-            setPosterError(posters.length !== modules.length || posters.some(poster => !poster));
-            setItems(
-              modules.map((module, index) => ({
-                src: posters[index],
-                alt: module.name,
-                title: module.name,
-                subtitle: module.semester,
-                href: localizePath(`/modules/${module.slug}`, window.location.pathname)
-              }))
-            );
-          })
-          .catch(() => {
-            if (!alive) return;
-            setPosterError(true);
-            setItems(modules.map(module => ({
-              title: module.name,
-              subtitle: module.semester,
-              href: localizePath(`/modules/${module.slug}`, window.location.pathname)
-            })));
-          });
-      };
       if (typeof requestIdleCallback === 'function') {
         idleHandle = requestIdleCallback(run, { timeout: 1200 });
       } else {
@@ -81,5 +112,10 @@ export function useModulePosters() {
     };
   }, [resolved, lang]);
 
-  return { items, posterError, sectionRef };
+  return {
+    items: state.items,
+    posterError: state.posterError,
+    fromCache: state.cached,
+    sectionRef
+  };
 }
