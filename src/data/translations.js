@@ -21,8 +21,8 @@ export const TRANSLATIONS = {
   fr: {
     // Référencement — titre de l’onglet et meta description (voir aussi index.html via vite.config.js).
     meta: {
-      title: "IRISI — Ingénierie en Réseaux Informatique et Systèmes d'Information · FST Marrakech",
-      description: "Filière du cycle ingénieur IRISI : réseaux, systèmes d'information, cloud, données et intelligence artificielle. FST Marrakech — Université Cadi Ayyad.",
+      title: "IRISI · Ingénierie en Réseaux Informatique et Systèmes d'Information · FST Marrakech",
+      description: "Filière du cycle ingénieur IRISI : réseaux, systèmes d'information, cloud, données et intelligence artificielle. FST Marrakech · Université Cadi Ayyad.",
     },
     // Interface générale : accessibilité, chargement, langue et thème.
     skipLink: "Aller au contenu",
@@ -44,7 +44,7 @@ export const TRANSLATIONS = {
       brand: "IRISI",
       navLabel: "Liens de pied de page",
       institution: "FST Marrakech, Université Cadi Ayyad.",
-      disclaimer: "Portfolio étudiant — non officiel",
+      disclaimer: "Portfolio étudiant · non officiel",
     },
     // Pages d’erreur et fiches module.
     notFoundPage: {
@@ -146,7 +146,7 @@ export const TRANSLATIONS = {
     overview: {
       eyebrow: "La filière en bref",
       title: "Former des ingénieurs\nqui relient les systèmes\naux usages.",
-      intro: "Le programme IRISI forme des ingénieurs spécialisés dans les réseaux informatiques et les systèmes d’information : concevoir et administrer des infrastructures complexes, maîtriser les technologies de pointe — réseaux, bases de données, cloud, middleware — et piloter des projets en méthodes agiles et DevOps.",
+      intro: "Le programme IRISI forme des ingénieurs spécialisés dans les réseaux informatiques et les systèmes d’information : concevoir et administrer des infrastructures complexes, maîtriser les technologies de pointe (réseaux, bases de données, cloud, middleware) et piloter des projets en méthodes agiles et DevOps.",
       pillars: [
         {
           title: "Objectifs",
@@ -385,7 +385,7 @@ export const TRANSLATIONS = {
             short: "PFE",
           },
           modules: [
-            "Projet de fin d’études (PFE) — sujet, encadrement, soutenance.",
+            "Projet de fin d’études (PFE) : sujet, encadrement, soutenance.",
           ],
         },
       ],
@@ -520,7 +520,7 @@ export const TRANSLATIONS = {
     contactSection: {
       eyebrow: "Contact",
       title: "Prêt à construire\nles réseaux de demain ?",
-      institution: "FST Marrakech — Département informatique, Université Cadi Ayyad.",
+      institution: "FST Marrakech · Département informatique · Université Cadi Ayyad.",
       brochure: "Télécharger la brochure",
       writeUs: "Écrire au département",
       addressTitle: "Coordonnées",
@@ -697,8 +697,8 @@ export const TRANSLATIONS = {
   en: {
     // Référencement — titre de l’onglet et meta description (voir aussi index.html via vite.config.js).
     meta: {
-      title: "IRISI — Networks, Computer Science & Information Systems Engineering · FST Marrakech",
-      description: "IRISI engineering cycle program: networks, information systems, cloud, data and artificial intelligence. FST Marrakech — Cadi Ayyad University.",
+      title: "IRISI · Computer Networks and Information Systems Engineering · FST Marrakech",
+      description: "IRISI engineering cycle program: networks, information systems, cloud, data and artificial intelligence. FST Marrakech · Cadi Ayyad University.",
     },
     // Interface générale : accessibilité, chargement, langue et thème.
     skipLink: "Skip to content",
@@ -720,7 +720,7 @@ export const TRANSLATIONS = {
       brand: "IRISI",
       navLabel: "Footer links",
       institution: "FST Marrakech, Cadi Ayyad University.",
-      disclaimer: "Student portfolio — unofficial",
+      disclaimer: "Student portfolio · unofficial",
     },
     // Pages d’erreur et fiches module.
     notFoundPage: {
@@ -797,7 +797,7 @@ export const TRANSLATIONS = {
     ],
     hero: {
       eyebrow: "Engineering Cycle · FST Marrakech · Semesters 1 to 6",
-      title: "Networks, Computer Science\n& Information Systems\nEngineering",
+      title: "Computer Networks\nand Information Systems\nEngineering",
       description: "Design, deploy and secure network infrastructures, the cloud, and information systems of tomorrow.",
       cta: "Discover the Program",
       facts: [
@@ -822,7 +822,7 @@ export const TRANSLATIONS = {
     overview: {
       eyebrow: "Overview",
       title: "Shaping engineers\nwho connect systems\nto real-world uses.",
-      intro: "The IRISI program trains engineers specialized in computer networks and information systems: designing and administering complex infrastructures, mastering cutting-edge technologies — networks, databases, cloud, middleware — and managing projects using agile and DevOps methodologies.",
+      intro: "The IRISI program trains engineers specialized in computer networks and information systems: designing and administering complex infrastructures, mastering cutting-edge technologies (networks, databases, cloud, middleware) and managing projects using agile and DevOps methodologies.",
       pillars: [
         {
           title: "Objectives",
@@ -1061,7 +1061,7 @@ export const TRANSLATIONS = {
             short: "PFE",
           },
           modules: [
-            "Final Year Project (PFE) — topic, supervision, defense.",
+            "Final Year Project (PFE): topic, supervision, defense.",
           ],
         },
       ],
@@ -1196,7 +1196,7 @@ export const TRANSLATIONS = {
     contactSection: {
       eyebrow: "Contact",
       title: "Ready to build\nthe networks of tomorrow?",
-      institution: "FST Marrakech — Computer Science Department, Cadi Ayyad University.",
+      institution: "FST Marrakech · Computer Science Department · Cadi Ayyad University.",
       brochure: "Download Brochure",
       writeUs: "Email the department",
       addressTitle: "Location & Info",
