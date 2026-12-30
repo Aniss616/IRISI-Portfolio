@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { resolveTheme } from './theme.js';
 
-const fallback = Object.freeze({ preference: 'light', resolved: 'light' });
+const fallback = Object.freeze({ preference: 'dark', resolved: 'dark' });
 const getStore = () => typeof window !== 'undefined' ? window.irisiTheme : undefined;
 const subscribe = listener => getStore()?.subscribe(listener) ?? (() => {});
 const getSnapshot = () => getStore()?.getSnapshot() ?? fallback;

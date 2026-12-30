@@ -16,7 +16,7 @@ Le projet présente la formation, son parcours en six semestres, les huit module
 - **FAQ** : réponses aux questions fréquentes des candidats et étudiants.
 - **Admission, club et contact** : informations pratiques, brochure PDF téléchargeable et coordonnées.
 - **Bilingue FR / EN** : bascule instantanée de tous les contenus.
-- **Thème clair / sombre** : préférence persistée et appliquée avant le premier rendu ; le thème clair est le thème par défaut.
+- **Thème sombre / clair** : préférence persistée et appliquée avant le premier rendu ; le thème sombre est le thème par défaut.
 - **Animations WebGL et curseur personnalisé** : effets visuels réalisés avec OGL, avec secours HTML et respect de `prefers-reduced-motion`.
 - **Accessibilité** : navigation clavier, liens réels, focus visible et libellés explicites.
 
@@ -69,14 +69,6 @@ Pour vérifier le rendu de production :
 npm run build     # génère dist/
 npm run preview   # sert dist/ sur http://localhost:4173
 ```
-
-## Déploiement sur Vercel
-
-Le projet est prêt pour Vercel : `vercel.json` configure le build (`npm run build`), le dossier de sortie (`dist/`) et une réécriture SPA vers `index.html` afin que les routes comme `/fr/` ou `/modules/<slug>` fonctionnent au rechargement direct.
-
-1. Importer le dépôt sur [vercel.com/new](https://vercel.com/new) (ou lancer `npx vercel`).
-2. Laisser Vercel détecter Vite — le build et le dossier de sortie sont déjà définis.
-3. Déployer : le site est servi en HTTPS statique, sans variable d'environnement.
 
 ## Scripts disponibles
 

@@ -2,14 +2,14 @@
 (() => {
   if (window.irisiTheme) return;
   const key = 'irisi.theme';
-  // Two-state preference. Anything that is not an explicit "dark" resolves to
-  // light, which is the default and the light-first reading mode; a stored
-  // value from the former three-way selector therefore lands on light.
-  const valid = value => (value === 'dark' ? 'dark' : 'light');
+  // Two-state preference. Anything that is not an explicit "light" resolves to
+  // dark, which is the default; a stored value from the former three-way
+  // selector therefore lands on dark.
+  const valid = value => (value === 'light' ? 'light' : 'dark');
   const listeners = new Set();
   const read = () => {
     try { return valid(window.localStorage.getItem(key)); }
-    catch { return 'light'; }
+    catch { return 'dark'; }
   };
   let snapshot;
   const apply = preference => {

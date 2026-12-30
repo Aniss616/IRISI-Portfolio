@@ -29,57 +29,57 @@ test('initial theme honors saved choices before UI mount', () => {
   }
 });
 
-test('an absent, invalid or legacy preference resolves to light', () => {
+test('an absent, invalid or legacy preference resolves to dark', () => {
   // 'system' is the value written by the former three-way selector.
-  for (const saved of [null, 'invalid', 'LIGHT', '{}', 'system']) {
+  for (const saved of [null, 'invalid', 'DARK', '{}', 'system']) {
     const { store, root } = boot({ saved });
-    assert.equal(store.getSnapshot().preference, 'light');
-    assert.equal(store.getSnapshot().resolved, 'light');
-    assert.equal(root.dataset.theme, 'light');
+    assert.equal(store.getSnapshot().preference, 'dark');
+    assert.equal(store.getSnapshot().resolved, 'dark');
+    assert.equal(root.dataset.theme, 'dark');
   }
 });
 
 test('selection persists, survives reload and drives the document', () => {
   const fixture = boot();
-  assert.equal(fixture.store.getSnapshot().preference, 'light');
-  fixture.store.setPreference('dark');
-  assert.equal(fixture.saved(), 'dark');
-  assert.equal(fixture.root.dataset.theme, 'dark');
-  assert.equal(fixture.root.style.colorScheme, 'dark');
-  assert.equal(boot({ saved: fixture.saved() }).root.dataset.theme, 'dark');
+  assert.equal(fixture.store.getSnapshot().preference, 'dark');
   fixture.store.setPreference('light');
+  assert.equal(fixture.saved(), 'light');
   assert.equal(fixture.root.dataset.theme, 'light');
+  assert.equal(fixture.root.style.colorScheme, 'light');
+  assert.equal(boot({ saved: fixture.saved() }).root.dataset.theme, 'light');
+  fixture.store.setPreference('dark');
+  assert.equal(fixture.root.dataset.theme, 'dark');
 });
 
-test('values outside the two states collapse to light', () => {
-  const { store, root } = boot({ saved: 'dark' });
+test('values outside the two states collapse to dark', () => {
+  const { store, root } = boot({ saved: 'light' });
   store.setPreference('system');
-  assert.equal(store.getSnapshot().preference, 'light');
-  assert.equal(root.dataset.theme, 'light');
+  assert.equal(store.getSnapshot().preference, 'dark');
+  assert.equal(root.dataset.theme, 'dark');
 });
 
 test('storage denial preserves in-memory functionality', () => {
   const { store, root } = boot({ blocked: true });
-  assert.equal(store.getSnapshot().preference, 'light');
-  store.setPreference('dark');
-  assert.equal(root.dataset.theme, 'dark');
+  assert.equal(store.getSnapshot().preference, 'dark');
+  store.setPreference('light');
+  assert.equal(root.dataset.theme, 'light');
   store.setPreference('invalid');
-  assert.equal(store.getSnapshot().preference, 'light');
+  assert.equal(store.getSnapshot().preference, 'dark');
 });
 
 test('subscriptions clean up, initialization is idempotent and storage events synchronize', () => {
   const fixture = boot();
   let calls = 0;
   const unsubscribe = fixture.store.subscribe(() => { calls += 1; });
-  fixture.store.setPreference('dark');
-  fixture.store.setPreference('dark');
+  fixture.store.setPreference('light');
+  fixture.store.setPreference('light');
   assert.equal(calls, 1);
   unsubscribe();
-  fixture.store.setPreference('light');
+  fixture.store.setPreference('dark');
   assert.equal(calls, 1);
   runInNewContext(source, fixture.context);
   assert.equal(fixture.context.window.irisiTheme, fixture.store);
-  fixture.context.window.localStorage.getItem = () => 'dark';
+  fixture.context.window.localStorage.getItem = () => 'light';
   fixture.events.storage({ key: 'irisi.theme' });
-  assert.equal(fixture.root.dataset.theme, 'dark');
+  assert.equal(fixture.root.dataset.theme, 'light');
 });

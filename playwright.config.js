@@ -17,9 +17,9 @@ export default defineConfig({
   outputDir: './test-results',
   expect: { timeout: 7000 },
   use: {
-    // Dark OS preference is emulated on purpose: the suite proves light-first
-    // rendering still wins on a first visit, and tests that want dark select it.
-    colorScheme: 'dark',
+    // Light OS preference is emulated on purpose: the suite proves dark-first
+    // rendering still wins on a first visit, and tests that want light select it.
+    colorScheme: 'light',
     baseURL: previewUrl,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure'
