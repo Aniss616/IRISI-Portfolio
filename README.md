@@ -70,6 +70,14 @@ npm run build     # génère dist/
 npm run preview   # sert dist/ sur http://localhost:4173
 ```
 
+## Déploiement sur Vercel
+
+Le projet est prêt pour Vercel : `vercel.json` configure le build (`npm run build`), le dossier de sortie (`dist/`) et une réécriture SPA vers `index.html` afin que les routes comme `/fr/` ou `/modules/<slug>` fonctionnent au rechargement direct.
+
+1. Importer le dépôt sur [vercel.com/new](https://vercel.com/new) (ou lancer `npx vercel`).
+2. Laisser Vercel détecter Vite — le build et le dossier de sortie sont déjà définis.
+3. Déployer : le site est servi en HTTPS statique, sans variable d'environnement.
+
 ## Scripts disponibles
 
 | Commande | Description |

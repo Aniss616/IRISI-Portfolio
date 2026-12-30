@@ -10,6 +10,7 @@ dist/
 playwright-report/
 test-results/
 output/playwright/
+.vercel/
 
 # matériel de référence (vidéo + design de départ), non versionné
 Inspo/
